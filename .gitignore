@@ -1,0 +1,16 @@
+/private-output/
+*.pdf
+*.PDF
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.tar*
+.venv*/
+.state/
+*.db*
+*.sqlite*
+__pycache__/
+.DS_Store
+.env*
+*.log

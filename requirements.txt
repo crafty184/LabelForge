@@ -1,0 +1,4 @@
+PyMuPDF==1.26.7
+pillow==13.0.0
+zxing-cpp==3.2.2
+waitress==3.0.2
