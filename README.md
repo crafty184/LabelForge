@@ -2,7 +2,11 @@
 
 Drop a return PDF onto the page, check the extracted shipping label, and choose **Print** or **Download PDF**. LabelForge runs on your computer or a trusted home network. It needs no retailer login, external API, cloud service, or printer driver on the server.
 
-**Status** — Initial implementation. Tested locally with an Amazon UPS return and synthetic examples. The Proxmox and Debian scripts still need a live installation trial. Review each preview before printing. See [product requirements and release gates](PRD.md).
+**Status** — Initial implementation. Tested locally with an Amazon UPS return and synthetic examples. The new wizard still needs a disposable Proxmox installation trial. Review each preview before printing. See [product requirements and release gates](PRD.md).
+
+## Community-style installer pilot
+
+The [Debian 13 installer pilot](docs/installer-pilot.md) adds a keyboard-driven wizard, saved defaults, storage choices, progress and recovery, an HTTP barcode check and in-guest updates. Use it for **new test guests only**. The stable command below is unchanged. Review [LAN access and authentication options](docs/access-review.md) before choosing a network.
 
 ## One-line Proxmox install · Debian 13
 
