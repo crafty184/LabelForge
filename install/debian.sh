@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
   exit 1
 }
 command -v python3 >/dev/null || { apt-get update && apt-get install -y python3; }
+umask 022
+exec 9>/run/lock/labelforge-installer.lock
+flock -n 9 || { echo 'An installation is already running.' >&2; exit 1; }
 base=/opt/labelforge
 cfg=/etc/labelforge.conf
 unit=/etc/systemd/system/labelforge.service
@@ -27,24 +30,36 @@ PY
   printf 'LF_HOST=%s\nLF_NETWORK=%s\nLF_PORT=%s\n' "$host" "$subnet" "$port" > "$cfg"
 fi
 # This file is root-owned and contains the service environment.
-source "$cfg"
+while IFS='=' read -r key value || [[ -n $key ]]; do
+  case "$key" in
+    LF_HOST|LF_NETWORK|LF_PORT|LF_ORIGIN) printf -v "$key" '%s' "$value" ;;
+    ""|'#'*) ;;
+    *) echo "Unsupported line in $cfg" >&2; exit 1 ;;
+  esac
+done < "$cfg"
 origin=${LF_ORIGIN:-http://$LF_HOST:$LF_PORT}
 health() {
-  curl --noproxy '*' -fsS --max-time 3 --retry 8 --retry-connrefused --retry-delay 1 \
-    -H "Host: ${origin#*//}" "http://$LF_HOST:$LF_PORT/" | grep -q LabelForge
+  echo '[LabelForge] Waiting for service and testing label processing'
+  runuser -u labelforge -- "$base/current/venv/bin/python" -I "$base/health.py" "$LF_HOST" "$LF_PORT" "$origin"
 }
 activate() {
-  ln -sfn "$1" "$base/current"
-  install -m 644 "$base/current/install/labelforge.service" "$unit"
-  systemctl daemon-reload
-  systemctl enable labelforge
+  ln -sfn "$1" "$base/current" || return 1
+  install -m 644 "$base/current/install/labelforge.service" "$unit" || return 1
+  systemctl daemon-reload || return 1
+  systemctl enable labelforge || return 1
   systemctl restart labelforge && health
 }
 if [[ ${1:-} == --rollback ]]; then
-  [[ -L $base/previous ]] || exit 1
-  activate "$(readlink -f "$base/previous")"
-  exit
+  [[ -L $base/previous ]] || { echo 'No previous version available.' >&2; exit 1; }
+  active=$(readlink -f "$base/current")
+  if ! activate "$(readlink -f "$base/previous")"; then
+    echo 'Rollback health check failed. Restoring active version.' >&2
+    activate "$active"
+    exit 1
+  fi
+  exit 0
 fi
+echo '[LabelForge] Preparing Debian packages'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y python3-venv curl libseccomp2
@@ -53,21 +68,24 @@ install -d -m 755 "$base"
 release=$(mktemp -d "$base/release.XXXXXXXX")
 chmod 755 "$release"
 install -d "$release/web" "$release/install"
-install -m 644 server.py worker.py requirements.txt "$release/"
+install -m 644 VERSION server.py worker.py requirements.txt "$release/"
 install -m 644 web/{index.html,style.css,app.js} "$release/web/"
-install -m 644 install/labelforge.service "$release/install/"
+install -m 644 install/{debian.sh,labelforge.service,check.py} "$release/install/"
+install -m 755 install/update.py "$release/install/"
+install -m 644 install/check.py "$base/health.py"
+echo '[LabelForge] Building isolated Python environment'
 python3 -m venv "$release/venv"
 "$release/venv/bin/python" -m pip --disable-pip-version-check install --only-binary=:all: -r "$release/requirements.txt"
+echo '[LabelForge] Testing restricted worker'
 runuser -u labelforge -- "$release/venv/bin/python" -I "$release/worker.py" --check
 old=''
 if [[ -L $base/current ]]; then
   old=$(readlink -f "$base/current")
-  ln -sfn "$old" "$base/previous"
   if [[ -f /var/lib/labelforge/settings.db ]]; then
     install -d -m 700 "$base/backups"
-    python3 - "$base/backups/$(date +%s).db" <<'PY'
+    python3 - "$(mktemp "$base/backups/$(date +%s).XXXXXX")" /var/lib/labelforge/settings.db <<'PY'
 import sqlite3,sys
-sqlite3.connect('/var/lib/labelforge/settings.db').backup(sqlite3.connect(sys.argv[1]))
+sqlite3.connect(sys.argv[2]).backup(sqlite3.connect(sys.argv[1]))
 PY
   fi
 fi
@@ -76,4 +94,11 @@ if ! activate "$release"; then
   if [[ -n $old ]]; then activate "$old"; fi
   exit 1
 fi
+if [[ -n $old ]]; then ln -sfn "$old" "$base/previous"; fi
+[[ -d /usr/local/bin ]] || install -d /usr/local/bin
+for name in labelforge-update update; do
+  if [[ ! -e /usr/local/bin/$name && ! -L /usr/local/bin/$name ]] && ! command -v "$name" >/dev/null; then
+    ln -s "$base/current/install/update.py" "/usr/local/bin/$name"
+  fi
+done
 echo "LabelForge is ready at $origin"

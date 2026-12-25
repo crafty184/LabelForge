@@ -76,7 +76,7 @@ cached=$(pveam list "$cache" | awk '{print $1}')
 if ! grep -Fxq "$cache:vztmpl/$template" <<< "$cached"; then pveam download "$cache" "$template"; fi
 bundle=$(mktemp)
 trap 'unlink "$bundle"' EXIT
-tar -cf "$bundle" server.py worker.py requirements.txt web/{index.html,app.js,style.css} install/{debian.sh,labelforge.service}
+tar -cf "$bundle" VERSION server.py worker.py requirements.txt web/{index.html,app.js,style.css} install/{debian.sh,labelforge.service,check.py,update.py}
 echo "[2/4] Creating unprivileged CT $id..."
 pct create "$id" "$cache:vztmpl/$template" --hostname labelforge --unprivileged 1 \
   --cores "$cores" --memory "$memory" --swap 0 --rootfs "$disk:$size" --onboot 1 \
