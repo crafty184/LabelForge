@@ -3,6 +3,8 @@
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 import pymupdf as pdf
@@ -48,6 +50,13 @@ class TestApp(unittest.TestCase):
         server.STATE = Path(folder.name)
         server.seen.clear()
         server.initialize()
+
+    def test_worker_after_lockdown(self):
+        subprocess.run(
+            [sys.executable, "-I", str(server.ROOT / "worker.py"), "--check"],
+            check=True,
+            timeout=60,
+        )
 
     def test_orientation(self):
         for angle in (0, 90, 180, 270):
