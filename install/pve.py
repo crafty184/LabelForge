@@ -288,6 +288,15 @@ def main():
         raise RuntimeError("Run as root on an amd64 Proxmox VE node.")
     if not sys.stdin.isatty():
         raise RuntimeError("An interactive terminal is required.")
+    if not shutil.which("whiptail"):
+        if (
+            input(
+                "Install the missing whiptail dialog package on this host? [y/N] "
+            ).lower()
+            != "y"
+        ):
+            return
+        subprocess.run(["apt-get", "install", "-y", "whiptail"], check=True)
     for name in ("pct", "pvesh", "pvesm", "pveam", "ip", "whiptail"):
         if not shutil.which(name):
             raise RuntimeError(f"Missing {name}. Install it on the host first.")

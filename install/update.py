@@ -44,13 +44,13 @@ def version(s):
     return tuple(map(int, s.split(".")))
 
 
-def unpack(manifest, folder, archive):
+def unpack(manifest, folder, archive, required=REQUIRED):
     files = manifest["files"]
     found = set()
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as tar:
         for entry in tar:
             name = entry.name.partition("/")[2]
-            if name not in REQUIRED:
+            if name not in required:
                 continue
             if name in found or not entry.isfile() or entry.size > 4 << 20:
                 raise ValueError("Invalid archive member")
@@ -62,7 +62,7 @@ def unpack(manifest, folder, archive):
             dest.write_bytes(data)
             found.add(name)
     if (
-        found != REQUIRED
+        found != required
         or (folder / "VERSION").read_text().strip() != manifest["version"]
     ):
         raise ValueError("Incomplete or inconsistent release")

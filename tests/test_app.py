@@ -128,6 +128,29 @@ class TestApp(unittest.TestCase):
         )
         self.assertIn("error", server.process(locked, dict(limit=50)))
 
+    def test_local_api_boundaries(self):
+        for path, body, expected in [
+            ("/typo", b"{}", "404"),
+            ("/settings", b" " * 4097, "413"),
+            ("/prefs", b'{"days":7,"learning":"false"}', "400"),
+        ]:
+            status = []
+            server.app(
+                {
+                    "PATH_INFO": path,
+                    "HTTP_HOST": server.ORIGIN.split("//")[1],
+                    "REMOTE_ADDR": "127.0.0.1",
+                    "REQUEST_METHOD": "POST",
+                    "HTTP_ORIGIN": server.ORIGIN,
+                    "HTTP_X_LABELFORGE": "1",
+                    "CONTENT_LENGTH": str(len(body)),
+                    "wsgi.input": io.BytesIO(body),
+                },
+                lambda code, headers: status.append(code[:3]),
+            )
+            self.assertEqual(status, [expected])
+        self.assertEqual(server.settings("settings", {})["days"], 0)
+
     def test_profiles(self):
         data = dict(sig="a" * 24, angle=90, box=[0.05, 0.2, 0.95, 0.8], doc="test")
         server.settings("learn", data)
