@@ -27,6 +27,10 @@ SECRET = secrets.token_bytes(32)
 gate = threading.BoundedSemaphore(1)
 lock = threading.Lock()
 seen = {}
+METADATA_ROUTES = {"/settings", "/learn", "/forget", "/prefs", "/read", "/remove"}
+MAX_HISTORY_BYTES = 200 << 20
+MAX_HISTORY_ENTRIES = 500
+MAX_PROFILES = 512
 assets = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
@@ -73,7 +77,9 @@ def settings(op, data):
     with closing(db()) as c, c:
         days, learning = c.execute("select * from prefs").fetchone()
         if op == "prefs":
-            days = int(data["days"])
+            if type(data["days"]) is not int or type(data["learning"]) is not bool:
+                raise ValueError()
+            days = data["days"]
             if days not in (0, 7, 30, 90):
                 raise ValueError()
             learning = int(bool(data["learning"]))
@@ -96,7 +102,12 @@ def settings(op, data):
                 and box[3] > box[1]
             ):
                 raise ValueError()
-            old = profiles(c).get(sig, {})
+            existing = profiles(c)
+            if sig not in existing and len(existing) >= MAX_PROFILES:
+                return {
+                    "error": "Layout limit reached. Forget unused profiles in Settings."
+                }
+            old = existing.get(sig, {})
             same = (
                 old.get("angle") == angle
                 and max(abs(a - b) for a, b in zip(old["box"], box)) < 0.01
@@ -128,10 +139,9 @@ def settings(op, data):
             else:
                 c.execute("delete from profiles where sig=?", (sig,))
             return {}
+        purge()
         if op == "archive" and days:
             # Store only finalized label pixels, never accept active PDFs for re-serving.
-            if sum(f.stat().st_size for f in STATE.glob("*.label")) > 200 << 20:
-                return {"error": "History full. Clear older entries."}
             label = {k: data[k] for k in ("w", "h", "stream", "png")}
             label["keep"] = bool(data.get("keep"))
             if not (
@@ -145,8 +155,21 @@ def settings(op, data):
                 )
             ):
                 raise ValueError()
-            (STATE / (secrets.token_hex(12) + ".label")).write_text(json.dumps(label))
-        purge()
+            payload = json.dumps(label).encode()
+            entries = list(STATE.glob("*.label"))
+            if (
+                len(entries) >= MAX_HISTORY_ENTRIES
+                or len(payload) + sum(f.stat().st_size for f in entries)
+                > MAX_HISTORY_BYTES
+            ):
+                return {"error": "History full. Clear older entries."}
+            target = STATE / (secrets.token_hex(12) + ".label")
+            try:
+                with target.open("xb") as f:
+                    f.write(payload)
+            except OSError:
+                target.unlink(missing_ok=True)
+                raise
         if op in ("read", "remove"):
             for f in STATE.glob("*.label"):
                 if f.stem == data["id"]:
@@ -165,9 +188,16 @@ def process(body, opts):
     if not gate.acquire(timeout=3):
         return {"error": "Processor busy. Try again shortly."}
     try:
-        if not 1 <= opts["limit"] <= 50:
+        if not isinstance(opts, dict) or set(opts) not in (
+            {"limit"},
+            {"limit", "page", "box", "angle"},
+        ):
             raise ValueError()
-        if "box" in opts and "page" not in opts:
+        if type(opts["limit"]) is not int or not 1 <= opts["limit"] <= 50:
+            raise ValueError()
+        if "box" in opts and (
+            type(opts["page"]) is not int or not 0 <= opts["page"] < opts["limit"]
+        ):
             raise ValueError()
         with closing(db()) as c:
             opts["profiles"] = (
@@ -210,6 +240,8 @@ def app(e, start):
                 ("Cache-Control", "no-store"),
                 ("X-Content-Type-Options", "nosniff"),
                 ("Referrer-Policy", "no-referrer"),
+                ("Cross-Origin-Resource-Policy", "same-origin"),
+                ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
                 (
                     "Content-Security-Policy",
                     "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-src blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
@@ -234,7 +266,11 @@ def app(e, start):
             or e.get("HTTP_X_LABELFORGE") != "1"
         ):
             return reply(b"{}", "403 Forbidden")
+        if path not in METADATA_ROUTES and path not in ("/parse", "/archive"):
+            return reply(b'{"error":"Unknown endpoint."}', "404 Not Found")
         size = int(e["CONTENT_LENGTH"])
+        if size < 0 or (path in METADATA_ROUTES and size > 4096):
+            return reply(b'{"error":"Invalid request size."}', "413 Payload Too Large")
         if size > 20 << 20:
             return reply(b'{"error":"File exceeds 20 MiB."}', "413 Payload Too Large")
         body = e["wsgi.input"].read(size)
@@ -242,7 +278,10 @@ def app(e, start):
             value = process(body, json.loads(e["HTTP_X_OPTIONS"]))
         else:
             with lock:
-                value = settings(path[1:], json.loads(body))
+                data = json.loads(body)
+                if not isinstance(data, dict):
+                    raise ValueError()
+                value = settings(path[1:], data)
         return reply(json.dumps(value).encode())
     except Exception:
         return reply(b'{"error":"Unable to process request."}', "400 Bad Request")
