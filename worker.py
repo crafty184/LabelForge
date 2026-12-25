@@ -184,9 +184,8 @@ def analyze(page, manual, profiles):
         ):
             continue
         votes = Counter((-c.rotation) % 360 for c in codes)
-        angle = (
-            votes.most_common(1)[0][0] if votes else (90 if r.width > r.height else 0)
-        )
+        # Counter.most_common(1) imports heapq lazily, after seccomp blocks open.
+        angle = max(votes, key=votes.get, default=90 if r.width > r.height else 0)
         upright = (r.width > r.height) == (angle in (90, 270))
         ready = (
             len(codes) >= 2
@@ -288,16 +287,20 @@ def run(data, opts):
         return dict(pages=pages)
 
 
-def restrict_linux():
-    # Warm up lazy codecs and imports before denying filesystem access.
-    import ctypes as c
-    import errno
-
+def warm_up():
+    # Initialize image codecs and render a text page before locking down I/O.
     Image.init()
     with pdf.open() as doc:
         page = doc.new_page()
         page.insert_text((20, 20), "Test")
         run(doc.tobytes(), {"limit": 1})
+
+
+def restrict_linux():
+    import ctypes as c
+    import errno
+
+    warm_up()
     lib = c.CDLL("libseccomp.so.2")
     lib.seccomp_init.restype = c.c_void_p
     ctx = c.c_void_p(lib.seccomp_init(0x7FFF0000))
@@ -317,17 +320,64 @@ def restrict_linux():
     lib.seccomp_release(ctx)
 
 
+def self_test():
+    """Exercise the barcode-dependent rotation path inside the worker sandbox."""
+    label = Image.new("L", (800, 1200), 255)
+    for y, value in [(200, "ROUTE123"), (750, "SYNTHETIC001")]:
+        code = zxingcpp.create_barcode(value, zxingcpp.BarcodeFormat.Code128)
+        pixels = zxingcpp.write_barcode_to_image(code, scale=3)
+        height, width = memoryview(pixels).shape
+        label.paste(Image.frombytes("L", (width, height), bytes(pixels)), (50, y))
+    image = io.BytesIO()
+    label.transpose(Image.Transpose.ROTATE_90).save(image, "PNG")
+    with pdf.open() as doc:
+        page = doc.new_page(width=612, height=792)
+        page.insert_text((30, 45), "Return Mailing Label")
+        page.insert_image(pdf.Rect(36, 115, 576, 475), stream=image.getvalue())
+        doc.new_page(width=612, height=792)
+        result = run(doc.tobytes(), {"limit": 2})
+    first, second = result["pages"]
+    if len(first["labels"]) != 1 or second["labels"]:
+        raise RuntimeError("Worker failed label detection")
+    found = first["labels"][0]
+    if not found["ready"] or (found["angle"], found["w"], found["h"]) != (
+        90,
+        800,
+        1200,
+    ):
+        raise RuntimeError("Worker failed label orientation")
+    print("LabelForge self-test passed: barcode detection, rotation and output.")
+
+
 if __name__ == "__main__":
     if sys.platform == "linux":
         restrict_linux()
     if "--check" in sys.argv:
-        with pdf.open() as doc:
-            doc.new_page()
-            if not run(doc.tobytes(), {"limit": 1})["pages"]:
-                raise RuntimeError("Worker self-test failed")
+        if sys.platform != "linux":
+            warm_up()
+
+            # Exercise the Linux lazy-import boundary on development machines.
+            def deny_open(event, args):
+                if event == "open":
+                    raise PermissionError("File opened after worker warm-up")
+
+            sys.addaudithook(deny_open)
+        self_test()
         sys.exit()
     try:
         opts = json.loads(sys.stdin.buffer.readline())
         print(json.dumps(run(sys.stdin.buffer.read(), opts)))
+    except PermissionError:
+        print(
+            json.dumps(
+                {
+                    "error": "Worker blocked a required operation. Run the installed worker self-test."
+                }
+            )
+        )
+    except MemoryError:
+        print(
+            json.dumps({"error": "Document exceeds worker memory. Try a smaller PDF."})
+        )
     except Exception:
         print(json.dumps({"error": "Unable to read this PDF or selection."}))
