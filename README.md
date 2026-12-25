@@ -6,17 +6,18 @@ Drop a return PDF onto the page, check the extracted shipping label, and choose 
 
 ## One-line Proxmox install · Debian 13
 
-Paste this single line into the **Proxmox VE host shell as root**. It requires Bash, curl, tar and Python 3. The command downloads a pinned GitHub snapshot, runs the interactive installer and cleans up its temporary folder.
+**Start with the Proxmox host. The helper creates the LXC and installs Debian 13 for you.** Open the node's Shell as root and paste this command. No GitHub login, token, Git checkout or existing container is required.
 
 ```bash
-(set -eo pipefail; d=$(mktemp -d); trap 'rm -rf -- "$d"' EXIT; curl -qfsSL --proto '=https' -u crafty184 https://api.github.com/repos/crafty184/LabelForge/tarball/635763f5f69c3dc5211fd19dadb66f5bc5079caf55b17f643628e729b9b2f9ac | tar xz -C "$d" --strip-components=1; bash "$d/install/proxmox.sh")
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/install.sh)"
 ```
 
-For this private repository, paste a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) at curl's password prompt. Restrict it to LabelForge with **Contents → Read-only** and a short expiration. Keep it out of the command itself. The credential stays on the host during download. If using another authorized account, replace `crafty184` after `-u` with your GitHub username.
+- **Default** — Press Enter to choose the next free container ID, available storage, vmbr0, DHCP, 1 CPU, 1024 MiB RAM and 4 GiB disk.
+- **Advanced** — Choose the ID, storage, bridge, trusted subnet, CPUs, memory and disk size.
 
-Accept or change the proposed CT ID, storage and bridge. Leave the subnet blank to allow the guest's DHCP subnet only. Anyone on that subnet can access the app. Confirm the plan with **y**. The helper checks the Debian 13 template and verifies the running guest OS before installing the service. Reserve the assigned IP and open the URL printed at completion.
+Review the plan and enter **y**. The helper downloads the Debian 13 amd64 template when needed, creates an unprivileged container with boot enabled, checks the guest OS, installs LabelForge and displays the web address. Reserve the assigned address in DHCP. Anyone on the allowed subnet can use the app without a password.
 
-This command creates a new CT. For updates use the maintenance instructions below. Run `bash tests/proxmox.sh` to simulate the host workflow without creating a guest.
+The command runs the [public bootstrap](install.sh) as root. Review it first. It fetches a specific source revision and checks the installer and app files against embedded SHA-256 checksums before running them. Each run provisions a new guest. For upgrades use the maintenance instructions below. Run `bash tests/proxmox.sh` for a simulated provisioning test.
 
 ## Start locally
 
@@ -45,7 +46,7 @@ The browser builds each PDF page from approved image pixels, without copying the
 
 There is **no login**. Anyone who can reach the app can change settings and retrieve enabled history. Limit access at your firewall. Keep public port forwarding off. Plain HTTP exposes data to network observers. Prefer HTTPS on shared networks.
 
-Use an inspected checkout of a specific commit. For a private repository you can transfer a source-only bundle from a trusted computer. No repository token is needed in the container.
+Use an inspected checkout of a specific commit. For a manual installation you can transfer a source-only bundle from a trusted computer.
 
 ```sh
 git rev-parse HEAD
