@@ -1,0 +1,30 @@
+[Unit]
+Description=LabelForge local shipping label processor
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=labelforge
+Group=labelforge
+WorkingDirectory=/opt/labelforge/current
+EnvironmentFile=/etc/labelforge.conf
+Environment=LF_STATE=/var/lib/labelforge
+StateDirectory=labelforge
+StateDirectoryMode=0700
+ExecStart=/opt/labelforge/current/venv/bin/python -B /opt/labelforge/current/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictSUIDSGID=yes
+LimitCORE=0
+UMask=0077
+TasksMax=32
+MemoryMax=800M
+MemorySwapMax=0
+
+[Install]
+WantedBy=multi-user.target

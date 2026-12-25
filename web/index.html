@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LabelForge · Shipping labels</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/app.js" defer></script>
+  <header>
+    <div class="wrap row">
+      <a href="/" class="brand"
+        ><svg viewBox="0 0 36 36" width="35" aria-hidden="true">
+          <rect fill="#fa6737" width="36" height="36" rx="10" />
+          <path
+            d="M8 9h21l-4 5H8zm0 8h15l-4 5H8zm0 8h9l-4 5H8z"
+            fill="#181d24"
+          /></svg
+        >LabelForge</a
+      >
+      <div class="row">
+        <button id="historyBtn" hidden>History</button
+        ><button id="settingsBtn">
+          <span aria-hidden="true">⚙</span> Settings
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="intro">
+      <div class="eyebrow">PDF TO 4 × 6</div>
+      <h1>Shipping labels, ready to print<span>.</span></h1>
+      <p>
+        Extract the shipping label from a return PDF and fit it to a 4 × 6″
+        page.
+      </p>
+    </section>
+    <input
+      type="file"
+      id="files"
+      multiple
+      accept=".pdf,application/pdf"
+      hidden
+    />
+    <section id="drop">
+      <svg id="art" viewBox="0 0 180 126" width="164" aria-hidden="true">
+        <g transform="rotate(-13 86 70)" stroke="#252b35" stroke-width="2.4">
+          <rect x="47" y="16" width="73" height="96" rx="6" fill="#ff794d" />
+          <path d="M56 32h24m-24 9h38m-38 9h40m-40 9h30" opacity=".7" />
+        </g>
+        <g
+          transform="rotate(9 100 65)"
+          stroke="#252b35"
+          stroke-width="2.4"
+          fill="#fffdf6"
+        >
+          <rect x="71" y="13" width="72" height="98" rx="6" />
+          <path d="M81 26h20m-20 8h33m-33 8h26m-26 9h52m-52 23h52" />
+          <rect x="120" y="24" width="12" height="14" fill="#252b35" />
+          <path
+            stroke-width="20"
+            stroke-dasharray="2 2 1 3 5 2 2 2 3 4"
+            d="M81 91h52"
+          />
+          <path
+            stroke-width="10"
+            stroke-dasharray="3 2 1 1 2 2"
+            d="M104 63h29"
+          />
+        </g>
+        <path
+          stroke="#fa6737"
+          stroke-width="3"
+          stroke-linecap="round"
+          d="M21 51l9 2m-3-15 7 6m124 30 9-4m-10 13 8 3"
+        />
+      </svg>
+      <h2>Drop return PDFs here</h2>
+      <p>or paste files from your clipboard</p>
+      <button class="primary" id="browse">Choose PDFs</button>
+      <small>Up to 10 files · 20 MB each · 50 pages total</small>
+    </section>
+    <div id="progress" hidden>
+      <progress></progress> <span id="status" role="status"></span>
+      <button id="cancel">Cancel</button>
+    </div>
+    <div id="message" role="alert"></div>
+    <section id="workspace" hidden>
+      <div class="row bar">
+        <h2 id="count"></h2>
+        <div class="row">
+          <button id="add">+ Add PDFs</button><button id="clear">Clear</button>
+        </div>
+      </div>
+      <div id="sources"></div>
+      <div id="cards"></div>
+      <div class="row actions">
+        <button id="download">Download PDF</button
+        ><button id="selected">Print selected</button
+        ><button class="primary" id="print">Print all</button>
+      </div>
+      <p class="hint">
+        Choose your label printer, 4 × 6″ paper and actual size. Turn off
+        headers and margins.
+      </p>
+    </section>
+    <footer><span id="privacy"></span> <span>LabelForge · 4 × 6″</span></footer>
+  </main>
+  <dialog id="edit">
+    <h2>Edit label</h2>
+    <div class="row">
+      <select id="page" aria-label="Source page"></select
+      ><label
+        >Zoom
+        <input id="zoom" type="range" min="1" max="3" step=".25" value="1"
+      /></label>
+    </div>
+    <div class="editor">
+      <div class="scroll">
+        <canvas
+          id="crop"
+          tabindex="0"
+          aria-label="Draw a crop. Arrow keys move, shift and arrows resize."
+        ></canvas>
+      </div>
+      <canvas id="live" width="400" height="600"></canvas>
+    </div>
+    <p>
+      Drag to draw or adjust the crop. Arrow keys move it. Shift + arrows
+      resize.
+    </p>
+    <div class="row">
+      <button id="left">↶ 90°</button><button id="right">↷ 90°</button
+      ><button id="reset">Reset</button><button id="discard">Cancel</button
+      ><button class="primary" id="apply">Apply</button>
+    </div>
+  </dialog>
+  <dialog id="options">
+    <div class="row">
+      <h2>Settings</h2>
+      <button class="close">Done</button>
+    </div>
+    <label
+      >Appearance
+      <select id="theme">
+        <option value="auto">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></label
+    >
+    <label
+      >Keep finished labels
+      <select id="days">
+        <option value="0">Off</option>
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+      </select></label
+    >
+    <p>
+      Anyone with access to this service can view history and change these
+      settings.
+    </p>
+    <label
+      ><input type="checkbox" id="learning" /> Learn from crop
+      corrections</label
+    >
+    <p>
+      Only layout geometry and counters are saved. A new layout needs review
+      before automatic use.
+    </p>
+    <div id="profiles"></div>
+    <div class="row">
+      <button id="export">Export profiles</button
+      ><button id="forget">Reset learning</button>
+    </div>
+  </dialog>
+  <dialog id="past">
+    <div class="row">
+      <h2>Saved labels</h2>
+      <button class="close">Done</button>
+    </div>
+    <div id="entries"></div>
+    <button id="purge">Clear history</button>
+  </dialog>
+</html>
