@@ -4,6 +4,20 @@ Drop a return PDF onto the page, check the extracted shipping label, and choose 
 
 **Status** — Initial implementation. Tested locally with an Amazon UPS return and synthetic examples. The Proxmox and Debian scripts still need a live installation trial. Review each preview before printing. See [product requirements and release gates](PRD.md).
 
+## One-line Proxmox install · Debian 13
+
+Paste this single line into the **Proxmox VE host shell as root**. It requires Bash, curl, tar and Python 3. The command downloads a pinned GitHub snapshot, runs the interactive installer and cleans up its temporary folder.
+
+```bash
+(set -eo pipefail; d=$(mktemp -d); trap 'rm -rf -- "$d"' EXIT; curl -qfsSL --proto '=https' -u crafty184 https://api.github.com/repos/crafty184/LabelForge/tarball/635763f5f69c3dc5211fd19dadb66f5bc5079caf55b17f643628e729b9b2f9ac | tar xz -C "$d" --strip-components=1; bash "$d/install/proxmox.sh")
+```
+
+For this private repository, paste a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) at curl's password prompt. Restrict it to LabelForge with **Contents → Read-only** and a short expiration. Keep it out of the command itself. The credential stays on the host during download. If using another authorized account, replace `crafty184` after `-u` with your GitHub username.
+
+Accept or change the proposed CT ID, storage and bridge. Leave the subnet blank to allow the guest's DHCP subnet only. Anyone on that subnet can access the app. Confirm the plan with **y**. The helper checks the Debian 13 template and verifies the running guest OS before installing the service. Reserve the assigned IP and open the URL printed at completion.
+
+This command creates a new CT. For updates use the maintenance instructions below. Run `bash tests/proxmox.sh` to simulate the host workflow without creating a guest.
+
 ## Start locally
 
 Use Python 3.12 or 3.13. On Linux install libseccomp2 first. Run these commands from a trusted checkout.
