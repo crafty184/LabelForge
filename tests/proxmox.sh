@@ -39,7 +39,7 @@ if scenario=wrong run y; then exit 1; fi
 run y
 grep -q 'create 108 pool:vztmpl/debian-13-standard_.* --unprivileged 1' "$work/log"
 grep -q 'LF_HOST=192.168.9.37 LF_NETWORK=192.168.9.0/24' "$work/log"
-[[ $(wc -l < "$work/bundle") -eq 8 ]]
+[[ $(wc -l < "$work/bundle") -eq 11 ]]
 grep -Fxq 'install/debian.sh' "$work/bundle"
 grep -q 'name=eth0,bridge=vmbr0,ip=dhcp' "$work/log"
 printf '2\n130\n\n\nvmbr1\n192.168.9.0/24\n2\n2048\n8\ny\n' | bash "$work/run"
