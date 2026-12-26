@@ -8,7 +8,7 @@
   "updateable": true,
   "privileged": false,
   "interface_port": 8174,
-  "documentation": "https://github.com/crafty184/LabelForge/blob/main/docs/installer-pilot.md",
+  "documentation": "https://github.com/crafty184/LabelForge/blob/main/docs/installation.md",
   "website": "https://github.com/crafty184/LabelForge",
   "repository": "https://github.com/crafty184/LabelForge",
   "architectures": ["amd64"],

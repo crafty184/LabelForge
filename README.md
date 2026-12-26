@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/labelforge.svg" width="68" alt=""></p>
 <h1 align="center">LabelForge</h1>
 <p align="center">Turn a return PDF into a print-ready 4 × 6″ shipping label.</p>
-<p align="center"><a href="https://github.com/crafty184/LabelForge/releases/latest">Latest release</a> · <a href="docs/usage.md">User guide</a> · <a href="docs/installer-pilot.md">Installation</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://github.com/crafty184/LabelForge/releases/latest">Latest release</a> · <a href="docs/usage.md">User guide</a> · <a href="docs/installation.md">Installation</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 Drop in a return PDF, compare the highlighted area with the extracted label, then choose **Print** or **Download PDF**. LabelForge rotates the label and skips packing slips where it can identify them. You can adjust a crop before printing.
 
@@ -26,7 +26,7 @@ Open the URL in the container notes. Reserve the address in DHCP.
 
 > **Access matters.** Everyone on the guest’s directly connected private IPv4 subnet can use the default HTTP installation and read enabled history without signing in. Use Advanced Install for a narrower allowlist. Keep the port off the public internet and restrict console permissions to trusted administrators.
 
-[Access and HTTPS](docs/access.md) · [Troubleshooting](docs/installer-pilot.md) · [Local or manual installation](docs/manual.md)
+[Access and HTTPS](docs/access.md) · [Troubleshooting](docs/installation.md) · [Local or manual installation](docs/manual.md)
 
 ## Update an existing guest
 
@@ -36,7 +36,7 @@ Open **Settings → About → Check for updates** to compare versions. Only a ma
 labelforge-update
 ```
 
-The guest updater preserves settings and learned layouts. See [recovery and migration](docs/installer-pilot.md#updates-recovery-and-opt-in-migration) for older versions and rollback.
+The guest updater preserves settings and learned layouts. See [recovery and migration](docs/installation.md#updates-recovery-and-opt-in-migration) for older versions and rollback.
 
 ## Printing
 

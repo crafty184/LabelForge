@@ -34,14 +34,6 @@ Expect `running`, zero failed units and `active`. If an older guest has failed m
 
 Default Install uses Proxmox shell mode. Anyone with Proxmox console permission can administer the guest as root. Use the [Debian console instructions](../README.md#open-the-debian-console) if the Proxmox Console tab asks for a login. In Advanced Install, TTY and Console use Debian authentication. Shell mode grants a direct root shell to anyone with Proxmox console permission.
 
-## Fallback
-
-The previous standalone wizard remains pinned at [0.3.2](../ct/labelforge-0.3.2.sh). It asks you to choose access explicitly. This also creates a new container. If a previous attempt failed, inspect its CT first.
-
-```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge-0.3.2.sh)"
-```
-
 ## Interrupted package downloads
 
 The wizard checks whether Debian's download account can read the resolver configuration, checks the IPv4 default route and resolves both Debian mirrors as `_apt`. It retries while DHCP and DNS settle. If the checks fail, use a second node shell, replacing CTID with the displayed container number.
@@ -50,7 +42,7 @@ The wizard checks whether Debian's download account can read the resolver config
 pct exec CTID -- sh -c 'ip -4 route; ls -ld /etc /etc/resolv.conf; runuser -u _apt -- cat /etc/resolv.conf; runuser -u _apt -- getent ahostsv4 deb.debian.org; runuser -u _apt -- getent ahostsv4 security.debian.org'
 ```
 
-On a fresh dedicated guest, if `/etc` is root-owned with mode 0700 and the download user gets permission denied, use `pct exec CTID -- chmod 0755 /etc` and repeat the checks. Never apply this recursively. Version 0.3.2 separates the wizard's private file mask from the mask used for guest creation.
+On a fresh dedicated guest, if `/etc` is root-owned with mode 0700 and the download user gets permission denied, use `pct exec CTID -- chmod 0755 /etc` and repeat the checks. Never apply this recursively.
 
 When the route and both lookups work, use the in-place retry option if the wizard offers one. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
 
@@ -65,7 +57,7 @@ When the route and both lookups work, use the in-place retry option if the wizar
 
 The 0.2 updater has a fixed file list that excludes the new access files. Use the manual migration below for that transition. Once a policy is enabled, rollback to software without access controls is blocked.
 
-Run `labelforge-update --check` **inside the guest** to compare versions. Use `labelforge-update` to inspect and confirm a newer release. The shorter `update` alias is installed only if unused. If another command owns either name, use `/opt/labelforge/current/install/update.py`. The updater fetches the [update manifest](../install/pilot.json) over GitHub HTTPS, validates individual files against it, and runs only the guest installer. The manifest is trusted through the repository and TLS. It is not a separately signed release.
+Run `labelforge-update --check` **inside the guest** to compare versions. Use `labelforge-update` to inspect and confirm a newer release. The shorter `update` alias is installed only if unused. If another command owns either name, use `/opt/labelforge/current/install/update.py`. The updater fetches the [update manifest](../install/release.json) over GitHub HTTPS, validates individual files against it, and runs only the guest installer. The manifest is trusted through the repository and TLS. It is not a separately signed release.
 
 The Debian installer saves a settings database backup under /opt/labelforge/backups, stages the new environment, and restores the previous software if the health check fails. Use `labelforge-update --rollback` to return to the prior software. Database restores are separate. Back up retained labels separately if needed. If the previous version predates the updater, use the verified source bundle to install again.
 
@@ -75,8 +67,8 @@ For an **opt-in** migration, first back up the guest. Transfer a reviewed source
 
 The [host adapter](../install/core-host.sh) loads Core and calls its native start and build_container functions. The [preparation code](../install/prepare.py) checks each engine file against [the lock file](../install/core.json), then applies compatibility changes to a temporary copy. These isolate defaults and diagnostics, keep local DNS, check resolver access as _apt, enforce Debian 13, and keep failed guests on timeout. The guest adapter receives only verified application files, without a second repository checkout. Core's own connectivity checks and package downloads still require external network access during installation. Runtime PDF processing stays local.
 
-The [application metadata](../json/labelforge.json) follows the [JSON generator](https://community-scripts.org/json-generator). This repository is independently hosted. The [upstream license](../install/upstream/LICENSE) applies to Core. The legacy standalone installer is separate from this integration.
+The [application metadata](../json/labelforge.json) follows the [JSON generator](https://community-scripts.org/json-generator). This repository is independently hosted. The [upstream license](../install/upstream/LICENSE) applies to Core.
 
-To exercise the actual engine in the isolated tests, set LF_CORE_ARCHIVE to the tar.gz archive of the locked Core revision and LF_BASH to a Bash 5 executable, then run the Python suite in [Contributing](../CONTRIBUTING.md) on a development computer. The smoke test uses simulated answers and stops before creating a container. Also run `bash tests/proxmox.sh` and `bash tests/upgrade.sh` for legacy provisioning and guest rollback checks. To refresh the release, commit and push the payload, run `python3 tools/pin.py`, verify both downloads and publish the regenerated bootstrap and manifest together.
+To exercise the actual engine in the isolated tests, set LF_CORE_ARCHIVE to the tar.gz archive of the locked Core revision and LF_BASH to a Bash 5 executable, then run the Python suite in [Contributing](../CONTRIBUTING.md) on a development computer. The smoke test uses simulated answers and stops before creating a container. Run `bash tests/upgrade.sh` to check guest upgrades and rollback. To refresh the release, commit and push the payload, run `python3 tools/pin.py`, verify both downloads and publish the regenerated bootstrap and both manifests together. Existing installations through 0.5.0 read `install/pilot.json`, which mirrors `install/release.json`.
 
 **Validation status** — A fresh Proxmox installation succeeded on 0.4.0. For additional release testing, run Default and Advanced on disposable Proxmox guests. Verify console and SSH navigation, storage choice, reboot, private subnet and device access, failed install recovery and upgrade with existing settings. Keep the working guest intact.
