@@ -1,5 +1,8 @@
 # LabelForge
 
+> Historical design notes. For current behavior, see the [user guide](../usage.md) and [installation guide](../installer-pilot.md).
+
+
 Product requirements · v1 draft · [crafty184/LabelForge](https://github.com/crafty184/LabelForge)
 
 ## 1. Product goal

@@ -1,6 +1,6 @@
 # Private access to LabelForge
 
-This guide covers the [0.4 Core installer](installer-pilot.md) and current source. The legacy root-level install.sh points to an older LAN-only release. No installer signs in to a DNS provider, provisions certificates or modifies an existing reverse proxy.
+This guide covers the [Core installer](installer-pilot.md) and current source. The legacy root-level install.sh points to an older LAN-only release. No installer signs in to a DNS provider, provisions certificates or modifies an existing reverse proxy.
 
 **For optional HTTPS**, choose **Advanced Install** and **Disable remote access**, then local Caddy, a password and a remembered session on your own computer. Keep history off unless you need reprints. This gives your browser a trusted HTTPS address while return documents stay on the LAN. Public certificate issuance and renewal require outbound connectivity. If you need fully offline operation, choose the internal CA below.
 
@@ -58,7 +58,7 @@ Follow steps 1 and 2 using a private name such as `labels.home.arpa`. Install st
 
 ## Access and recovery
 
-**Settings → Access & security** shows the connection type, current client IP, known server names, permitted subnets and count of individual addresses. Individual device addresses, proxy lists and credentials stay out of this panel. Policy changes require local administrative access. If the console asks for a Debian password, see [guest login](../README.md#open-the-debian-console).
+**Settings → Security** shows the connection type, current client IP, known server names, permitted subnets and count of individual addresses. Individual device addresses, proxy lists and credentials stay out of this panel. Policy changes require local administrative access. If the console asks for a Debian password, see [guest login](../README.md#open-the-debian-console).
 
 Run these commands as root inside the guest. They do not require the web password.
 

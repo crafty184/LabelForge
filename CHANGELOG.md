@@ -1,6 +1,17 @@
 # LabelForge changelog
 
+## 0.5.0
+
+- Compare each original page and its outlined crop with the extracted 4 × 6″ label side by side.
+- Navigate General, Printing, Learning, Security and About in Settings. Version checks are under About. The printing tip can be hidden in this browser.
+- Added a local favicon on the app and sign-in pages.
+- Reorganized the installation and usage guides, added community reporting templates and added browser regression coverage.
+
+Upgrade with `labelforge-update` inside the existing Debian guest, then reload the browser. The extraction and printing code is unchanged from v0.4.3.
+
 ## 0.4.3
+
+**Printing baseline** — A physical Amazon return label was successfully parsed and printed on a PM-241-BT with continuous roll stock after an in-place upgrade.
 
 - See the installed version in the footer and Settings, including when offline.
 - Choose **Settings → Check for updates** to check GitHub on demand. The server compares versions locally. No labels, settings or installed version are sent.

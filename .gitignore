@@ -19,3 +19,8 @@ labelforge-access.json
 Caddyfile
 *.key
 *.pem
+
+.ruff_cache/
+node_modules/
+playwright-report/
+test-results/
