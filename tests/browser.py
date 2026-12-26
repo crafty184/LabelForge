@@ -11,6 +11,8 @@ from waitress import create_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pymupdf as pdf
+import zxingcpp
+from PIL import Image
 from test_app import barcode
 
 import server
@@ -78,11 +80,43 @@ with tempfile.TemporaryDirectory() as folder:
     http = create_server(server.app, host="127.0.0.1", port=0)
     server.ORIGIN = f"http://127.0.0.1:{http.effective_port}"
     threading.Thread(target=http.run, daemon=True).start()
+    companion = "--companion" in sys.argv
+    if companion:
+        with pdf.open(sample) as doc:
+            data = doc.extract_image(doc[0].get_images()[0][0])
+            (server.STATE / "label.png").write_bytes(data["image"])
+        with server.db() as db:
+            db.execute("UPDATE prefs SET days=30, learning=1")
+            before = list(db.iterdump())
     try:
         subprocess.run(
-            ["node", str(Path(__file__).with_suffix(".cjs"))],
+            [
+                "node",
+                str(
+                    Path(__file__).with_name(
+                        "companion.cjs" if companion else "browser.cjs"
+                    )
+                ),
+            ],
             env=dict(os.environ, TEST_URL=server.ORIGIN, TEST_SHEET=str(sample)),
             check=True,
         )
+        if companion:
+            with server.db() as db:
+                assert list(db.iterdump()) == before
+            for output in ["output.pdf", "print.pdf"]:
+                with pdf.open(server.STATE / output) as doc:
+                    assert len(doc) == 1 and doc[0].rect == pdf.Rect(0, 0, 288, 432)
+                    rendered = doc[0].get_pixmap(dpi=203, colorspace=pdf.csGRAY)
+                    img = Image.frombytes(
+                        "L", (rendered.width, rendered.height), rendered.samples
+                    )
+                    assert {code.text for code in zxingcpp.read_barcodes(img)} == {
+                        "ROUTE123",
+                        "SYNTHETIC001",
+                    }
+            print(
+                "Print and download each produced one 4 × 6 page with both barcodes readable at 203 dpi."
+            )
     finally:
         http.task_dispatcher.shutdown()

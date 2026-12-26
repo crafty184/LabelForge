@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Label preview · LabelForge</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <img src="48.png" alt="" /> LabelForge <small>Companion</small
+    ><button id="settings">Settings</button>
+  </header>
+  <main class="layout">
+    <section id="stage" aria-label="Label preview">
+      <div id="frame">
+        <canvas id="paper"></canvas>
+        <div id="box" hidden></div>
+      </div>
+    </section>
+    <aside>
+      <div id="kind">LOCAL PREVIEW</div>
+      <h1>Review label</h1>
+      <p id="details"></p>
+      <div class="row">
+        <button id="rotate" disabled>Rotate 90°</button
+        ><button id="crop" disabled>Crop</button
+        ><button id="reset" disabled>Reset</button>
+      </div>
+      <p role="status" id="notice"></p>
+      <button class="primary" id="print" disabled>Print 4 × 6″</button>
+      <button id="save" disabled>Download PDF</button>
+      <button id="send" disabled>Parse with LabelForge</button>
+      <small id="destination"></small>
+      <hr />
+      <button id="original" hidden>Load original PDF</button>
+      <button id="choose">Choose PDF or image</button>
+      <input
+        type="file"
+        id="file"
+        accept="application/pdf,image/png,image/jpeg"
+        hidden
+      />
+      <p>
+        Use 4 × 6″ paper, actual size and no margins. Check orientation and
+        barcode edges before printing.
+      </p>
+      <button id="clear">Clear preview</button
+      ><small>In memory only · Clears after 5 minutes idle</small>
+    </aside>
+  </main>
+  <script src="pdf.js"></script>
+  <script src="parse.js"></script>
+  <script src="preview.js"></script>
+</html>

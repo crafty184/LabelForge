@@ -1,0 +1,293 @@
+const $ = (id) => document.getElementById(id);
+const canvas = $("paper"),
+  ctx = canvas.getContext("2d", { alpha: false });
+let generation = 0,
+  original,
+  selecting,
+  start,
+  sourcePDF,
+  pdfURL,
+  expiry,
+  request,
+  server;
+function say(message) {
+  $("notice").textContent = message;
+}
+function idle() {
+  clearTimeout(expiry);
+  expiry = setTimeout(clear, 5 * 60 * 1000);
+}
+function controls() {
+  const ready = !!original && !selecting;
+  document.body.classList.toggle("ready", ready);
+  canvas.classList.toggle("select", !!selecting);
+  $("rotate").disabled = $("print").disabled = $("save").disabled = !ready;
+  $("crop").disabled = !ready;
+  $("reset").disabled = !original;
+  for (const id of ["rotate", "crop", "reset", "choose", "original"]) {
+    if (id === "choose" || id === "original") $(id).disabled = !!request;
+    else if (request) $(id).disabled = true;
+  }
+  $("send").disabled = !!request || !(sourcePDF || ready);
+  $("frame").hidden = !original;
+  $("original").hidden = !pdfURL;
+  $("box").hidden = true;
+  start = null;
+  if (ready) {
+    const dpi = Math.round(Math.max(canvas.width / 4, canvas.height / 6));
+    $("details").textContent =
+      canvas.width + " × " + canvas.height + " pixels · " + dpi + " dpi at fit";
+    say(
+      canvas.width > canvas.height
+        ? "Landscape image. Rotate if needed."
+        : dpi < 200
+          ? "Low resolution. Try zooming in and capturing again."
+          : "",
+    );
+  } else if (selecting)
+    say(
+      "Drag around the entire label, including its white border. Only your selection can be sent or printed.",
+    );
+}
+function clear() {
+  generation++;
+  clearTimeout(expiry);
+  request?.abort();
+  request = original = sourcePDF = pdfURL = selecting = null;
+  canvas.width = canvas.height = 0;
+  $("kind").textContent = "Local preview";
+  $("details").textContent = "";
+  $("file").value = "";
+  controls();
+  say("Preview cleared. Capture another label or choose a file.");
+}
+function draw(img, x, y, w, h, rotation) {
+  canvas.width = rotation % 180 ? h : w;
+  canvas.height = rotation % 180 ? w : h;
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  ctx.drawImage(img, x, y, w, h, -w / 2, -h / 2, w, h);
+  ctx.restore();
+}
+function reset() {
+  const { img, select, kind } = original;
+  $("kind").textContent = kind;
+  selecting = select;
+  const angle = !select && img.naturalWidth > img.naturalHeight ? 90 : 0;
+  draw(img, 0, 0, img.naturalWidth, img.naturalHeight, angle);
+  controls();
+}
+async function show(job) {
+  const version = generation;
+  const img = new Image();
+  img.src = job.data;
+  await img.decode();
+  if (version !== generation) return;
+  if (img.naturalWidth * img.naturalHeight > 25000000) throw Error();
+  clear();
+  idle();
+  original = { img, select: job.select, kind: job.kind };
+  pdfURL = job.pdf;
+  reset();
+}
+function copy() {
+  const temp = document.createElement("canvas");
+  temp.width = canvas.width;
+  temp.height = canvas.height;
+  temp.getContext("2d").drawImage(canvas, 0, 0);
+  return temp;
+}
+$("rotate").onclick = () => {
+  draw(copy(), 0, 0, canvas.width, canvas.height, 90);
+  controls();
+};
+$("reset").onclick = reset;
+$("crop").onclick = () => {
+  selecting = true;
+  controls();
+};
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+  return [
+    Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
+    Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)),
+  ];
+}
+function rect(e) {
+  const [x, y] = point(e);
+  return [
+    Math.min(x, start[0]),
+    Math.min(y, start[1]),
+    Math.abs(x - start[0]),
+    Math.abs(y - start[1]),
+  ];
+}
+canvas.onpointerdown = (e) => {
+  if (!selecting || !e.isPrimary) return;
+  canvas.setPointerCapture(e.pointerId);
+  start = point(e);
+};
+canvas.onpointermove = (e) => {
+  if (!start || !e.isPrimary) return;
+  const [x, y, w, h] = rect(e).map((v) => v * 100 + "%");
+  Object.assign($("box").style, { left: x, top: y, width: w, height: h });
+  $("box").hidden = false;
+};
+canvas.onpointercancel = () => controls();
+canvas.onpointerup = (e) => {
+  if (!start || !e.isPrimary) return;
+  const [x, y, w, h] = rect(e).map((v, i) =>
+    Math.round(v * (i % 2 ? canvas.height : canvas.width)),
+  );
+  controls();
+  if (Math.min(w, h) < 40) return say("Select a larger area.");
+  draw(copy(), x, y, w, h, w > h ? 90 : 0);
+  selecting = false;
+  controls();
+};
+$("print").onclick = () => window.print();
+$("save").onclick = async () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(await makePDF(canvas));
+  link.download = "label.pdf";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("choose").onclick = () => $("file").click();
+async function choose(file) {
+  const version = generation;
+  if (!file || file.size > 20 * 1048576)
+    return say("Choose a file up to 20 MiB.");
+  if (
+    file.type === "application/pdf" &&
+    (await file.slice(0, 5).text()) === "%PDF-"
+  ) {
+    if (version !== generation) return;
+    clear();
+    idle();
+    sourcePDF = file;
+    $("kind").textContent = "PDF ready";
+    say(
+      "Parse sends the complete PDF to your configured server. Only one detected label can be previewed here.",
+    );
+    controls();
+  } else if (["image/png", "image/jpeg"].includes(file.type)) {
+    const data = await asData(file);
+    if (version === generation) await show({ data, kind: "Local image" });
+  } else say("Choose a PDF, PNG or JPEG.");
+}
+$("file").onchange = () => choose($("file").files[0]);
+$("original").onclick = async () => {
+  const version = generation;
+  try {
+    const r = await fetch(pdfURL, {
+      redirect: "error",
+      cache: "no-store",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (
+      !r.ok ||
+      !r.headers.get("content-type")?.startsWith("application/pdf") ||
+      Number(r.headers.get("content-length")) > 20 * 1048576
+    )
+      throw Error();
+    const reader = r.body.getReader(),
+      parts = [];
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 20 * 1048576 || version !== generation) {
+        await reader.cancel();
+        throw Error();
+      }
+      parts.push(value);
+    }
+    if (version === generation)
+      await choose(new Blob(parts, { type: "application/pdf" }));
+  } catch {
+    say(
+      "Could not load this PDF. Choose a local copy or drag around the label.",
+    );
+  }
+};
+$("settings").onclick = () => chrome.runtime.openOptionsPage();
+async function destination() {
+  ({ server } = await chrome.storage.local.get("server"));
+  $("destination").textContent = server
+    ? "Send to " + server + " · unencrypted HTTP"
+    : "Set up your local server in Settings";
+}
+chrome.storage.onChanged.addListener(destination);
+$("send").onclick = async () => {
+  if (!server) return chrome.runtime.openOptionsPage();
+  if (
+    !confirm(
+      "Send " +
+        (sourcePDF ? "the entire PDF" : "only the displayed label") +
+        " to " +
+        server +
+        " for parsing over unencrypted HTTP?",
+    )
+  )
+    return;
+  const current = (request = new AbortController());
+  controls();
+  say("Checking for one shipping label…");
+  try {
+    const result = await parseInApp(
+      server,
+      sourcePDF || (await makePDF(canvas)),
+      current.signal,
+    );
+    if (current.signal.aborted) return;
+    if (!result) throw Error();
+    if (result.count !== 1)
+      return say(
+        result.count
+          ? "Multiple labels found. Select one area or use the web app."
+          : "No label detected. Check the crop or try a higher resolution.",
+      );
+    await show({
+      data: "data:image/png;base64," + result.png,
+      kind: "LabelForge result",
+    });
+    if (!result.ready)
+      say("Review the crop and rotation carefully before printing.");
+  } catch {
+    if (!current.signal.aborted)
+      say(
+        "Could not parse. Check the server address, sign-in, permissions and file size.",
+      );
+  } finally {
+    if (request === current) {
+      const message = $("notice").textContent;
+      request = null;
+      controls();
+      say(message);
+    }
+  }
+};
+$("clear").onclick = clear;
+window.addEventListener("pagehide", clear);
+for (const event of ["keydown", "pointerdown"])
+  document.addEventListener(event, idle);
+window.onunhandledrejection = () =>
+  say("Unable to open this label. Try a smaller file or another capture.");
+async function init() {
+  clear();
+  await destination();
+  const job = location.hash
+    ? await chrome.runtime.sendMessage({ key: location.hash.slice(1) })
+    : null;
+  history.replaceState(null, "", "preview.html");
+  if (job?.data) await show(job);
+  else say(job?.error || "Capture a label from the toolbar or choose a file.");
+}
+init();

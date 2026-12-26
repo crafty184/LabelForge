@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Settings · LabelForge</title>
+  <link rel="stylesheet" href="style.css" />
+  <main class="settings">
+    <header>
+      <img src="48.png" alt="" /> LabelForge <small>Companion</small>
+    </header>
+    <h1>Settings</h1>
+    <p>
+      Printing and cropping work in Chrome without a server. Pin the toolbar
+      icon or press Alt + Shift + L on a label page.
+    </p>
+    <h2>Amazon returns</h2>
+    <p>
+      Show a print button on Amazon.com return label pages. Chrome grants access
+      to www.amazon.com. The script only runs on return label pages and waits
+      for a click.
+    </p>
+    <button id="toggle">Enable Amazon button</button>
+    <h2>Parse with LabelForge</h2>
+    <p>
+      For PDF parsing and barcode checks, enter a trusted local server. Only the
+      selected image or chosen PDF goes to this address when you click Parse.
+      HTTP traffic is unencrypted.
+    </p>
+    <form>
+      <label for="address">Server address</label>
+      <input
+        id="address"
+        type="url"
+        required
+        placeholder="http://127.0.0.1:8174"
+      />
+      <button class="primary">Save address and allow</button>
+      <button type="button" id="remove">Disconnect</button>
+    </form>
+    <p role="status"></p>
+    <p>
+      Only the server address and permissions you choose are remembered.
+      Captures are never added to LabelForge history. No analytics or cloud
+      processing.
+    </p>
+  </main>
+  <script src="settings.js"></script>
+</html>
