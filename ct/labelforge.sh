@@ -11,17 +11,17 @@ cd "$work"
 echo 'LabelForge · Verifying Debian 13 installer...'
 cat > manifest.json <<'MANIFEST'
 {
-  "ref": "61ec283fef474d9fa15d83de9b80c4baf19ed0ae3c61a08fc0dfc71877144d37",
-  "version": "0.3.0",
+  "ref": "9443775391076654ae66f0fe96a38c8fa63a1c258e90ac60c9246e6597aa8ff4",
+  "version": "0.3.1",
   "files": {
-    "VERSION": "d915cc95d6ca8f47ae297713ed46d4e5c5d99ddd29fc3c61e263bdf305f2b5b0",
+    "VERSION": "79e3f22ca37c7fdf4c29ae3648d6b008c3cb6547260a453409275470919dc674",
     "access.py": "346919c2e9357f543532fa0d1d59d66830572b0b8fcf4d98a145cde11b90da2e",
     "install/accessctl.py": "fabb5b812966ec30d9f1de1c99dc01a71d5aeb76fba393579b8a8958530b5a58",
     "install/check.py": "3ef9a486a688b5de3be951772066fc5d55f74c75f52f0c52828501fa99fff35d",
-    "install/debian.sh": "327fc94128b412942df7fa98214f3715bb6bc7271611b4b29e3a4be016dd6e4c",
+    "install/debian.sh": "812ef7b098f9a8f553eed86c52ccf6c19e96023ddfeef40589a2f15c4a0ab864",
     "install/labelforge-install.sh": "f9076c5a850dbc25d551b962d97a4956cf55073c317dd30d8e8a3745ae3e9d69",
     "install/labelforge.service": "6d3dc854bbbd192e0165cbe6ba4681c3c6a144ed6b088b7f4eda31982dd3baf2",
-    "install/pve.py": "ffa7545476435997469c32e00906f2980643a785dff9530611081dcd1d5d61f1",
+    "install/pve.py": "606ae3ee9273cab5339a718d65fb7d81a41fbe86e4a7c821cee3a458a677c11f",
     "install/update.py": "55b25e97bcefdf5d49b34c2c5ed983f6a6665d2999092bc99c53fc81d985dd48",
     "install/upstream/LICENSE": "df6e04b37dccb40c04e2c3c3eafd358c786eb3391d994a0c9a8692278007ccc3",
     "install/wizard.py": "7f60159967e19e95ada2b8f6a11ed7a3a276107b93a1f9f7930a93c2a1e4f161",
@@ -37,7 +37,7 @@ cat > manifest.json <<'MANIFEST'
 }
 MANIFEST
 curl -qfsSL --proto '=https' --retry 2 --max-time 90 \
-  "https://raw.githubusercontent.com/crafty184/LabelForge/61ec283fef474d9fa15d83de9b80c4baf19ed0ae3c61a08fc0dfc71877144d37/install/update.py" -o fetch.py
+  "https://raw.githubusercontent.com/crafty184/LabelForge/9443775391076654ae66f0fe96a38c8fa63a1c258e90ac60c9246e6597aa8ff4/install/update.py" -o fetch.py
 echo '55b25e97bcefdf5d49b34c2c5ed983f6a6665d2999092bc99c53fc81d985dd48  fetch.py' | sha256sum -c - >/dev/null
 python3 -I - <<'PYTHON'
 import json,runpy
