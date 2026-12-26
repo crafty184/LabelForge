@@ -38,3 +38,17 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_CHANNEL=chrome python tests/browser.py
+
+  debian:
+    runs-on: ubuntu-24.04
+    container: debian:13-slim
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Exercise the native installer in a clean Debian 13 container
+        run: |
+          apt-get update --error-on=any
+          apt-get install -y --no-install-recommends ca-certificates curl python3 util-linux
+          bash tests/debian-container.sh

@@ -3,8 +3,10 @@
 
 import getpass
 import grp
+import ipaddress
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -27,6 +29,40 @@ def save(path, text, group=0, mode=0o600):
             os.replace(f.name, path)
         finally:
             Path(f.name).unlink(missing_ok=True)
+
+
+def network_plan():
+    local = ("127.0.0.1", "127.0.0.0/8", "locked")
+    if not sys.stdin.isatty():
+        return local
+    options = []
+    if shutil.which("ip"):
+        interfaces = json.loads(
+            subprocess.check_output(
+                ["ip", "-j", "-4", "addr", "show", "up", "scope", "global"]
+            )
+        )
+        for interface in interfaces:
+            for addr in interface["addr_info"]:
+                net = ipaddress.IPv4Interface(f"{addr['local']}/{addr['prefixlen']}")
+                if any(
+                    net.network.subnet_of(ipaddress.ip_network(prefix))
+                    for prefix in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+                ):
+                    options.append((str(net.ip), str(net.network), "network"))
+    print("0. This computer only (default)", file=sys.stderr)
+    for i, (host, network, _) in enumerate(options, 1):
+        print(f"{i}. Allow {network} at {host}", file=sys.stderr)
+    print(
+        "LAN access allows everyone on that subnet to read history and use unencrypted HTTP without a password.\nChoose [0]: ",
+        end="",
+        file=sys.stderr,
+        flush=True,
+    )
+    value = input().strip() or "0"
+    if not value.isdecimal() or int(value) > len(options):
+        raise ValueError("Invalid selection")
+    return [local, *options][int(value)]
 
 
 def initial(env, value):
@@ -127,6 +163,9 @@ https://%s {
 def main(args):
     if os.geteuid():
         sys.exit("Run as root inside the guest.")
+    if args == ["plan"]:
+        print(*network_plan())
+        return
     env = dict(
         line.split("=", 1)
         for line in ENV.read_text().splitlines()
@@ -141,6 +180,14 @@ def main(args):
         if FILE.exists():
             raise ValueError("Policy already exists")
         cfg = initial(env, args[1])
+    elif args == ["local-access"]:
+        if env.get("LF_ORIGIN") or (
+            FILE.exists() and json.loads(FILE.read_text())["transport"] != "http"
+        ):
+            sys.exit("Use labelforge-access configure for proxy or custom origins.")
+        host, network, mode = network_plan()
+        env.update(LF_HOST=host, LF_NETWORK=network, LF_ACCESS=str(FILE))
+        cfg = initial(env, mode)
     elif args == ["configure"]:
         cfg = configure(env)
     elif args == ["status"] and "LF_ACCESS" not in env:
@@ -173,13 +220,16 @@ def main(args):
     p = Policy(cfg)
     if p.transport == "caddy":
         caddyfile(cfg, env, "internal")
-    if args == ["configure"]:
+    if args in (["configure"], ["local-access"]):
         print(json.dumps({k: v for k, v in cfg.items() if k != "credential"}, indent=2))
         if input("Apply and restart? [y/N] ").lower() != "y":
             return
     save(
         FILE, json.dumps(cfg, indent=2) + "\n", grp.getgrnam("labelforge").gr_gid, 0o640
     )
+    if args == ["local-access"]:
+        save(ENV, "".join(f"{k}={v}\n" for k, v in env.items()))
+        print(f"http://{env['LF_HOST']}:{env['LF_PORT']}")
     if "LF_ACCESS" not in env:
         save(ENV, ENV.read_text().rstrip() + "\nLF_ACCESS=" + str(FILE) + "\n")
     if args[0] != "init":

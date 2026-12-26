@@ -75,7 +75,7 @@ fi
 echo '[LabelForge] Preparing Debian packages'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update --error-on=any
-apt-get install -y python3-venv curl libseccomp2
+apt-get install -y python3-venv curl libseccomp2 iproute2
 id labelforge &>/dev/null || useradd --system --user-group --home-dir /var/lib/labelforge --shell /usr/sbin/nologin labelforge
 install -d -m 755 "$base"
 release=$(mktemp -d "$base/release.XXXXXXXX")
@@ -115,7 +115,7 @@ if [[ -n $old ]]; then ln -sfn "$old" "$base/previous"; fi
 if [[ ! -e /usr/local/bin/labelforge-access && ! -L /usr/local/bin/labelforge-access ]]; then
   ln -s "$base/current/install/accessctl.py" /usr/local/bin/labelforge-access
 fi
-for name in labelforge-update update; do
+for name in labelforge labelforge-update update; do
   if [[ ! -e /usr/local/bin/$name && ! -L /usr/local/bin/$name ]] && ! command -v "$name" >/dev/null; then
     ln -s "$base/current/install/update.py" "/usr/local/bin/$name"
   fi

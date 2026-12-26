@@ -1,5 +1,14 @@
 # LabelForge changelog
 
+## 0.6.0
+
+- One installer detects macOS, Debian 13 amd64 and Proxmox VE. The original Proxmox command and Community Scripts Core workflow remain available.
+- Native Debian setup offers local-only access or a detected private IPv4 subnet. The Mac installer runs under your login, builds a private Python environment and opens the browser.
+- Added `labelforge` commands for status, start, stop, restart, configuration, logs, updates and uninstall. Existing Debian commands and both update feeds remain supported.
+- Expanded platform guides, printer setup, recovery and troubleshooting. Label extraction and printing are unchanged.
+
+Existing Proxmox installations should run `labelforge-update` inside the guest. [Installation guide](https://github.com/crafty184/LabelForge/blob/main/docs/getting-started.md)
+
 ## 0.5.1
 
 - Open the license, source for your installed release and release notes from **Settings → About**. Links open only on request.

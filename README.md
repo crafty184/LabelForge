@@ -1,11 +1,31 @@
 <p align="center"><img src="docs/labelforge.svg" width="68" alt=""></p>
 <h1 align="center">LabelForge</h1>
 <p align="center">Turn a return PDF into a print-ready 4 × 6″ shipping label.</p>
-<p align="center"><a href="https://github.com/crafty184/LabelForge/releases/latest">Latest release</a> · <a href="docs/usage.md">User guide</a> · <a href="docs/installation.md">Installation</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="https://github.com/crafty184/LabelForge/releases/latest">Latest release</a> · <a href="docs/usage.md">User guide</a> · <a href="docs/getting-started.md">Installation</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 Drop in a return PDF, compare the highlighted area with the extracted label, then choose **Print** or **Download PDF**. LabelForge rotates the label and skips packing slips where it can identify them. You can adjust a crop before printing.
 
 Documents stay on your machine or local server. Label history is off by default. The app needs no retailer account or cloud processing.
+
+## Install
+
+Run this in **Terminal on your Mac**, a **Debian 13 shell**, or the **Proxmox node root shell**. Read [the installer](install.sh) before running it. It detects your platform and verifies the application files against the published release manifest.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/install.sh)"
+```
+
+| Choose your platform | What happens | Default access |
+| --- | --- | --- |
+| [macOS](docs/installation/macos.md) | Installs for your user, starts at login and opens your browser | This Mac only |
+| [Debian 13 amd64](docs/installation/debian.md) | Installs a systemd service on this machine | This machine only, or choose a private subnet |
+| [Proxmox VE amd64](docs/installation.md) | Runs the existing Community Scripts Core wizard and creates a **new** Debian 13 LXC | Directly connected private subnet |
+
+On a Mac, run without sudo. On Debian, start as root or use an account with sudo and curl. If you already have LabelForge on Proxmox, **update inside the guest**. Running the installer on the node creates another container.
+
+Open [LabelForge locally](http://127.0.0.1:8174/) for local-only installs. For LAN access use the address shown at the end of setup. HTTP allows everyone on the selected subnet to use the app and read enabled history. Do not forward the port to the internet.
+
+[Getting started](docs/getting-started.md) · [Management and updates](docs/administration/management.md) · [Backup and restore](docs/administration/backup-restore.md) · [Troubleshooting](docs/troubleshooting.md)
 
 ## Preview
 
@@ -13,7 +33,7 @@ The orange outline shows the selected area. The right pane shows the upright lab
 
 ![Synthetic return sheet beside its extracted 4 × 6 label](docs/screenshots/preview.png)
 
-## Install on Proxmox VE
+## Existing Proxmox installer
 
 Run this command as root in the **Proxmox node shell** to create a **new** container. Review the [installer](ct/labelforge.sh) before running it. LabelForge uses [Community Scripts Core](https://github.com/community-scripts/core) independently. Expect an unofficial source warning.
 
@@ -34,15 +54,9 @@ Open the URL in the container notes. Reserve the address in DHCP.
 
 [Access and HTTPS](docs/access.md) · [Troubleshooting](docs/installation.md) · [Local or manual installation](docs/manual.md)
 
-## Update an existing guest
+## Update an existing installation
 
-Open **Settings → About → Check for updates** to compare versions. Only a manual check contacts GitHub from the app. To update a 0.3 or newer installation, run this command as root **inside the guest** and reload the page after confirming.
-
-```bash
-labelforge-update
-```
-
-The guest updater preserves settings and learned layouts. See [recovery and migration](docs/installation.md#updates-recovery-and-opt-in-migration) for older versions and rollback.
+Open **Settings → About → Check for updates**. To install a newer version, use `labelforge update` on macOS or run it as root on Debian, including inside a Proxmox guest. For 0.3 through 0.5.1, run `labelforge-update` as root. The earlier command remains supported on Debian. Reload the browser after the update.
 
 ![About panel showing the installed version, source code and update check](docs/screenshots/about.png)
 

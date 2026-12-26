@@ -40,3 +40,9 @@ This repository hosts its own installer. Submit LabelForge-specific changes here
 3. Push the pin commit. Verify the Test workflow, guest upgrade and both published feeds. Run `python3 tools/release.py --publish` from a clean main checkout using authenticated GitHub CLI. This creates a public release at the checked commit using the version and changelog. CI has read-only permissions and cannot publish.
 
 For README screenshots, point `TEST_SHOTS` at an empty temporary directory before running the browser test. Review the synthetic desktop preview and About screenshots before copying them to the two tracked paths under `docs/screenshots`. Keep private documents and other screenshots out of Git.
+
+## Native installation tests
+
+`tests/test_native.py` checks routing, LAN selection, guest compatibility and Mac recovery. The Debian CI job runs `tests/debian-container.sh` in a disposable Debian 13 container with a local release fixture and a systemctl substitute. It starts the actual app under its service account. Do not run the script on an installed system. Test real boot behavior separately. The existing Core smoke test remains independent.
+
+Keep the 16-file guest allowlist compatible with older guests. The macOS installer is an extra file in the pinned manifest. Check both native paths using the generated manifest before publishing. Avoid putting personal configuration, release archives or test state into source control.

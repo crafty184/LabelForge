@@ -1,5 +1,7 @@
 # LabelForge · Community Scripts Core installer
 
+For macOS or standalone Debian, see [Getting started](getting-started.md).
+
 Run this only to **create a new LXC** on an amd64 Proxmox VE host with Bash 5, Python 3 and curl. For updates, use the guest instructions below. Review the [bootstrap](../ct/labelforge.sh) before running it in an interactive root shell.
 
 ```bash

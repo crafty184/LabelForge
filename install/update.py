@@ -5,12 +5,13 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+from pathlib import Path
 
 BASE = Path("/opt/labelforge")
 REPO = "crafty184/LabelForge"
@@ -68,9 +69,84 @@ def unpack(manifest, folder, archive, required=REQUIRED):
         raise ValueError("Incomplete or inconsistent release")
 
 
+def manage(command):
+    if command in ("start", "stop", "restart"):
+        subprocess.run(["systemctl", command, "labelforge"], check=True)
+    elif command == "logs":
+        subprocess.run(
+            ["journalctl", "-u", "labelforge", "-n", "60", "--no-pager"], check=True
+        )
+    elif command == "configure":
+        subprocess.run(
+            [str(BASE / "current/install/accessctl.py"), "local-access"], check=True
+        )
+    elif command == "status":
+        env = dict(
+            line.split("=", 1)
+            for line in Path("/etc/labelforge.conf").read_text().splitlines()
+            if "=" in line and not line.startswith("#")
+        )
+        url = env.get("LF_ORIGIN", f"http://{env['LF_HOST']}:{env['LF_PORT']}")
+        if env.get("LF_ACCESS"):
+            policy = json.loads(Path(env["LF_ACCESS"]).read_text())
+            if policy["transport"] != "http":
+                url = "https://" + policy["hosts"][0]
+            elif policy["clients"] == ["127.0.0.1"]:
+                url = "http://127.0.0.1:" + env["LF_PORT"]
+        print(
+            "LabelForge",
+            (BASE / "current/VERSION").read_text().strip(),
+            url,
+            flush=True,
+        )
+        sys.exit(
+            subprocess.run(
+                ["systemctl", "is-active", "labelforge"], check=False
+            ).returncode
+        )
+    elif command == "uninstall":
+        if (
+            input(
+                "Remove service and software, keeping data and configuration? Type REMOVE: "
+            )
+            != "REMOVE"
+        ):
+            return
+        subprocess.run(["systemctl", "disable", "--now", "labelforge"], check=True)
+        Path("/etc/systemd/system/labelforge.service").unlink(missing_ok=True)
+        subprocess.run(["systemctl", "daemon-reload"], check=True)
+        for name in ("labelforge", "labelforge-update", "update", "labelforge-access"):
+            link = Path("/usr/local/bin") / name
+            if link.is_symlink() and link.readlink() in (
+                BASE / "current/install/update.py",
+                BASE / "current/install/accessctl.py",
+            ):
+                link.unlink()
+        for link in (BASE / "current", BASE / "previous"):
+            if link.is_symlink():
+                link.unlink()
+        for release in BASE.glob("release.*"):
+            if not release.is_symlink() and (release / "install/update.py").is_file():
+                shutil.rmtree(release)
+        (BASE / "health.py").unlink(missing_ok=True)
+        print(
+            "Removed LabelForge. Retained service user, configuration, backups and /var/lib/labelforge."
+        )
+    else:
+        sys.exit(
+            "Usage: labelforge status|start|stop|restart|logs|configure|update|uninstall"
+        )
+
+
 def main():
     if os.geteuid() or not (BASE / "current").is_symlink():
         sys.exit("Run as root inside LabelForge.")
+    if sys.argv[1:2] == ["update"]:
+        del sys.argv[1]
+    elif len(sys.argv) == 2 and not sys.argv[1].startswith("-"):
+        return manage(sys.argv[1])
+    elif len(sys.argv) == 1 and Path(sys.argv[0]).name == "labelforge":
+        return manage("help")
     if sys.argv[1:] == ["--rollback"]:
         subprocess.run(
             ["bash", str(BASE / "current/install/debian.sh"), "--rollback"], check=True

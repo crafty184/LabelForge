@@ -12,6 +12,7 @@ from update import REQUIRED
 
 ref = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 files = REQUIRED | {
+    "install/mac.py",
     "install/core.json",
     "install/core-host.sh",
     "install/core-guest.sh",
