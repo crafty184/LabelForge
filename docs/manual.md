@@ -26,16 +26,6 @@ shasum -a 256 LabelForge.tar.gz
 
 Transfer the archive over SSH. Compare the output of `sha256sum LabelForge.tar.gz` on the target with the trusted digest before extracting. Run `tar xzf LabelForge.tar.gz` and `cd LabelForge` as the administrator. Installation and updates need access to package repositories. Runtime processing works offline.
 
-### Legacy host installer
-
-From the extracted project on the Proxmox host, run as root.
-
-```sh
-bash install/proxmox.sh
-```
-
-Choose the container ID, storage locations, bridge and trusted IPv4 subnet. Review the plan before approving. The script creates an unprivileged Debian 13 amd64 LXC with one core, 1 GiB RAM, no swap and 4 GiB disk. It uses DHCP and the shared Debian installer. Reserve the displayed address in DHCP. An interrupted install leaves the new container available for inspection. The script never destroys an existing guest. If creation succeeded, use the native installer inside that guest to retry.
-
 ### Existing Debian system or LXC
 
 Target Debian 13 amd64 with systemd. Replace the example addresses with your server's fixed address and corresponding trusted subnet. Set LF_CLIENTS to the trusted computer's IP. Omitting LF_CLIENTS on a fresh native install restricts access to loopback. Run as root.

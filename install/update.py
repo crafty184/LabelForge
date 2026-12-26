@@ -14,7 +14,7 @@ import tempfile
 
 BASE = Path("/opt/labelforge")
 REPO = "crafty184/LabelForge"
-MANIFEST = f"https://raw.githubusercontent.com/{REPO}/main/install/pilot.json"
+MANIFEST = f"https://raw.githubusercontent.com/{REPO}/main/install/release.json"
 REQUIRED = set(
     "VERSION server.py worker.py access.py install/accessctl.py web/login.html web/login.js web/app.js web/index.html web/style.css requirements.txt install/labelforge.service install/debian.sh install/update.py install/check.py install/labelforge-install.sh".split()
 )
@@ -84,7 +84,7 @@ def main():
         sys.exit("Invalid revision")
     current = (BASE / "current/VERSION").read_text().strip()
     latest = manifest["version"]
-    print(f"Installed {current} · pilot {latest} · {ref[:12]}")
+    print(f"Installed {current} · latest {latest} · {ref[:12]}")
     if version(latest) <= version(current) or "--check" in sys.argv:
         return
     if input("Update this LabelForge installation? [y/N] ").lower() != "y":
