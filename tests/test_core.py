@@ -114,6 +114,10 @@ class Core(unittest.TestCase):
             engine, lock, Path(os.environ["LF_CORE_ARCHIVE"]).read_bytes()
         )
         prepare.adapt(engine)
+        wizard = (engine / "ui/advanced.func").read_text()
+        self.assertNotIn("Automatic Login", wizard)
+        self.assertNotIn("Leave blank for automatic login", wizard)
+        self.assertIn("pct enter", wizard)
         for name in ["install/prepare.py", "install/core-host.sh"]:
             shutil.copy(ROOT / name, self.root / name)
         bash = os.getenv("LF_BASH", "bash")

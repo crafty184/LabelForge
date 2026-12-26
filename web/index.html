@@ -94,6 +94,7 @@
       <div id="sources"></div>
       <div id="cards"></div>
       <div class="row actions">
+        <span id="readiness" role="status"></span>
         <button id="download">Download PDF</button
         ><button id="selected">Print selected</button
         ><button class="primary" id="print">Print all</button>
@@ -147,7 +148,28 @@
         <option value="dark">Dark</option>
       </select></label
     >
-    <p id="accessInfo"></p>
+    <section id="accessPanel" aria-labelledby="accessTitle">
+      <div class="row">
+        <h3 id="accessTitle">Access &amp; security</h3>
+        <strong id="accessInfo"></strong>
+      </div>
+      <dl>
+        <dt>Allowed clients</dt>
+        <dd id="clientScope"></dd>
+        <dt>Your address</dt>
+        <dd id="yourAddress"></dd>
+        <dt>Allowed hosts</dt>
+        <dd id="allowedHosts"></dd>
+      </dl>
+      <p id="accessNote"></p>
+      <details>
+        <summary>Change who has access</summary>
+        <p>
+          Run <code>labelforge-access configure</code> as root in the LabelForge
+          container. This restarts the service and signs out active sessions.
+        </p>
+      </details>
+    </section>
     <label
       >Keep finished labels
       <select id="days">

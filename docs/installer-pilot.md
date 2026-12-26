@@ -1,6 +1,6 @@
-# LabelForge 0.4.0 · Community Scripts Core pilot
+# LabelForge · Community Scripts Core installer
 
-Run this only to **create a new LXC** on an amd64 Proxmox VE host with Bash 5, Python 3 and curl. Keep your existing installation until you have checked a disposable guest. Review the [bootstrap](../ct/labelforge.sh) before running it in an interactive root shell.
+Run this only to **create a new LXC** on an amd64 Proxmox VE host with Bash 5, Python 3 and curl. For updates, use the guest instructions below. Review the [bootstrap](../ct/labelforge.sh) before running it in an interactive root shell.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge.sh)"
@@ -15,6 +15,10 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/mai
 5. The guest runs the native Debian installer and verifies extraction, rotation and both barcodes on a synthetic two-page return. The final console and container notes show the address, initial access and maintenance commands. Use `labelforge-access configure` in the guest to change access. See [access and recovery](access.md).
 
 Core may offer in-place repairs, removal or a rebuild on failure. Review the options carefully. An empty answer or timeout at the installation failure menu keeps the guest. Inspect the log path printed by Core and the guest's `/root/.install-*.log` if the guest adapter started. Keep logs private.
+
+## Console and guest password
+
+Use the [Debian console instructions](../README.md#open-the-debian-console) if the Proxmox Console tab asks for a login. In Advanced Install, TTY and Console use Debian authentication. Shell mode grants a direct root shell to anyone with Proxmox console permission.
 
 ## Fallback
 
@@ -40,7 +44,7 @@ When the route and both lookups work, use the in-place retry option if the wizar
 
 The 0.2 updater has a fixed file list that excludes the new access files. Use the manual migration below for that transition. Once a policy is enabled, rollback to software without access controls is blocked.
 
-Run `labelforge-update --check` **inside a pilot guest** to compare versions. Use `labelforge-update` to inspect and confirm a newer pilot release. The shorter `update` alias is installed only if unused. If another command owns either name, use `/opt/labelforge/current/install/update.py`. The updater fetches the [pilot manifest](../install/pilot.json) over GitHub HTTPS, validates individual files against it, and runs only the guest installer. The manifest is trusted through the repository and TLS. It is not a separately signed release.
+Run `labelforge-update --check` **inside the guest** to compare versions. Use `labelforge-update` to inspect and confirm a newer pilot release. The shorter `update` alias is installed only if unused. If another command owns either name, use `/opt/labelforge/current/install/update.py`. The updater fetches the [pilot manifest](../install/pilot.json) over GitHub HTTPS, validates individual files against it, and runs only the guest installer. The manifest is trusted through the repository and TLS. It is not a separately signed release.
 
 The Debian installer saves a settings database backup under /opt/labelforge/backups, stages the new environment, and restores the previous software if the health check fails. Use `labelforge-update --rollback` to return to the prior software. Database restores are separate. Back up retained labels separately if needed. If the previous version predates the updater, use the verified source bundle to install again.
 
@@ -54,4 +58,4 @@ The [application metadata](../json/labelforge.json) follows the [JSON generator]
 
 To exercise the actual engine in the isolated tests, set LF_CORE_ARCHIVE to the tar.gz archive of the locked Core revision and LF_BASH to a Bash 5 executable, then run the Python suite in the README on a development computer. The smoke test uses simulated answers and stops before creating a container. Also run `bash tests/proxmox.sh` and `bash tests/upgrade.sh` for legacy provisioning and guest rollback checks. To refresh the release, commit and push the payload, run `python3 tools/pin.py`, verify both downloads and publish the regenerated bootstrap and manifest together.
 
-**Before promoting the stable command**, run Default and Advanced on disposable Proxmox guests. Verify console and SSH navigation, storage choice, reboot, private subnet and device access, failed install recovery and upgrade with existing settings. Keep the working guest intact.
+**Validation status** — A fresh Proxmox installation succeeded on 0.4.0. For additional release testing, run Default and Advanced on disposable Proxmox guests. Verify console and SSH navigation, storage choice, reboot, private subnet and device access, failed install recovery and upgrade with existing settings. Keep the working guest intact.

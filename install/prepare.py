@@ -82,6 +82,39 @@ def adapt(engine):
         path.write_text(source[:i] + after + source[j:])
 
     backend = "pve/backend.func"
+    # LabelForge uses its own Debian guest setup, without Core's getty overrides.
+    advanced = "ui/advanced.func"
+    edit(
+        advanced,
+        "Set Root Password (needed for root ssh access)",
+        "Set a Debian console password for root",
+    )
+    edit(
+        advanced,
+        "Leave blank for automatic login (no password)",
+        "Leave blank to use pct enter from the host",
+    )
+    edit(
+        advanced,
+        'local _pw_display="Automatic Login"',
+        'local _pw_display="No password set"',
+    )
+    edit(
+        advanced,
+        '          _pw_display="Automatic Login"',
+        '          _pw_display="No password set"',
+    )
+    edit(
+        advanced,
+        "Without var_pw we autologin",
+        r"TTY and console require a Debian login. Shell grants guest root\naccess to anyone with Proxmox console permission.",
+        r"\n\n(App default: ${var_cmode:-tty})",
+    )
+    edit(
+        "ui/defaults.func",
+        "empty => autologin",
+        "leave blank to use pct enter on the host",
+    )
     edit(
         "ui/advanced.func",
         '        _enable_keyctl="1"\n        if ((_going_back))',

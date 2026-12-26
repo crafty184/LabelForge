@@ -172,6 +172,50 @@ footer {
   justify-content: flex-end;
   box-shadow: 0 6px 24px #1111;
 }
+#readiness {
+  margin-right: auto;
+  font-weight: 600;
+}
+.actions button:disabled {
+  cursor: not-allowed;
+}
+#accessPanel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  margin: 18px 0;
+  font-size: 14px;
+}
+#accessPanel h3 {
+  margin: 0;
+  font-size: 16px;
+}
+#accessPanel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 16px;
+}
+#accessPanel dt {
+  color: var(--dim);
+}
+#accessPanel dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#accessPanel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#accessPanel details p {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+#sources small {
+  display: block;
+  margin: 6px 0;
+}
 #cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr));
