@@ -1,6 +1,6 @@
 # LabelForge Proxmox installer plan
 
-**Implemented in the [0.4.0 pilot](installer-pilot.md).** The original plan below records the intended rollout. The stable bootstrap stays pinned until real Proxmox validation is complete.
+**Implemented in the [0.4.0 pilot](installer-pilot.md).** The original plan below records the intended rollout. The [current installation guide](installer-pilot.md) supersedes this plan. From 0.4.2, prefer upstream Core defaults and document the reason for each exception. Nesting and keyctl now follow Core.
 
 ## What the user should experience
 
