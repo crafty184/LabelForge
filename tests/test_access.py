@@ -83,6 +83,12 @@ class AccessTests(unittest.TestCase):
         for path in server.METADATA_ROUTES | {"/archive", "/parse", "/app.js"}:
             self.request(path, 401)
         self.login(True)
+        summary = json.loads(self.request("/settings", 200))["access"]
+        self.assertEqual(summary["client"], "192.168.5.2")
+        self.assertEqual(summary["networks"], ["192.168.5.0/24"])
+        self.assertEqual(summary["hosts"], ["labels.example.org"])
+        self.assertNotIn("credential", summary)
+        self.assertNotIn("proxies", summary)
         self.assertIn(b"Shipping labels", self.request("/", 200))
         self.assertEqual(
             json.loads(self.request("/settings", 200))["access"]["mode"], "password"

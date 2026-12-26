@@ -76,7 +76,7 @@ lf_main() {
   elif [[ $LF_SCOPE == locked ]]; then
     url="Remote access disabled"
   fi
-  notes=$(printf 'LabelForge · CT %s\n%s\nInitial HTTP access: %s\nConsole: labelforge-access configure\nUpdate: labelforge-update' "$CTID" "$url" "$LF_SCOPE")
+  notes=$(printf 'LabelForge · CT %s\n%s\nInitial HTTP access: %s\n\nProxmox node shell: pct enter %s\nInside the guest:\n  Set Debian console password: passwd root\n  Configure app access: labelforge-access configure\n  Update: labelforge-update' "$CTID" "$url" "$LF_SCOPE" "$CTID")
   pct set "$CTID" --description "$notes" || msg_warn "Could not write CT notes"
   msg_ok "LabelForge verified"
   printf '\n%s\n' "$notes"

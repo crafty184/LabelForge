@@ -126,6 +126,19 @@ function move(i, j) {
   labels.splice(j, 0, labels.splice(i, 1)[0]);
   render();
 }
+function updateActions() {
+  const pending = labels.filter((l) => !l.ready).length;
+  const selected = labels.filter((l) => l.selected);
+  $("readiness").textContent = pending
+    ? pending + " to review"
+    : labels.length === 1
+      ? "Ready to print"
+      : labels.length + " ready";
+  $("readiness").classList.toggle("warn", !!pending);
+  $("selected").textContent = "Print selected (" + selected.length + ")";
+  $("selected").disabled = !selected.length || selected.some((l) => !l.ready);
+  $("download").disabled = $("print").disabled = !!pending;
+}
 function render() {
   const single = labels.length === 1;
   $("intro").hidden = $("drop").hidden = !!docs.length;
@@ -135,6 +148,7 @@ function render() {
   $("selected").hidden = single || !labels.length;
   $("print").textContent = single ? "Print" : "Print all";
   $("print").parentElement.hidden = !labels.length;
+  updateActions();
   $("sources").replaceChildren();
   $("cards").replaceChildren();
   for (const doc of docs) {
@@ -144,6 +158,11 @@ function render() {
       (!labels.some((l) => l.doc === doc)
         ? "No shipping label found. Select a region or skip."
         : "");
+    const skipped = doc.pages.flatMap((p, i) =>
+      p.skipped && !labels.some((l) => l.doc === doc && l.page === i)
+        ? ["Page " + (i + 1) + " skipped · " + p.skipped]
+        : [],
+    );
     row.append(
       el(
         "span",
@@ -160,6 +179,7 @@ function render() {
       }),
     );
     $("sources").append(row);
+    for (const note of skipped) $("sources").append(el("small", note));
   }
   labels.forEach((l, i) => {
     const card = el("article"),
@@ -168,7 +188,10 @@ function render() {
     const pick = el("input");
     pick.type = "checkbox";
     pick.checked = l.selected;
-    pick.onchange = () => (l.selected = pick.checked);
+    pick.onchange = () => {
+      l.selected = pick.checked;
+      updateActions();
+    };
     const title = el("label", single ? "4 × 6″" : " Label " + (i + 1));
     if (!single) title.prepend(pick);
     row.append(
@@ -594,10 +617,25 @@ window.addEventListener("pageshow", (event) => {
 async function refresh() {
   prefs = await api("settings");
   $("logout").hidden = prefs.access.mode !== "password";
-  $("accessInfo").textContent =
-    (prefs.access.https ? "HTTPS" : "HTTP (unencrypted)") +
-    " · Access via " +
-    prefs.access.mode;
+  const a = prefs.access;
+  $("accessInfo").textContent = a.https ? "HTTPS" : "Unencrypted HTTP";
+  $("accessInfo").classList.toggle("warn", !a.https);
+  $("yourAddress").textContent = a.client;
+  $("allowedHosts").textContent = a.hosts.join(", ");
+  const scopes = [...a.networks];
+  if (a.devices)
+    scopes.push(
+      a.devices + " individual " + (a.devices === 1 ? "address" : "addresses"),
+    );
+  $("clientScope").textContent = scopes.join(", ");
+  $("accessNote").textContent =
+    {
+      password: "You signed in with a password.",
+      external: "Your proxy controls sign-in.",
+      "trusted device": "This device can skip password sign-in.",
+    }[a.mode] ||
+    "Anyone with an allowed address can use the app without signing in.";
+  $("accessPanel").querySelector("details").hidden = a.transport === "legacy";
   $("privacy").textContent =
     "Local processing · " +
     (prefs.days ? "History on for " + prefs.days + " days" : "History off");

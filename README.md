@@ -2,34 +2,31 @@
 
 Drop a return PDF onto the page, check the extracted shipping label, and choose **Print** or **Download PDF**. LabelForge runs on your computer or a trusted home network. It needs no retailer login, external API, cloud service, or printer driver on the server.
 
-**Status** — Initial implementation. Tested locally with an Amazon UPS return and synthetic examples. The new wizard still needs a disposable Proxmox installation trial. Review each preview before printing. See [product requirements and release gates](PRD.md).
+## Install on Proxmox VE
 
-## Proxmox VE · Community Scripts Core pilot 0.4.0
-
-For a **new test container**, review the [installer](ct/labelforge.sh) and run the following in an amd64 Proxmox node's root shell. The command creates an unprivileged Debian 13 guest. Keep any existing working guest.
+**For a new installation**, run this command as root in the Proxmox **node shell**. The [installer](ct/labelforge.sh) creates an unprivileged Debian 13 LXC on amd64. The Community Scripts Core workflow was tested from scratch on Proxmox with LabelForge 0.4.0.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge.sh)"
 ```
 
-Core identifies this repository as an unofficial source. **Default Install** uses DHCP, 1 CPU, 1 GiB RAM and 4 GiB disk. LabelForge trusts the guest's directly connected private IPv4 subnet automatically. Everyone on that subnet can access settings and saved labels over unencrypted HTTP on port 8174. For a shared LAN choose **Advanced Install** and limit access to individual devices or disable remote access.
+Core identifies LabelForge as an unofficial source because this repository hosts its own installer. Review the source before continuing.
 
-Review [the Core pilot and fallback](docs/installer-pilot.md) and [access options](docs/access.md). For an existing pilot guest, use `labelforge-update` inside that guest. Installing the new host wizard does not require updating existing guests.
+- **Default Install** uses DHCP, 1 CPU, 1 GiB RAM and a 4 GiB disk. Open the address in the CT notes and reserve the assigned IP in DHCP.
+- **Access** defaults to the guest’s directly connected private IPv4 subnet. Everyone on it can use the app and read enabled history over unencrypted HTTP on port 8174. Choose **Advanced Install** for individual device restrictions or to disable remote access.
+- **Existing installation** users can run `labelforge-update` inside a 0.3 or newer guest. The host installer always creates a new container.
 
-## Previous stable installer · Debian 13
+See the [installation guide and fallback](docs/installer-pilot.md), [access options](docs/access.md) and [product requirements](PRD.md).
 
-**Start with the Proxmox host. The helper creates the LXC and installs Debian 13 for you.** Open the node's Shell as root and paste this command. No GitHub login, token, Git checkout or existing container is required.
+### Open the Debian console
+
+The container’s Debian login is independent of LabelForge. There is no shared default password. From the **Proxmox node shell**, run `pct list` to find the LabelForge ID. Replace 108 below with that ID.
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/install.sh)"
+pct enter 108
 ```
 
-- **Default** — Press Enter to choose the next free container ID, available storage, vmbr0, DHCP, 1 CPU, 1024 MiB RAM and 4 GiB disk.
-- **Advanced** — Choose the ID, storage, bridge, trusted subnet, CPUs, memory and disk size.
-
-Review the plan and enter **y**. The helper downloads the Debian 13 amd64 template when needed, creates an unprivileged container with boot enabled, checks the guest OS, installs LabelForge and displays the web address. Reserve the assigned address in DHCP. Anyone on the allowed subnet can use the app without a password.
-
-The command runs the [public bootstrap](install.sh) as root. Review it first. It fetches a specific source revision and checks the installer and app files against embedded SHA-256 checksums before running them. Each run provisions a new guest. For upgrades use the maintenance instructions below. Run `bash tests/proxmox.sh` for a simulated provisioning test.
+This opens a root shell in the guest. To set or reset the guest password interactively, run `passwd root`, enter the new password twice, then run `exit`. Use `root` and that password at a Debian login prompt. This does not change the web app’s access rules. See [Proxmox container management](https://pve.proxmox.com/pve-docs/pct.1.html).
 
 ## Start locally
 
@@ -47,14 +44,14 @@ Open [LabelForge on this computer](http://127.0.0.1:8174). Use this exact addres
 
 1. Drop, select or paste PDF files. You can add up to 10 files, 20 MiB each, with 50 MiB and 50 pages across a batch. Image-heavy or complex PDFs may hit additional rendering limits.
 2. Check the preview. **Edit** opens the original page. Drag a selection or adjust its corners, then rotate as needed. Use **Select region** to add a missed label. Review uncertain choices before printing.
-3. Reorder or remove labels and resolve duplicate warnings. Print the whole batch or selected labels. **Download PDF** combines all pages. The PDF button on an individual card saves that label alone.
+3. The print bar shows how many labels need review. Confirm or edit them, or select only ready labels and choose **Print selected**. Reorder or remove labels and resolve duplicate warnings. Print the whole batch or selected labels. **Download PDF** combines all pages. The PDF button on an individual card saves that label alone.
 4. In the system print dialog choose the label printer, 4 × 6 inch paper, actual size, zero added margins and no headers. If the browser ignores custom paper sizes, use **Open PDF** or download the file. Select **Clear** when done.
 
 The application identifies rectangular cut lines, shipping headings, image bounds and barcode orientation. A standalone package insert or drop-off QR code is not a shipping label. Documents with ambiguous layouts may require manual selection. LabelForge does not purchase postage or handle Bluetooth or physical media calibration.
 
 The browser builds each PDF page from approved image pixels, without copying the original document. The print layout uses the same pixels and sizing directly in the browser. Each label is centered within a 3.75 × 5.75 inch area, preserving its aspect ratio. An already padded 4 × 6 page can retain its original size. The sample's embedded label is extracted losslessly. Vector artwork and manual crops are rasterized, normally targeting 1800 pixels on the long side. Check small text, all codes and white space around the bars.
 
-## Install on a trusted LAN
+## Manual installation on a trusted LAN
 
 HTTP uses IP restrictions without a login. All permitted users can change settings and retrieve enabled history. Limit access at your firewall. Keep public port forwarding off. Plain HTTP exposes data to network observers. Prefer HTTPS on shared networks.
 

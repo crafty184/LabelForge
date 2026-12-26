@@ -282,6 +282,7 @@ def app(e, start):
             and not e.get("HTTP_X_LF_CLIENT")
         )
         origin = ORIGIN
+        peer = e["REMOTE_ADDR"]
         grant = "network"
         if probe:
             pass
@@ -374,6 +375,16 @@ def app(e, start):
                         "https": origin.startswith("https://"),
                         "transport": POLICY.transport if POLICY else "legacy",
                         "idle": POLICY.idle if POLICY else 0,
+                        "client": peer,
+                        "hosts": sorted(POLICY.hosts)
+                        if POLICY
+                        else [origin.split("//")[1]],
+                        "networks": [str(n) for n in POLICY.clients if n.prefixlen < 32]
+                        if POLICY
+                        else [str(NETWORK)],
+                        "devices": sum(n.prefixlen == 32 for n in POLICY.clients)
+                        if POLICY
+                        else 0,
                     }
         return reply(json.dumps(value).encode())
     except Exception:

@@ -72,6 +72,38 @@ class TestApp(unittest.TestCase):
                 )
                 self.assertFalse(list(server.STATE.glob("*.label")))
 
+    def test_single_dashed_rectangle_and_insert(self):
+        doc = pdf.open()
+        for heading in ("Return Authorization Slip", "Return Mailing Label"):
+            p = doc.new_page(width=612, height=792)
+            p.insert_text((40, 50), heading)
+            if "Mailing" in heading:
+                p.draw_rect(pdf.Rect(90, 90, 382, 526), dashes="[4 3] 0")
+            for y, name in [(150, "ROUTE123"), (350, "TRACK123")]:
+                data = io.BytesIO()
+                barcode(name).save(data, "PNG")
+                p.insert_image(pdf.Rect(110, y, 360, y + 55), stream=data.getvalue())
+        insert, label = server.process(doc.tobytes(), dict(limit=2))["pages"]
+        self.assertEqual(insert["labels"], [])
+        self.assertIn("source", insert)
+        self.assertEqual(insert["skipped"], "Return authorization slip")
+        self.assertEqual(len(label["labels"]), 1)
+        result = label["labels"][0]
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["reason"], "Cut lines + barcodes")
+        self.assertAlmostEqual(result["box"][0], 92 / 612, places=5)
+
+    def test_uncropped_mailing_instructions_need_review(self):
+        doc = pdf.open()
+        p = doc.new_page(width=612, height=792)
+        p.insert_text((30, 30), "Return Mailing Label")
+        for y, name in [(120, "FIRST123"), (440, "SECOND123")]:
+            data = io.BytesIO()
+            barcode(name).save(data, "PNG")
+            p.insert_image(pdf.Rect(100, y, 455, y + 65), stream=data.getvalue())
+        page = server.process(doc.tobytes(), dict(limit=1))["pages"][0]
+        self.assertFalse(page["labels"][0]["ready"])
+
     def test_bad_inputs(self):
         self.assertIn("error", server.process(b"bad", dict(limit=50)))
         self.assertIn("error", server.process(sheet(), dict(limit=1)))

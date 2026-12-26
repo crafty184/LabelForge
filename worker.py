@@ -44,10 +44,18 @@ def render(page, box, scale):
 
 
 def borders(page):
+    drawings = page.get_drawings()
+    # Some exporters stroke the entire dashed cut line in one rectangle.
+    for d in drawings:
+        dash = (d.get("dashes") or "").partition("[")[2].partition("]")[0]
+        if dash.strip() and len(d["items"]) == 1 and d["items"][0][0] == "re":
+            r = d["rect"] * page.rotation_matrix
+            if min(r.width, r.height) > 130 and page.rect.contains(r):
+                yield pdf.Rect(r.x0 + 2, r.y0 + 2, r.x1 - 2, r.y1 - 2)
     # Some PDF generators group all the individual dashes on a side in one path.
     sides = [
         d["rect"] * page.rotation_matrix
-        for d in page.get_drawings()
+        for d in drawings
         if len(d["items"]) >= 20
         or (d.get("dashes") or "").startswith("[ ")
         and d.get("dashes") != "[] 0"
@@ -108,7 +116,7 @@ def analyze(page, manual, profiles):
             render(page, rect, 1800 / max(rect.width, rect.height)), manual["angle"]
         )
 
-    text = page.get_text().lower()
+    text = " ".join(page.get_text().lower().split())
     amazon = "return mailing label" in text
     frames = list(borders(page))
     images = page.get_image_info(xrefs=True)
@@ -141,11 +149,22 @@ def analyze(page, manual, profiles):
     for r in frames:
         if shape(r) and not any(r.intersects(x[0]) for x in candidates):
             candidates.append((r, None, True))
-    if not candidates:
+    whole_page = not candidates
+    if whole_page:
         candidates.append((page.rect, None, False))
     if len(candidates) > 12:
         raise ValueError()
     result = dict(source=preview(render(page, page.rect, 1.6), 1100), labels=[])
+    # A standalone insert can carry several perfectly readable codes. Keep the
+    # source available for manual selection, including inserts on page one.
+    if (
+        "return authorization slip" in text
+        and "label" not in text
+        and not native
+        and not frames
+    ):
+        result["skipped"] = "Return authorization slip"
+        return result
     for index, (r, xref, border) in enumerate(candidates):
         if xref:
             im = Image.open(
@@ -190,6 +209,7 @@ def analyze(page, manual, profiles):
         ready = (
             len(codes) >= 2
             and len(votes) == 1
+            and not (whole_page and not native and amazon)
             and upright
             and shape(r)
             and (
