@@ -1,0 +1,30 @@
+name: Bug report
+description: Report an installation, extraction or printing problem.
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic examples only. Remove addresses, barcodes, labels, credentials and network details. For vulnerabilities follow SECURITY.md."
+  - type: input
+    id: version
+    attributes:
+      label: LabelForge version
+      description: Find this in the footer or Settings → About.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include install method, OS, browser and printer model if relevant.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce with synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

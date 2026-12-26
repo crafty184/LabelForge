@@ -231,7 +231,7 @@ footer {
 }
 #cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 16px 0;
 }
@@ -243,15 +243,129 @@ dialog {
   border: 1px solid var(--line);
   padding: 20px;
 }
-article img {
-  display: block;
-  width: min(100%, 340px);
-  margin: 18px auto;
-  box-shadow: 0 2px 12px #0002;
+
+article label {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 18px);
+  margin: 14px 0 16px;
+}
+.comparison figure {
+  margin: 0;
+  min-width: 0;
+}
+.comparison figcaption {
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.stage {
+  height: clamp(180px, min(60vw, 50vh), 510px);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  container-type: size;
+}
+.pagePreview,
+.paper {
   background: white;
+  box-shadow: 0 2px 9px #0002;
+  position: relative;
+}
+.pagePreview {
+  overflow: hidden;
+  width: max-content;
+}
+.pagePreview img {
+  display: block;
+  max-width: 92cqw;
+  max-height: 92cqh;
+}
+.region {
+  position: absolute;
+  box-shadow: 0 0 0 100vmax #151a2244;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.paper {
+  width: min(92cqw, 61.333cqh);
   aspect-ratio: 2/3;
+}
+.paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   padding: 3.125%;
+}
+.paper.native img {
+  padding: 0;
+}
+.actions {
+  z-index: 1;
+}
+#options {
+  width: min(94%, 640px);
+}
+#options [role="tablist"] {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin: 18px 0;
+  padding-bottom: 10px;
+}
+#options [role="tab"] {
+  border: none;
+  background: transparent;
+  color: var(--dim);
+  font-size: 14px;
+  padding: 8px 11px;
+}
+#options [aria-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--tone);
+}
+#options [role="tabpanel"] {
+  min-height: min(270px, 40vh);
+  overflow-wrap: anywhere;
+}
+#options label:has(select) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#options h3 {
+  margin: 0;
+  font-size: 16px;
+}
+#options p {
+  font-size: 14px;
+}
+#panelGeneral h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+@media (max-width: 600px) {
+  .comparison figcaption {
+    font-size: 12px;
+  }
+  #options [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #options [role="tab"] {
+    padding: 7px 2px;
+  }
 }
 article button,
 #sources button {
@@ -326,6 +440,9 @@ input {
   outline: 3px solid #528aff;
 }
 @media (max-width: 600px) {
+  #readiness {
+    width: 100%;
+  }
   .brand {
     font-size: 19px;
   }

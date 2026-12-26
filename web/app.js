@@ -139,6 +139,37 @@ function updateActions() {
   $("selected").disabled = !selected.length || selected.some((l) => !l.ready);
   $("download").disabled = $("print").disabled = !!pending;
 }
+function comparison(label) {
+  const pair = el("div", "", "comparison");
+  const source = el("figure"),
+    output = el("figure");
+  const original = el("img"),
+    extracted = el("img");
+  original.alt = "Original page " + (label.page + 1) + " with selected region";
+  extracted.alt = "Shipping label for " + label.doc.file.name;
+  for (const img of [original, extracted]) {
+    img.draggable = false;
+    img.loading = "lazy";
+  }
+  original.src = "data:image/png;base64," + label.doc.pages[label.page].source;
+  extracted.src = "data:image/png;base64," + label.png;
+  const page = el("div", "", "pagePreview");
+  const mark = el("span", "", "region");
+  const [x, y, r, b] = label.box;
+  mark.style.inset = [y, 1 - r, 1 - b, x].map((n) => n * 100 + "%").join(" ");
+  page.append(original, mark);
+  const left = el("div", "", "stage"),
+    right = el("div", "", "stage");
+  left.append(page);
+  const paper = el("div", "", label.keep ? "paper native" : "paper");
+  paper.append(extracted);
+  right.append(paper);
+  source.append(el("figcaption", "Original · Page " + (label.page + 1)), left);
+  output.append(el("figcaption", "Label · 4 × 6″"), right);
+  pair.append(source, output);
+  return pair;
+}
+
 function render() {
   const single = labels.length === 1;
   $("intro").hidden = $("drop").hidden = !!docs.length;
@@ -192,17 +223,18 @@ function render() {
       l.selected = pick.checked;
       updateActions();
     };
-    const title = el("label", single ? "4 × 6″" : " Label " + (i + 1));
-    if (!single) title.prepend(pick);
+    const title = el(
+      "label",
+      (single ? "" : " Label " + (i + 1) + " · ") + l.doc.file.name,
+    );
+    if (!single) {
+      title.prepend(pick);
+      row.append(title);
+    }
     row.append(
-      title,
       el("span", l.ready ? "✓ " + l.reason : l.reason, l.ready ? "" : "warn"),
     );
-    const img = el("img");
-    img.alt = "Label " + (i + 1);
-    img.src = "data:image/png;base64," + l.png;
-    if (l.keep) img.style.padding = "0";
-    card.append(row, img, el("p", l.doc.file.name + " · Page " + (l.page + 1)));
+    card.append(row, comparison(l));
     if (labels.some((x) => x !== l && x.key === l.key))
       card.append(el("p", "Possible duplicate", "warn"));
     tools.append(button("Edit", () => edit(l.doc, l)));
@@ -238,7 +270,8 @@ function render() {
         render();
       }),
     );
-    card.append(tools);
+    if (single) row.append(tools);
+    else card.append(tools);
     $("cards").append(card);
   });
 }
@@ -731,6 +764,36 @@ $("days").onchange = $("learning").onchange = async () => {
     return refresh();
   await api("prefs", { days, learning: $("learning").checked });
   refresh();
+};
+const tabs = Array.from(document.querySelectorAll('#options [role="tab"]'));
+function selectTab(active) {
+  for (const tab of tabs) {
+    const selected = tab === active;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  active.focus();
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => selectTab(tab);
+  tab.onkeydown = (event) => {
+    const index = {
+      ArrowRight: (i + 1) % tabs.length,
+      ArrowLeft: (i + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    selectTab(tabs[index]);
+  };
+});
+$("showHint").checked = localStorage.printHint !== "off";
+$("printHint").hidden = !$("showHint").checked;
+$("showHint").onchange = (event) => {
+  $("printHint").hidden = !event.target.checked;
+  localStorage.printHint = event.target.checked ? "on" : "off";
 };
 on("settingsBtn", () => {
   refresh();

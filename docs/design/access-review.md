@@ -1,6 +1,9 @@
 # LabelForge access review
 
-**Pilot decision** — Offer explicit client restrictions and optional HTTPS login or proxy authentication. Existing guests keep their access model until the administrator opts in. See [configuration and recovery](access.md).
+> Historical design notes. For current behavior, see the [user guide](../usage.md) and [installation guide](../installer-pilot.md).
+
+
+**Pilot decision** — Offer explicit client restrictions and optional HTTPS login or proxy authentication. Existing guests keep their access model until the administrator opts in. See [configuration and recovery](../access.md).
 
 ## Recommendation for a single-user home installation
 
@@ -30,7 +33,7 @@ Today LabelForge binds to one address, accepts a configured client network and c
 
 ### Catalog-wide check and limits
 
-I reviewed a frozen [ProxmoxVE catalog](https://github.com/community-scripts/ProxmoxVE/tree/980d5fbc0b983d7f491fca1ce223da82eea0110c) with [a reproducible scanner](../tools/catalog_review.py). It reads all 752 host scripts and 738 guest installers in the top-level ct and install directories. Run `python3 tools/catalog_review.py /path/to/ProxmoxVE` against that revision. It never executes third-party scripts.
+I reviewed a frozen [ProxmoxVE catalog](https://github.com/community-scripts/ProxmoxVE/tree/980d5fbc0b983d7f491fca1ce223da82eea0110c) with [a reproducible scanner](../../tools/catalog_review.py). It reads all 752 host scripts and 738 guest installers in the top-level ct and install directories. Run `python3 tools/catalog_review.py /path/to/ProxmoxVE` against that revision. It never executes third-party scripts.
 
 | Text pattern, excluding comment lines | Host files | Guest files |
 | --- | ---: | ---: |
