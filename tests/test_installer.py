@@ -40,14 +40,17 @@ class Installer(unittest.TestCase):
         self.p = dict(ui.DEFAULTS, id="432", cache="local", pool="ssd")
 
     def test_default_cancel_and_storage(self):
-        with patch.object(ui, "dialog", side_effect=["default", ""]) as d:
-            self.assertEqual(ui.configure("432", choices(), lambda v: True), self.p)
-            self.assertEqual(d.call_count, 2)
+        with patch.object(ui, "dialog", side_effect=["default", "locked", ""]) as d:
+            self.assertEqual(
+                ui.configure("432", choices(), lambda v: True),
+                dict(self.p, access="locked"),
+            )
+            self.assertEqual(d.call_count, 3)
         with patch.object(ui, "dialog", side_effect=["default", None, None]):
             self.assertIsNone(ui.configure("432", choices(), lambda v: True))
         c = choices()
         c["pool"]["hdd"] = "Hard disk"
-        with patch.object(ui, "dialog", side_effect=["default", "hdd", ""]):
+        with patch.object(ui, "dialog", side_effect=["default", "hdd", "network", ""]):
             self.assertEqual(ui.configure("432", c, lambda v: True)["pool"], "hdd")
 
     def test_advanced_back_invalid_and_save(self):
@@ -70,6 +73,8 @@ class Installer(unittest.TestCase):
             "23",
             "",
             "yes",
+            "devices",
+            "192.168.7.2",
             "",
             "",
         ]
@@ -82,7 +87,7 @@ class Installer(unittest.TestCase):
             "name=eth0,bridge=vmbr0,ip=192.168.7.50/24,type=veth,gw=192.168.7.1,tag=23",
             args,
         )
-        with patch.object(ui, "dialog", side_effect=["app", ""]):
+        with patch.object(ui, "dialog", side_effect=["app", "locked", ""]):
             saved = ui.configure("444", choices(), lambda v: True)
         self.assertEqual(
             (saved["id"], saved["method"], saved["cores"]), ("444", "dhcp", "2")
@@ -121,7 +126,7 @@ class Installer(unittest.TestCase):
                 return "2: eth0 inet 192.168.7.50/24"
             return ""
 
-        build = pve.Build(self.p, io.StringIO())
+        build = pve.Build(dict(self.p, clients="192.168.7.2"), io.StringIO())
         with (
             patch.object(pve, "free", return_value=True),
             patch.object(pve, "output", side_effect=read),
@@ -131,6 +136,7 @@ class Installer(unittest.TestCase):
             build.provision()
             calls = [c.args for c in commands.call_args_list]
             self.assertIn(("pct", "start", "432"), calls)
+            self.assertIn("LF_CLIENTS=192.168.7.2", calls[-2])
             self.assertIn("LF_NETWORK=192.168.7.0/24", calls[-2])
             self.assertIn("http://192.168.7.50:8174", calls[-1][-1])
             self.assertFalse(any("destroy" in cmd for cmd in calls))

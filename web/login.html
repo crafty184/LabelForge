@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Sign in · LabelForge</title
+  ><link rel="stylesheet" href="/style.css" />
+  <script src="/login.js" defer></script>
+  <main class="wrap">
+    <form id="signin" method="post">
+      <div class="eyebrow">LABELFORGE</div>
+      <h1>Sign in<span>.</span></h1>
+      <label
+        >Username<input
+          id="user"
+          autocomplete="username"
+          maxlength="64"
+          required
+          autofocus
+      /></label>
+      <label
+        >Password<input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          maxlength="256"
+          required
+      /></label>
+      <label id="rememberRow"
+        ><input type="checkbox" id="remember" /> Stay signed in for
+        REMEMBER_DAYS days on this device</label
+      >
+      <button class="primary" type="submit">Sign in</button>
+      <p role="alert" id="error"></p>
+    </form>
+  </main>
+</html>

@@ -13,7 +13,10 @@ flock -n 9 || { echo 'An installation is already running.' >&2; exit 1; }
 base=/opt/labelforge
 cfg=/etc/labelforge.conf
 unit=/etc/systemd/system/labelforge.service
+fresh=no
 if [[ ! -e $cfg ]]; then
+  fresh=yes
+  [[ ! -e /etc/labelforge-access.json ]] || { echo "Existing access policy. Restore the original service configuration." >&2; exit 1; }
   host=${LF_HOST:-127.0.0.1}
   subnet=${LF_NETWORK:-127.0.0.0/8}
   port=${LF_PORT:-8174}
@@ -27,12 +30,14 @@ if not lan.is_private or ip not in lan or ip.is_unspecified or not 1024<=int(por
 with socket.socket() as s:
     s.bind((host,int(port)))
 PY
-  printf 'LF_HOST=%s\nLF_NETWORK=%s\nLF_PORT=%s\n' "$host" "$subnet" "$port" > "$cfg"
+  pending=$(mktemp "$cfg.XXXXXXXX")
+  printf 'LF_HOST=%s\nLF_NETWORK=%s\nLF_PORT=%s\nLF_ACCESS=/etc/labelforge-access.json\n' "$host" "$subnet" "$port" > "$pending"
+  mv "$pending" "$cfg"
 fi
 # This file is root-owned and contains the service environment.
 while IFS='=' read -r key value || [[ -n $key ]]; do
   case "$key" in
-    LF_HOST|LF_NETWORK|LF_PORT|LF_ORIGIN) printf -v "$key" '%s' "$value" ;;
+    LF_HOST|LF_NETWORK|LF_PORT|LF_ORIGIN|LF_ACCESS) printf -v "$key" '%s' "$value" ;;
     ""|'#'*) ;;
     *) echo "Unsupported line in $cfg" >&2; exit 1 ;;
   esac
@@ -40,9 +45,17 @@ done < "$cfg"
 origin=${LF_ORIGIN:-http://$LF_HOST:$LF_PORT}
 health() {
   echo '[LabelForge] Waiting for service and testing label processing'
-  runuser -u labelforge -- "$base/current/venv/bin/python" -I "$base/health.py" "$LF_HOST" "$LF_PORT" "$origin"
+  local target="$LF_HOST"
+  if [[ -n ${LF_ACCESS:-} ]]; then
+    target=$(python3 -I -c 'import sys,json; sys.path.insert(0,sys.argv[3]); from access import Policy; print("127.0.0.1" if Policy(json.load(open(sys.argv[1]))).local_only else sys.argv[2])' "$LF_ACCESS" "$LF_HOST" "$base/current") || return 1
+  fi
+  runuser -u labelforge -- "$base/current/venv/bin/python" -I "$base/health.py" "$target" "$LF_PORT" "$origin" /var/lib/labelforge
 }
 activate() {
+  if [[ -n ${LF_ACCESS:-} && ! -f $1/access.py ]]; then
+    echo "Refusing rollback to a version without access controls." >&2
+    return 1
+  fi
   ln -sfn "$1" "$base/current" || return 1
   install -m 644 "$base/current/install/labelforge.service" "$unit" || return 1
   systemctl daemon-reload || return 1
@@ -68,10 +81,10 @@ install -d -m 755 "$base"
 release=$(mktemp -d "$base/release.XXXXXXXX")
 chmod 755 "$release"
 install -d "$release/web" "$release/install"
-install -m 644 VERSION server.py worker.py requirements.txt "$release/"
-install -m 644 web/{index.html,style.css,app.js} "$release/web/"
+install -m 644 VERSION access.py server.py worker.py requirements.txt "$release/"
+install -m 644 web/{login.html,login.js,index.html,style.css,app.js} "$release/web/"
 install -m 644 install/{debian.sh,labelforge.service,check.py} "$release/install/"
-install -m 755 install/update.py "$release/install/"
+install -m 755 install/update.py install/accessctl.py "$release/install/"
 install -m 644 install/check.py "$base/health.py"
 echo '[LabelForge] Building isolated Python environment'
 python3 -m venv "$release/venv"
@@ -89,6 +102,9 @@ sqlite3.connect(sys.argv[2]).backup(sqlite3.connect(sys.argv[1]))
 PY
   fi
 fi
+if [[ $fresh == yes || ( ${LF_ACCESS:-} == /etc/labelforge-access.json && ! -e /etc/labelforge-access.json && ! -L $base/current ) ]]; then
+  python3 -I "$release/install/accessctl.py" init "${LF_CLIENTS:-locked}"
+fi
 if ! activate "$release"; then
   echo "Health check failed. Inspect journalctl -u labelforge." >&2
   if [[ -n $old ]]; then activate "$old"; fi
@@ -96,9 +112,12 @@ if ! activate "$release"; then
 fi
 if [[ -n $old ]]; then ln -sfn "$old" "$base/previous"; fi
 [[ -d /usr/local/bin ]] || install -d /usr/local/bin
+if [[ ! -e /usr/local/bin/labelforge-access && ! -L /usr/local/bin/labelforge-access ]]; then
+  ln -s "$base/current/install/accessctl.py" /usr/local/bin/labelforge-access
+fi
 for name in labelforge-update update; do
   if [[ ! -e /usr/local/bin/$name && ! -L /usr/local/bin/$name ]] && ! command -v "$name" >/dev/null; then
     ln -s "$base/current/install/update.py" "/usr/local/bin/$name"
   fi
 done
-echo "LabelForge is ready at $origin"
+echo "LabelForge service verified. Check access with labelforge-access status."

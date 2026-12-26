@@ -23,9 +23,14 @@ DEFAULTS = dict(
     dns="",
     vlan="",
     network="",
+    access="devices",
+    clients="",
     verbose="no",
 )
-SAVE = set(DEFAULTS) - {"address", "gateway", "method"} | {"pool", "cache"}
+SAVE = set(DEFAULTS) - {"access", "clients", "address", "gateway", "method"} | {
+    "pool",
+    "cache",
+}
 
 
 def dialog(*args):
@@ -127,6 +132,13 @@ def validate(k, p, choices, free):
         raise ValueError("Enter a lowercase hostname with no spaces.")
     if k == "dns" and v:
         ip.IPv4Address(v)
+    if k == "clients" and p["access"] == "devices":
+        items = v.split(",")
+        if len(items) > 32:
+            raise ValueError("Enter at most 32 device IPs.")
+        for item in items:
+            if not any(ip.IPv4Address(item) in n for n in PRIVATE):
+                raise ValueError("Use private IPv4 addresses.")
     if k == "network" and v:
         private_network(v)
     if p["method"] == "static":
@@ -174,6 +186,14 @@ def load(path, p):
     p.update(data)
 
 
+def scope(p):
+    if p["access"] == "locked":
+        return "Remote access disabled"
+    if p["access"] == "network":
+        return p["network"] or "Entire guest subnet"
+    return p["clients"] or "Select clients at install"
+
+
 def summary(p):
     net = "DHCP" if p["method"] == "dhcp" else p["address"] + " via " + p["gateway"]
     return (
@@ -182,8 +202,8 @@ def summary(p):
         f"Root {p['pool']} · Templates {p['cache']}\n"
         f"{p['bridge']} · {net}\nVLAN {p['vlan'] or 'none'} · DNS {p['dns'] or 'inherited'}\n"
         f"Verbose {p['verbose']} · Start on boot\n\n"
-        f"HTTP port 8174 · No login\nAccess for {p['network'] or 'the guest DHCP subnet'}.\n"
-        "Anyone in that subnet can access saved labels and settings."
+        f"HTTP port 8174 · No login · {scope(p)}\n"
+        "Allowed clients can read saved labels and change settings."
     )
 
 
@@ -203,10 +223,20 @@ FIELDS = dict(
     verbose="Verbose output",
     cache="Template storage",
     pool="Container storage",
+    access="Initial access · configure HTTPS in the guest console",
+    clients="Trusted device IPv4 addresses (comma separated)",
 )
 
 
 def configure(next_id, choices, free):
+    choices = dict(
+        choices,
+        access={
+            "devices": "HTTP · selected IPs only",
+            "locked": "Disable remote access until configured",
+            "network": "HTTP · entire trusted subnet",
+        },
+    )
     user = STATE / "user.json"
     app = STATE / "labelforge.json"
     while True:
@@ -270,7 +300,8 @@ def configure(next_id, choices, free):
             keys = [
                 k
                 for k in FIELDS
-                if (advanced or k in ask_storage)
+                if (advanced or k in ask_storage or k in ("access", "clients"))
+                and (k != "clients" or p["access"] == "devices")
                 and (k not in ("cache", "pool") or len(choices[k]) > 1)
                 and (k not in ("address", "gateway") or p["method"] == "static")
                 and (mode != "edit" or k in SAVE)
@@ -278,6 +309,8 @@ def configure(next_id, choices, free):
             if step >= len(keys):
                 try:
                     for key in FIELDS:
+                        if key in ("clients", "access") and mode == "edit":
+                            continue
                         validate(key, p, choices, free)
                 except ValueError as err:
                     message(str(err))

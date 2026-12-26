@@ -1,15 +1,19 @@
 """End-to-end readiness probe. No uploads on disk, no history or profile writes."""
 
 import base64
+import hashlib
 import http.client
 import io
 import json
+import secrets
 import sys
 import time
 import zlib
-from PIL import Image
+from pathlib import Path
+
 import pymupdf as pdf
 import zxingcpp as z
+from PIL import Image
 
 
 def sample():
@@ -52,7 +56,7 @@ def verify(data):
         raise RuntimeError("Barcode verification failed.")
 
 
-def health(host, port, origin):
+def health(host, port, origin, state=None):
     headers = {
         "Host": origin.split("//")[1],
         "Origin": origin,
@@ -61,6 +65,12 @@ def health(host, port, origin):
         "Content-Type": "application/pdf",
     }
     payload = sample()
+    if state:
+        nonce = secrets.token_hex(32)
+        headers.update({"X-LF-Probe": "1", "X-LF-Nonce": nonce})
+        (Path(state) / "probe.sha256").write_text(
+            hashlib.sha256(nonce.encode() + payload).hexdigest()
+        )
     for attempt in range(15):
         conn = http.client.HTTPConnection(host, int(port), timeout=65)
         try:
@@ -82,4 +92,8 @@ def health(host, port, origin):
 
 
 if __name__ == "__main__":
-    health(*sys.argv[1:])
+    try:
+        health(*sys.argv[1:])
+    finally:
+        if len(sys.argv) == 5:
+            (Path(sys.argv[4]) / "probe.sha256").unlink(missing_ok=True)

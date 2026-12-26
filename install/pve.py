@@ -14,7 +14,7 @@ import time
 import wizard as ui
 
 ROOT = Path(__file__).resolve().parent.parent
-FILES = "server.py worker.py requirements.txt VERSION web/index.html web/app.js web/style.css install/debian.sh install/labelforge-install.sh install/labelforge.service install/check.py install/update.py".split()
+FILES = "server.py worker.py access.py install/accessctl.py web/login.html web/login.js requirements.txt VERSION web/index.html web/app.js web/style.css install/debian.sh install/labelforge-install.sh install/labelforge.service install/check.py install/update.py".split()
 LOG = Path("/var/log/labelforge-install.log")
 
 
@@ -257,6 +257,10 @@ class Build:
             "env",
             "LF_HOST=" + self.host,
             "LF_NETWORK=" + self.lan,
+            "LF_CLIENTS="
+            + (
+                self.p["clients"] if self.p["access"] == "devices" else self.p["access"]
+            ),
             "bash",
             "/root/labelforge/install/labelforge-install.sh",
         )
@@ -266,9 +270,10 @@ class Build:
         self.step(f"Create unprivileged CT {self.ct}", self.create, False)
         self.step("Start container", lambda: self.run("pct", "start", self.ct), False)
         self.step("Wait for guest network", self.network)
-        print(f"  •  Allowed clients: {self.lan} · HTTP · no login")
+        scope = self.lan if self.p["access"] == "network" else ui.scope(self.p)
+        print(f"  •  Allowed clients: {scope} · HTTP · no login")
         self.step("Install LabelForge and verify PDF processing", self.install)
-        notes = f"LabelForge · CT {self.ct}\nhttp://{self.host}:8174\nAllowed clients: {self.lan}\nUpdate inside CT: labelforge-update"
+        notes = f"LabelForge · CT {self.ct}\nhttp://{self.host}:8174\nInitial access: {scope}\nGuest console: labelforge-access configure\nUpdate inside CT: labelforge-update"
         if self.p["method"] == "dhcp":
             notes += "\nReserve this address in DHCP."
         self.step(
