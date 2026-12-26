@@ -18,7 +18,7 @@ Core may offer in-place repairs, removal or a rebuild on failure. Review the opt
 
 ## Console and guest password
 
-Use the [Debian console instructions](../README.md#open-the-debian-console) if the Proxmox Console tab asks for a login. In Advanced Install, TTY and Console use Debian authentication. Shell mode grants a direct root shell to anyone with Proxmox console permission.
+Default Install uses Proxmox shell mode. Anyone with Proxmox console permission can administer the guest as root. Use the [Debian console instructions](../README.md#open-the-debian-console) if the Proxmox Console tab asks for a login. In Advanced Install, TTY and Console use Debian authentication. Shell mode grants a direct root shell to anyone with Proxmox console permission.
 
 ## Fallback
 

@@ -20,7 +20,15 @@ See the [installation guide and fallback](docs/installer-pilot.md), [access opti
 
 ### Open the Debian console
 
-The container’s Debian login is independent of LabelForge. There is no shared default password. From the **Proxmox node shell**, run `pct list` to find the LabelForge ID. Replace 108 below with that ID.
+**Default Install opens a guest root shell directly in the Proxmox Console tab.** Only grant console access to trusted administrators. This does not enable root SSH or change web access. For a Debian login prompt choose TTY in Advanced Install and set a guest password.
+
+On an existing guest, run `pct list` in the **Proxmox node shell** to find the LabelForge ID. Replace 108 below with that ID. To switch to direct shell mode, run the following and reopen the Console tab.
+
+```bash
+pct set 108 --cmode shell
+```
+
+To restore the login prompt, use `pct set 108 --cmode tty`. To open a one-time root shell without changing console mode, use the following command.
 
 ```bash
 pct enter 108

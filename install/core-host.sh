@@ -20,6 +20,7 @@ var_unprivileged=1
 var_nesting=0
 var_keyctl=0
 var_ssh=no
+var_cmode=shell
 var_arm64=no
 
 # No upstream catalog entry or diagnostics. Keep the upstream source prompt.
@@ -27,7 +28,7 @@ runtime_script_status_guard() { return 0; }
 diagnostics_check() { export DIAGNOSTICS=no; }
 diagnostics_menu() { whiptail --msgbox "LabelForge diagnostics are disabled." 8 55 || true; }
 get_header() {
-  printf '  LabelForge  /  Debian 13  /  Proxmox VE\n  Default: HTTP 8174, no login, guest private subnet\n'
+  printf '  LabelForge  /  Debian 13  /  Proxmox VE\n  Default: HTTP 8174, no login, guest private subnet\n  Proxmox Console opens a guest root shell by default.\n'
 }
 lf_validate() {
   [[ $var_os == debian && $var_version == 13 && $CT_TYPE == 1 &&
@@ -68,7 +69,7 @@ lf_main() {
   lf_access || exit 1
   build_container
   pct exec "$CTID" -- systemctl is-active --quiet labelforge || exit 1
-  local cidr url notes
+  local cidr url notes console
   cidr=$(pct exec "$CTID" -- ip -o -4 addr show dev eth0 scope global | awk 'NR==1{print $4}')
   url="http://${cidr%/*}:8174"
   if [[ $LF_SCOPE == network ]]; then
@@ -76,7 +77,11 @@ lf_main() {
   elif [[ $LF_SCOPE == locked ]]; then
     url="Remote access disabled"
   fi
-  notes=$(printf 'LabelForge · CT %s\n%s\nInitial HTTP access: %s\n\nProxmox node shell: pct enter %s\nInside the guest:\n  Set Debian console password: passwd root\n  Configure app access: labelforge-access configure\n  Update: labelforge-update' "$CTID" "$url" "$LF_SCOPE" "$CTID")
+  console="Debian login. Set a password inside the guest with passwd root."
+  if [[ ${CT_CMODE:-} == shell ]]; then
+    console="Direct guest root shell for Proxmox console users."
+  fi
+  notes=$(printf 'LabelForge · CT %s\n%s\nInitial HTTP access: %s\n\nProxmox Console: %s\nProxmox node shell: pct enter %s\nInside the guest:\n  Configure app access: labelforge-access configure\n  Update: labelforge-update' "$CTID" "$url" "$LF_SCOPE" "$console" "$CTID")
   pct set "$CTID" --description "$notes" || msg_warn "Could not write CT notes"
   msg_ok "LabelForge verified"
   printf '\n%s\n' "$notes"

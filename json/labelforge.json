@@ -24,6 +24,7 @@
   ],
   "default_credentials": {"username": null, "password": null},
   "notes": [
+    {"type":"warning","text":"Default Proxmox console mode opens a guest root shell. Limit console permission to administrators."},
     {"type":"warning","text":"Default HTTP access allows the guest’s directly connected private IPv4 subnet without a login. Use Advanced Install for device restrictions."},
     {"type":"info","text":"Run labelforge-access configure inside the guest to change access. Use labelforge-update to upgrade."}
   ]
