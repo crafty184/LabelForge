@@ -16,7 +16,7 @@ BASE = Path("/opt/labelforge")
 REPO = "crafty184/LabelForge"
 MANIFEST = f"https://raw.githubusercontent.com/{REPO}/main/install/pilot.json"
 REQUIRED = set(
-    "VERSION server.py worker.py web/app.js web/index.html web/style.css requirements.txt install/labelforge.service install/debian.sh install/update.py install/check.py install/labelforge-install.sh".split()
+    "VERSION server.py worker.py access.py install/accessctl.py web/login.html web/login.js web/app.js web/index.html web/style.css requirements.txt install/labelforge.service install/debian.sh install/update.py install/check.py install/labelforge-install.sh".split()
 )
 
 

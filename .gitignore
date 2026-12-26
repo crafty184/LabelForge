@@ -14,3 +14,8 @@ __pycache__/
 .DS_Store
 .env*
 *.log
+labelforge-access.json
+*.env
+Caddyfile
+*.key
+*.pem

@@ -76,7 +76,7 @@ cached=$(pveam list "$cache" | awk '{print $1}')
 if ! grep -Fxq "$cache:vztmpl/$template" <<< "$cached"; then pveam download "$cache" "$template"; fi
 bundle=$(mktemp)
 trap 'unlink "$bundle"' EXIT
-tar -cf "$bundle" VERSION server.py worker.py requirements.txt web/{index.html,app.js,style.css} install/{debian.sh,labelforge.service,check.py,update.py}
+tar -cf "$bundle" VERSION server.py worker.py access.py install/accessctl.py web/login.html web/login.js requirements.txt web/{index.html,app.js,style.css} install/{debian.sh,labelforge.service,check.py,update.py}
 echo "[2/4] Creating unprivileged CT $id..."
 pct create "$id" "$cache:vztmpl/$template" --hostname labelforge --unprivileged 1 \
   --cores "$cores" --memory "$memory" --swap 0 --rootfs "$disk:$size" --onboot 1 \
@@ -106,6 +106,6 @@ echo '[4/4] Installing LabelForge and checking the service...'
 pct push "$id" "$bundle" /root/labelforge.tar
 pct exec "$id" -- mkdir -p /root/labelforge
 pct exec "$id" -- tar xf /root/labelforge.tar -C /root/labelforge
-pct exec "$id" -- env LF_HOST="$host" LF_NETWORK="$network" bash /root/labelforge/install/debian.sh
+pct exec "$id" -- env LF_CLIENTS=network LF_HOST="$host" LF_NETWORK="$network" bash /root/labelforge/install/debian.sh
 echo "Reserve $host for CT $id in DHCP to keep the service address stable."
 echo "Open http://$host:8174 from $network"

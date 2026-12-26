@@ -15,17 +15,19 @@ The public command trusts GitHub and this project's main branch for the first sc
 - Choose **Default Install** for an unprivileged Debian 13 amd64 guest with 1 CPU, 1 GiB RAM, 4 GiB disk, DHCP, Linux bridge and start on boot. Check the bridge in the summary. A single eligible storage pool is selected automatically. Multiple choices open a picker.
 - **Advanced Install** uses Next, Back and Escape. Choose ID, hostname, disk, CPU, RAM, bridge, DHCP or static address and gateway, DNS, VLAN, a trusted subnet and verbosity. The trusted network must be a private subnet containing the guest within the guest network. Review the summary before choosing Create LXC.
 - **User Defaults** and **App Defaults** are LabelForge-only JSON files in /etc/labelforge-installer. Use Settings to edit or forget preferences. CT IDs, static addresses and gateways are never saved. Review stored network settings before reuse.
-- The service uses HTTP port 8174 and has no login. Only use a trusted subnet. See the [access review](access-review.md). Reserve the guest IP when using DHCP.
+- Choose specific device IPs for HTTP on port 8174, disable remote access pending HTTPS setup, or explicitly allow the full subnet. See [authentication and Caddy setup](access.md). Reserve the guest IP when using DHCP.
 - The host log is /var/log/labelforge-install.log. A failed install preserves the guest. Retry the failed step when offered or stop to investigate. The pilot includes no automatic removal. If creation succeeded, inspect that guest before starting another installation.
 - Success requires a barcode self-test and a synthetic two-page upload through the actual application. The probe checks orientation, dimensions, decoded values and exclusion of the insert. The URL and update command appear in the guest notes.
 
 ## Updates, recovery and opt-in migration
 
+The 0.2 updater has a fixed file list that excludes the new access files. Use the manual migration below for that transition. Once a policy is enabled, rollback to software without access controls is blocked.
+
 Run `labelforge-update --check` **inside a pilot guest** to compare versions. Use `labelforge-update` to inspect and confirm a newer pilot release. The shorter `update` alias is installed only if unused. If another command owns either name, use `/opt/labelforge/current/install/update.py`. The updater fetches the [pilot manifest](../install/pilot.json) over GitHub HTTPS, validates individual files against it, and runs only the guest installer. The manifest is trusted through the repository and TLS. It is not a separately signed release.
 
 The Debian installer saves a settings database backup under /opt/labelforge/backups, stages the new environment, and restores the previous software if the health check fails. Use `labelforge-update --rollback` to return to the prior software. Database restores are separate. Back up retained labels separately if needed. If the previous version predates the updater, use the verified source bundle to install again.
 
-For an **opt-in** migration, first back up the guest. Transfer a reviewed pilot archive using the README instructions. In the existing Debian 13 guest only, run `bash install/labelforge-install.sh` from its extracted directory. This reuses /etc/labelforge.conf and /var/lib/labelforge. It does not invoke the host wizard, create a CT or change networking.
+For an **opt-in** migration, first back up the guest. Transfer a reviewed pilot archive using the README instructions. In the existing Debian 13 guest only, run `bash install/labelforge-install.sh` from its extracted directory. This reuses /etc/labelforge.conf and /var/lib/labelforge. It does not invoke the host wizard, create a CT or change networking. Run `labelforge-access configure` in the guest to opt in.
 
 ## Upstream and release gates
 

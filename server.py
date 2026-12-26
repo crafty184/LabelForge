@@ -5,7 +5,6 @@ import hmac
 import ipaddress
 import json
 import os
-from pathlib import Path
 import re
 import secrets
 import sqlite3
@@ -14,8 +13,11 @@ import sys
 import threading
 import time
 from contextlib import closing
+from pathlib import Path
 
 from waitress import serve
+
+import access
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path(os.getenv("LF_STATE", ROOT / ".state"))
@@ -23,6 +25,19 @@ HOST = os.getenv("LF_HOST", "127.0.0.1")
 PORT = int(os.getenv("LF_PORT", "8174"))
 NETWORK = ipaddress.ip_network(os.getenv("LF_NETWORK", "127.0.0.0/8"))
 ORIGIN = os.getenv("LF_ORIGIN", f"http://{HOST}:{PORT}")
+
+
+def configured_access():
+    path = os.getenv("LF_ACCESS")
+    if path is not None:
+        return access.Policy(json.loads(Path(path).read_text()))
+    # Preserve the exact peer and Host restrictions of installations without a policy.
+    return None
+
+
+POLICY = configured_access()
+if POLICY and POLICY.local_only:
+    HOST = "127.0.0.1"
 SECRET = secrets.token_bytes(32)
 gate = threading.BoundedSemaphore(1)
 lock = threading.Lock()
@@ -35,6 +50,7 @@ assets = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
+    "/login.js": ("login.js", "text/javascript"),
 }
 
 
@@ -184,7 +200,7 @@ def settings(op, data):
         return dict(days=days, learning=learning, profiles=profiles(c), history=history)
 
 
-def process(body, opts):
+def process(body, opts, probe=False):
     if not gate.acquire(timeout=3):
         return {"error": "Processor busy. Try again shortly."}
     try:
@@ -202,7 +218,7 @@ def process(body, opts):
         with closing(db()) as c:
             opts["profiles"] = (
                 profiles(c)
-                if c.execute("select learning from prefs").fetchone()[0]
+                if not probe and c.execute("select learning from prefs").fetchone()[0]
                 else {}
             )
         result = subprocess.run(
@@ -232,10 +248,13 @@ def process(body, opts):
 
 
 def app(e, start):
+    extra = []
+
     def reply(body, status="200 OK", mime="application/json"):
         start(
             status,
             [
+                *extra,
                 ("Content-Type", mime),
                 ("Cache-Control", "no-store"),
                 ("X-Content-Type-Options", "nosniff"),
@@ -252,20 +271,71 @@ def app(e, start):
 
     try:
         path = e["PATH_INFO"]
-        if (
+        method = e["REQUEST_METHOD"]
+        # The install check is authorized only for its exact locally generated body.
+        # Never accept the probe over a reverse proxy or for settings and history.
+        probe = (
+            path == "/parse"
+            and method == "POST"
+            and e["REMOTE_ADDR"] == HOST
+            and e.get("HTTP_X_LF_PROBE") == "1"
+            and not e.get("HTTP_X_LF_CLIENT")
+        )
+        origin = ORIGIN
+        grant = "network"
+        if probe:
+            pass
+        elif POLICY:
+            try:
+                peer, origin, grant = POLICY.identify(e)
+            except (PermissionError, ValueError):
+                return reply(b"{}", "403 Forbidden")
+        elif (
             ipaddress.ip_address(e["REMOTE_ADDR"]) not in NETWORK
             or e.get("HTTP_HOST") != ORIGIN.split("//")[1]
         ):
             return reply(b"{}", "403 Forbidden")
-        if e["REQUEST_METHOD"] == "GET" and path in assets:
-            file, mime = assets[path]
-            return reply((ROOT / "web" / file).read_bytes(), mime=mime)
-        if (
-            e["REQUEST_METHOD"] != "POST"
-            or e.get("HTTP_ORIGIN") != ORIGIN
-            or e.get("HTTP_X_LABELFORGE") != "1"
+        if method == "POST" and (
+            e.get("HTTP_ORIGIN") != origin or e.get("HTTP_X_LABELFORGE") != "1"
         ):
             return reply(b"{}", "403 Forbidden")
+        if grant == "password":
+            if method == "POST" and path == "/login":
+                size = int(e["CONTENT_LENGTH"])
+                if not 0 < size <= 4096:
+                    return reply(b"{}", "400 Bad Request")
+                status, cookie = POLICY.login(e["wsgi.input"].read(size), peer, origin)
+                if cookie:
+                    extra.append(("Set-Cookie", cookie))
+                if status.startswith("429"):
+                    extra.append(("Retry-After", "300"))
+                return reply(b"{}", status)
+            if method == "POST" and path == "/logout":
+                POLICY.session(e, origin, logout=True)
+                extra.append(
+                    ("Set-Cookie", access.COOKIE + "=" + access.FLAGS + "; Max-Age=0")
+                )
+                return reply(b"{}")
+            if not POLICY.session(e, origin):
+                if method == "GET" and path == "/":
+                    days = POLICY.days
+                    html = (
+                        (ROOT / "web/login.html")
+                        .read_text()
+                        .replace("REMEMBER_DAYS", str(days))
+                    )
+                    if not days:
+                        html = html.replace(
+                            'id="rememberRow"', 'id="rememberRow" hidden'
+                        )
+                    return reply(html.encode(), mime="text/html; charset=utf-8")
+                if method != "GET" or path not in ("/style.css", "/login.js"):
+                    return reply(b'{"error":"Please sign in."}', "401 Unauthorized")
+        if method == "GET" and path in assets:
+            file, mime = assets[path]
+            return reply((ROOT / "web" / file).read_bytes(), mime=mime)
+        if method != "POST":
+            return reply(b"{}", "405 Method Not Allowed")
         if path not in METADATA_ROUTES and path not in ("/parse", "/archive"):
             return reply(b'{"error":"Unknown endpoint."}', "404 Not Found")
         size = int(e["CONTENT_LENGTH"])
@@ -275,13 +345,36 @@ def app(e, start):
             return reply(b'{"error":"File exceeds 20 MiB."}', "413 Payload Too Large")
         body = e["wsgi.input"].read(size)
         if path == "/parse":
-            value = process(body, json.loads(e["HTTP_X_OPTIONS"]))
+            if probe:
+                stamp = STATE / "probe.sha256"
+                nonce = e.get("HTTP_X_LF_NONCE", "")
+                if (
+                    not re.fullmatch("[a-f0-9]{64}", nonce)
+                    or not stamp.is_file()
+                    or time.time() - stamp.stat().st_mtime > 90
+                    or not hmac.compare_digest(
+                        stamp.read_text(),
+                        hashlib.sha256(nonce.encode() + body).hexdigest(),
+                    )
+                ):
+                    return reply(b"{}", "403 Forbidden")
+                stamp.unlink()
+                value = process(body, {"limit": 2}, probe=True)
+            else:
+                value = process(body, json.loads(e["HTTP_X_OPTIONS"]))
         else:
             with lock:
                 data = json.loads(body)
                 if not isinstance(data, dict):
                     raise ValueError()
                 value = settings(path[1:], data)
+                if path == "/settings":
+                    value["access"] = {
+                        "mode": grant,
+                        "https": origin.startswith("https://"),
+                        "transport": POLICY.transport if POLICY else "legacy",
+                        "idle": POLICY.idle if POLICY else 0,
+                    }
         return reply(json.dumps(value).encode())
     except Exception:
         return reply(b'{"error":"Unable to process request."}', "400 Bad Request")

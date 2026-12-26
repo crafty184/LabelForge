@@ -1,6 +1,6 @@
 # LabelForge access review
 
-**Decision pending.** The installer pilot keeps the existing LAN access model. No new login, client bypass, proxy trust, retention default or change to a running guest has been applied.
+**Pilot decision** — Offer explicit client restrictions and optional HTTPS login or proxy authentication. Existing guests keep their access model until the administrator opts in. See [configuration and recovery](access.md).
 
 ## Recommendation for a single-user home installation
 

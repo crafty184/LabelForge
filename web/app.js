@@ -48,6 +48,11 @@ async function api(op, body = {}, opts = {}) {
     body: op === "parse" ? body : JSON.stringify(body),
     signal: op === "parse" ? controller?.signal : undefined,
   });
+  if (r.status === 401) {
+    clean();
+    location.replace("/");
+    throw Error("Session expired.");
+  }
   const data = await r.json();
   if (!r.ok || data.error)
     throw Error(data.error || "Request failed. Check local service.");
@@ -578,8 +583,21 @@ $("theme").onchange = (e) => {
   theme();
 };
 theme();
+on("logout", async () => {
+  await api("logout");
+  clean();
+  location.replace("/");
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
 async function refresh() {
   prefs = await api("settings");
+  $("logout").hidden = prefs.access.mode !== "password";
+  $("accessInfo").textContent =
+    (prefs.access.https ? "HTTPS" : "HTTP (unencrypted)") +
+    " · Access via " +
+    prefs.access.mode;
   $("privacy").textContent =
     "Local processing · " +
     (prefs.days ? "History on for " + prefs.days + " days" : "History off");
