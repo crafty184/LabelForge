@@ -221,6 +221,30 @@ class Build:
             time.sleep(2)
         raise RuntimeError("No IPv4 address. Check DHCP, bridge and VLAN.")
 
+    def connectivity(self):
+        """Allow DHCP time to supply a route and usable DNS before starting apt."""
+        prefix = ("pct", "exec", self.ct, "--")
+        for attempt in range(3):
+            if attempt:
+                time.sleep(3)
+            hint = f"CT {self.ct} has no IPv4 default route. Check DHCP or gateway."
+            try:
+                if not output(*prefix, "ip", "-4", "route", "show", "default"):
+                    continue
+                for host in ("deb.debian.org", "security.debian.org"):
+                    hint = (
+                        f"CT {self.ct} DNS lookup failed for {host}.\n"
+                        f"Check: pct exec {self.ct} -- cat /etc/resolv.conf\n"
+                        "Correct guest DNS, then retry this step."
+                    )
+                    if not output(*prefix, "timeout", "6", "getent", "ahostsv4", host):
+                        break
+                else:
+                    return
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                self.log.write(str(exc) + "\n")
+        raise RuntimeError(hint)
+
     def install(self):
         self.run(
             "pct",
@@ -270,6 +294,7 @@ class Build:
         self.step(f"Create unprivileged CT {self.ct}", self.create, False)
         self.step("Start container", lambda: self.run("pct", "start", self.ct), False)
         self.step("Wait for guest network", self.network)
+        self.step("Check guest route and Debian DNS", self.connectivity)
         scope = self.lan if self.p["access"] == "network" else ui.scope(self.p)
         print(f"  •  Allowed clients: {scope} · HTTP · no login")
         self.step("Install LabelForge and verify PDF processing", self.install)

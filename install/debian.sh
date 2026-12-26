@@ -74,7 +74,7 @@ if [[ ${1:-} == --rollback ]]; then
 fi
 echo '[LabelForge] Preparing Debian packages'
 export DEBIAN_FRONTEND=noninteractive
-apt-get update
+apt-get update --error-on=any
 apt-get install -y python3-venv curl libseccomp2
 id labelforge &>/dev/null || useradd --system --user-group --home-dir /var/lib/labelforge --shell /usr/sbin/nologin labelforge
 install -d -m 755 "$base"
