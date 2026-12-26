@@ -32,3 +32,11 @@ For a local comparison of a two-page return with one embedded label rotated 90°
 - The release maintainer runs `python3 tools/pin.py` after committing the payload, verifies the downloaded build, then commits the generated bootstrap and both manifests together before tagging a release. Avoid editing the generated hashes manually.
 
 This repository hosts its own installer. Submit LabelForge-specific changes here. Upstream projects have their own [contribution process](https://github.com/community-scripts/ProxmoxVE#contributing).
+
+## Release checks
+
+1. Update `VERSION` and add a matching heading at the top of `CHANGELOG.md`. Run the tests and `python3 tools/audit.py`. Commit and push the payload to main.
+2. Run `python3 tools/pin.py`. Review and verify the pinned downloads. Commit only the generated bootstrap and both update manifests as the next commit. Run `python3 tools/release.py` to check the pins and preview the notes.
+3. Push the pin commit. Verify the Test workflow, guest upgrade and both published feeds. Run `python3 tools/release.py --publish` from a clean main checkout using authenticated GitHub CLI. This creates a public release at the checked commit using the version and changelog. CI has read-only permissions and cannot publish.
+
+For README screenshots, point `TEST_SHOTS` at an empty temporary directory before running the browser test. Review the synthetic desktop preview and About screenshots before copying them to the two tracked paths under `docs/screenshots`. Keep private documents and other screenshots out of Git.

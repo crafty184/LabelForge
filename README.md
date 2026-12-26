@@ -7,6 +7,12 @@ Drop in a return PDF, compare the highlighted area with the extracted label, the
 
 Documents stay on your machine or local server. Label history is off by default. The app needs no retailer account or cloud processing.
 
+## Preview
+
+The orange outline shows the selected area. The right pane shows the upright label that will print. This example uses fictional data.
+
+![Synthetic return sheet beside its extracted 4 × 6 label](docs/screenshots/preview.png)
+
 ## Install on Proxmox VE
 
 Run this command as root in the **Proxmox node shell** to create a **new** container. Review the [installer](ct/labelforge.sh) before running it. LabelForge uses [Community Scripts Core](https://github.com/community-scripts/core) independently. Expect an unofficial source warning.
@@ -37,6 +43,8 @@ labelforge-update
 ```
 
 The guest updater preserves settings and learned layouts. See [recovery and migration](docs/installation.md#updates-recovery-and-opt-in-migration) for older versions and rollback.
+
+![About panel showing the installed version, source code and update check](docs/screenshots/about.png)
 
 ## Printing
 

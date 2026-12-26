@@ -179,6 +179,17 @@ footer {
 .actions button:disabled {
   cursor: not-allowed;
 }
+#panelAbout nav {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+#panelAbout a {
+  font-size: 14px;
+  color: var(--tone);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
 #updatesPanel,
 #accessPanel {
   background: var(--bg);
