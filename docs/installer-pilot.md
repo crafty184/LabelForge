@@ -1,23 +1,28 @@
-# Proxmox installer pilot · 0.2.0
+# LabelForge 0.4.0 · Community Scripts Core pilot
 
-This is an independent LabelForge installer. The [stable installer](../install.sh) remains pinned to its previous revision. **The pilot creates a new guest. Do not run it to update an existing LXC.**
-
-On a disposable amd64 Proxmox VE node with DHCP, open an interactive root shell and run the following command after reviewing the [bootstrap](../ct/labelforge.sh).
+Run this only to **create a new LXC** on an amd64 Proxmox VE host with Bash 5, Python 3 and curl. Keep your existing installation until you have checked a disposable guest. Review the [bootstrap](../ct/labelforge.sh) before running it in an interactive root shell.
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge.sh)"
 ```
 
-The public command trusts GitHub and this project's main branch for the first script. For a fixed installer, substitute a reviewed commit ID for main. The script pins the source revision and verifies each required file before use. No global Community Scripts settings are read or changed. If whiptail is missing, the pilot asks before installing the package on the host.
-
 ## What to expect
 
-- Choose **Default Install** for an unprivileged Debian 13 amd64 guest with 1 CPU, 1 GiB RAM, 4 GiB disk, DHCP, Linux bridge and start on boot. Check the bridge in the summary. A single eligible storage pool is selected automatically. Multiple choices open a picker.
-- **Advanced Install** uses Next, Back and Escape. Choose ID, hostname, disk, CPU, RAM, bridge, DHCP or static address and gateway, DNS, VLAN, a trusted subnet and verbosity. The trusted network must be a private subnet containing the guest within the guest network. Review the summary before choosing Create LXC.
-- **User Defaults** and **App Defaults** are LabelForge-only JSON files in /etc/labelforge-installer. Use Settings to edit or forget preferences. CT IDs, static addresses and gateways are never saved. Review stored network settings before reuse.
-- Choose specific device IPs for HTTP on port 8174, disable remote access pending HTTPS setup, or explicitly allow the full subnet. See [authentication and Caddy setup](access.md). Reserve the guest IP when using DHCP.
-- The host log is /var/log/labelforge-install.log. A failed install preserves the guest. Retry the failed step when offered or stop to investigate. The pilot includes no automatic removal. If creation succeeded, inspect that guest before starting another installation.
-- Success requires a barcode self-test and a synthetic two-page upload through the actual application. The probe checks orientation, dimensions, decoded values and exclusion of the insert. The URL and update command appear in the guest notes.
+1. The bootstrap verifies a pinned LabelForge payload and the [upstream Core engine](https://github.com/community-scripts/core/tree/079776e8192b01544181d2673f008746c26c68bb). The initial command trusts GitHub and the current main branch. For reproducible installs use a reviewed commit in the command. Expect an unofficial source warning because the project is hosted by crafty184. No upstream listing or endorsement is implied.
+2. **Default Install** creates an unprivileged Debian 13 guest with 1 CPU, 1024 MiB RAM, a 4 GiB disk, DHCP, vmbr0 and boot on start. Core handles template and container storage, host checks, creation, startup, networking and failure recovery. Reserve the assigned IP in DHCP.
+3. **Default, User Defaults and App Defaults allow the entire directly connected private IPv4 subnet over HTTP without login.** Every allowed client can change settings and access enabled history. For narrower access, use **Advanced Install** to select device IPs or disable remote access. Settings and saved resource choices are separate under `/etc/labelforge-installer/core`. Host defaults never save device lists.
+4. The upstream wizard shows general-purpose options. Use Debian 13, unprivileged, at least the default resources, no root SSH or SSH keys, no extra devices, host hooks, keyctl or mount passthrough. Unsupported selections stop before creation. Nesting defaults off. Use a trusted private IPv4 network and leave public port forwarding off.
+5. The guest runs the native Debian installer and verifies extraction, rotation and both barcodes on a synthetic two-page return. The final console and container notes show the address, initial access and maintenance commands. Use `labelforge-access configure` in the guest to change access. See [access and recovery](access.md).
+
+Core may offer in-place repairs, removal or a rebuild on failure. Review the options carefully. An empty answer or timeout at the installation failure menu keeps the guest. Inspect the log path printed by Core and the guest's `/root/.install-*.log` if the guest adapter started. Keep logs private.
+
+## Fallback
+
+The previous standalone wizard remains pinned at [0.3.2](../ct/labelforge-0.3.2.sh). It asks you to choose access explicitly. This also creates a new container. If a previous attempt failed, inspect its CT first.
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge-0.3.2.sh)"
+```
 
 ## Interrupted package downloads
 
@@ -29,7 +34,7 @@ pct exec CTID -- sh -c 'ip -4 route; ls -ld /etc /etc/resolv.conf; runuser -u _a
 
 On a fresh dedicated pilot guest, if `/etc` is root-owned with mode 0700 and the download user gets permission denied, use `pct exec CTID -- chmod 0755 /etc` and repeat the checks. Never apply this recursively. Version 0.3.2 separates the wizard's private file mask from the mask used for guest creation.
 
-When the route and both lookups work, choose **Retry this step** in the original wizard. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
+When the route and both lookups work, use the in-place retry option if the wizard offers one. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
 
 ## Updates, recovery and opt-in migration
 
@@ -41,10 +46,12 @@ The Debian installer saves a settings database backup under /opt/labelforge/back
 
 For an **opt-in** migration, first back up the guest. Transfer a reviewed pilot archive using the README instructions. In the existing Debian 13 guest only, run `bash install/labelforge-install.sh` from its extracted directory. This reuses /etc/labelforge.conf and /var/lib/labelforge. It does not invoke the host wizard, create a CT or change networking. Run `labelforge-access configure` in the guest to opt in.
 
-## Upstream and release gates
+## Integration and validation
 
-The [reviewed Core loader](https://github.com/community-scripts/core/blob/079776e8192b01544181d2673f008746c26c68bb/core/build.func) can source additional remote files. Its [menu](https://github.com/community-scripts/core/blob/079776e8192b01544181d2673f008746c26c68bb/ui/menu.func) also manages diagnostics. Following the [plan](proxmox-installer-plan.md), this pilot adapts the menu and [wizard navigation](https://github.com/community-scripts/core/blob/079776e8192b01544181d2673f008746c26c68bb/ui/advanced.func) locally under the [MIT license](../install/upstream/LICENSE). The wizard deliberately excludes privileged containers, host hooks, root SSH, extra devices and diagnostics. It does not load the full upstream engine or provide every upstream setting.
+The [host adapter](../install/core-host.sh) loads Core and calls its native start and build_container functions. The [preparation code](../install/prepare.py) checks each engine file against [the lock file](../install/core.json), then applies compatibility changes to a temporary copy. These isolate defaults and diagnostics, keep local DNS, check resolver access as _apt, enforce Debian 13, disable automatic keyctl and keep failed guests on timeout. The guest adapter receives only verified application files, without a second repository checkout. Core's own connectivity checks and package downloads still require external network access during installation. Runtime PDF processing stays local.
 
-Run the Python suite, `bash tests/proxmox.sh` and `bash tests/upgrade.sh`. For release maintenance bump VERSION, commit and push the payload, run `python3 tools/pin.py`, then review and publish the generated manifest and bootstrap together.
+The [application metadata](../json/labelforge.json) follows the [JSON generator](https://community-scripts.org/json-generator). This repository is independently hosted. The [upstream license](../install/upstream/LICENSE) applies to Core. The legacy standalone installer is separate from this integration.
 
-**Still required before promotion** — Compare keyboard navigation in a real Proxmox console and SSH session. Provision a disposable Debian 13 guest, test reboot and LAN access, exercise failure recovery and upgrade an older disposable guest with saved profiles. Do not repoint the stable command until those checks pass.
+To exercise the actual engine in the isolated tests, set LF_CORE_ARCHIVE to the tar.gz archive of the locked Core revision and LF_BASH to a Bash 5 executable, then run the Python suite in the README on a development computer. The smoke test uses simulated answers and stops before creating a container. Also run `bash tests/proxmox.sh` and `bash tests/upgrade.sh` for legacy provisioning and guest rollback checks. To refresh the release, commit and push the payload, run `python3 tools/pin.py`, verify both downloads and publish the regenerated bootstrap and manifest together.
+
+**Before promoting the stable command**, run Default and Advanced on disposable Proxmox guests. Verify console and SSH navigation, storage choice, reboot, private subnet and device access, failed install recovery and upgrade with existing settings. Keep the working guest intact.

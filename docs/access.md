@@ -1,17 +1,17 @@
 # Private access to LabelForge
 
-This guide covers the [0.3 installer pilot](installer-pilot.md) and current source. The stable bootstrap still installs an older LAN-only release. No installer signs in to a DNS provider, provisions certificates or modifies an existing reverse proxy.
+This guide covers the [0.4 installer pilot](installer-pilot.md) and current source. The stable bootstrap still installs an older LAN-only release. No installer signs in to a DNS provider, provisions certificates or modifies an existing reverse proxy.
 
-**For one person with a spare domain**, choose **Disable remote access until configured**, then local Caddy, a password and a remembered session on your own computer. Keep history off unless you need reprints. This gives your browser a trusted HTTPS address while return documents stay on the LAN. Public certificate issuance and renewal require outbound connectivity. If you need fully offline operation, choose the internal CA below.
+**For optional HTTPS**, choose **Advanced Install** and **Disable remote access**, then local Caddy, a password and a remembered session on your own computer. Keep history off unless you need reprints. This gives your browser a trusted HTTPS address while return documents stay on the LAN. Public certificate issuance and renewal require outbound connectivity. If you need fully offline operation, choose the internal CA below.
 
 ## Choose the initial access
 
-The wizard asks on every installation. It never saves client choices as defaults.
+Default Install, User Defaults and App Defaults trust the directly connected private IPv4 subnet. Advanced Install asks about access each time. Device lists are never saved in host defaults.
 
 | Selection | Who can use it |
 | --- | --- |
-| Selected IPs, highlighted first | Only the named private IPv4 addresses. Reserve these in DHCP. |
-| Disable remote access | The backend listens on loopback until root configures access. The LAN URL in the install notes is inactive. |
+| Selected IPs | Only the named private IPv4 addresses. Reserve these in DHCP. |
+| Disable remote access | The backend listens on loopback until root configures access. The guest console can enable LAN access. |
 | Entire trusted subnet | All clients on the selected subnet, which defaults to the guest subnet. |
 
 Both LAN choices use unencrypted HTTP without a login. Anyone with access can change preferences and read retained labels. Shared IPs, spoofing and address reassignment make IP rules unsuitable for identifying people. Keep a firewall around the service. Never forward public ports to the guest.

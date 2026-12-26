@@ -4,11 +4,19 @@ Drop a return PDF onto the page, check the extracted shipping label, and choose 
 
 **Status** — Initial implementation. Tested locally with an Amazon UPS return and synthetic examples. The new wizard still needs a disposable Proxmox installation trial. Review each preview before printing. See [product requirements and release gates](PRD.md).
 
-## Community-style installer pilot
+## Proxmox VE · Community Scripts Core pilot 0.4.0
 
-The [Debian 13 installer pilot](docs/installer-pilot.md) adds a keyboard-driven wizard, saved defaults, storage choices, progress and recovery, an HTTP barcode check and in-guest updates. Use it for **new test guests only**. The stable command below is unchanged. See [private access, login and Porkbun HTTPS setup](docs/access.md). The pilot asks for specific device IPs, a closed setup for HTTPS, or explicit subnet access.
+For a **new test container**, review the [installer](ct/labelforge.sh) and run the following in an amd64 Proxmox node's root shell. The command creates an unprivileged Debian 13 guest. Keep any existing working guest.
 
-## One-line Proxmox install · Debian 13
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/main/ct/labelforge.sh)"
+```
+
+Core identifies this repository as an unofficial source. **Default Install** uses DHCP, 1 CPU, 1 GiB RAM and 4 GiB disk. LabelForge trusts the guest's directly connected private IPv4 subnet automatically. Everyone on that subnet can access settings and saved labels over unencrypted HTTP on port 8174. For a shared LAN choose **Advanced Install** and limit access to individual devices or disable remote access.
+
+Review [the Core pilot and fallback](docs/installer-pilot.md) and [access options](docs/access.md). For an existing pilot guest, use `labelforge-update` inside that guest. Installing the new host wizard does not require updating existing guests.
+
+## Previous stable installer · Debian 13
 
 **Start with the Proxmox host. The helper creates the LXC and installs Debian 13 for you.** Open the node's Shell as root and paste this command. No GitHub login, token, Git checkout or existing container is required.
 

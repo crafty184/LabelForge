@@ -1,0 +1,30 @@
+{
+  "name": "LabelForge",
+  "slug": "labelforge",
+  "categories": [25],
+  "date_created": "2026-12-25",
+  "type": "ct",
+  "platforms": ["pve"],
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 8174,
+  "documentation": "https://github.com/crafty184/LabelForge/blob/main/docs/installer-pilot.md",
+  "website": "https://github.com/crafty184/LabelForge",
+  "repository": "https://github.com/crafty184/LabelForge",
+  "architectures": ["amd64"],
+  "logo": "https://raw.githubusercontent.com/crafty184/LabelForge/main/docs/labelforge.svg",
+  "description": "Extract shipping labels from return PDFs and print 4 × 6 labels on a local network.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/labelforge.sh",
+      "config_path": "/etc/labelforge.conf",
+      "resources": {"cpu": 1, "ram": 1024, "hdd": 4, "os": "debian", "version": "13"}
+    }
+  ],
+  "default_credentials": {"username": null, "password": null},
+  "notes": [
+    {"type":"warning","text":"Default HTTP access allows the guest’s directly connected private IPv4 subnet without a login. Use Advanced Install for device restrictions."},
+    {"type":"info","text":"Run labelforge-access configure inside the guest to change access. Use labelforge-update to upgrade."}
+  ]
+}
