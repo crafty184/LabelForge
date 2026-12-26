@@ -54,6 +54,13 @@ On a fresh dedicated pilot guest, if `/etc` is root-owned with mode 0700 and the
 
 When the route and both lookups work, use the in-place retry option if the wizard offers one. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
 
+## Troubleshooting updates
+
+- **Missing version or button** — In the Debian guest, run `cat /opt/labelforge/current/VERSION`. For 0.3 through 0.4.2, use `labelforge-update` once to get the web controls. Reload the page after an upgrade. Keep the existing container.
+- **Check unavailable** — Run `labelforge-update --check` in the guest. Check the guest clock, DNS with `getent ahostsv4 raw.githubusercontent.com`, and outbound HTTPS connectivity. The web check requires curl and a valid TLS certificate. No inbound port or HTTPS configuration on your LAN is needed. Processing and printing work offline.
+- **Versions differ** — The footer shows the running service version. The web check and guest command compare against the same manifest. GitHub may briefly cache an older manifest. Retry later if a release just appeared.
+- **Upgrade failed** — Check `systemctl status labelforge` and `journalctl -u labelforge -n 50 --no-pager`. Confirm which version is active before using the rollback command below. Avoid sharing logs containing private information.
+
 ## Updates, recovery and opt-in migration
 
 The 0.2 updater has a fixed file list that excludes the new access files. Use the manual migration below for that transition. Once a policy is enabled, rollback to software without access controls is blocked.

@@ -1,5 +1,6 @@
 """Synthetic access tests. No real credentials, documents or network services."""
 
+import hashlib
 import io
 import json
 import secrets
@@ -77,6 +78,48 @@ class AccessTests(unittest.TestCase):
             self.assertIn(flag, cookie)
         self.assertEqual("Max-Age=" in cookie, remember)
         self.headers["HTTP_COOKIE"] = cookie.split(";")[0]
+
+    @patch("server.subprocess.run")
+    def test_update_check(self, run):
+        self.login()
+        self.assertEqual(
+            json.loads(self.request("/settings", 200))["version"], server.VERSION
+        )
+        self.request("/updates", 403, HTTP_ORIGIN="https://other.example.org")
+        self.request("/updates", 400, {"url": "http://example.org"})
+        with server.update_lock:
+            self.request("/updates", 429)
+        run.assert_not_called()
+        with patch.object(server, "VERSION", "0.9.0"):
+            for latest, status in [
+                ("0.10.0", "available"),
+                ("0.9.0", "current"),
+                ("0.8.0", "ahead"),
+            ]:
+                manifest = {
+                    "version": latest,
+                    "ref": "a" * 40,
+                    "files": {
+                        "VERSION": hashlib.sha256((latest + "\n").encode()).hexdigest()
+                    },
+                }
+                run.return_value.stdout = json.dumps(manifest).encode() + b"200"
+                self.assertEqual(
+                    json.loads(self.request("/updates", 200)),
+                    {"installed": "0.9.0", "latest": latest, "status": status},
+                )
+                self.assertEqual(run.call_args.args[0][-1], server.update.MANIFEST)
+                self.assertLess(run.call_args.kwargs["timeout"], 10)
+
+    @patch("server.subprocess.run")
+    def test_update_unavailable(self, run):
+        self.login()
+        for response in (b"{}200", b"bad200", b"{}301", b"x" * 65540 + b"200"):
+            run.return_value.stdout = response
+            self.request("/updates", 503)
+        run.side_effect = OSError("private data")
+        self.assertNotIn(b"private data", self.request("/updates", 503))
+        self.request("/settings", 200)
 
     def test_login_logout(self):
         self.assertIn(b"Sign in", self.request("/", 200))

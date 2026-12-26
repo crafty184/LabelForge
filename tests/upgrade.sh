@@ -35,16 +35,52 @@ cp "$work/bin/id" "$work/bin/update"
 chmod +x "$work/bin/"*
 export real_python=$(command -v python3)
 export PATH="$work/bin:$PATH"
-python3 -c 'import os,sqlite3;sqlite3.connect(os.environ["work"]+"/state/settings.db").execute("create table prefs(days)")'
+echo "LF_ACCESS=$work/access.json" >> "$work/config"
+python3 - <<'PYTEST'
+import json, os, sqlite3
+from pathlib import Path
+from install.accessctl import initial
+root = Path(os.environ['work'])
+env = dict(LF_HOST='192.168.5.3', LF_NETWORK='192.168.5.0/24', LF_PORT='8174')
+(root/'access.json').write_text(json.dumps(initial(env, 'network')))
+with sqlite3.connect(root/'state/settings.db') as db:
+    db.executescript('''
+        CREATE TABLE prefs(days INTEGER, learning INTEGER);
+        INSERT INTO prefs VALUES (7,1);
+        CREATE TABLE profiles(sig TEXT PRIMARY KEY, data TEXT);
+        INSERT INTO profiles VALUES ('sample','{"box":[0.1,0.2,0.9,0.7],"angle":90,"count":3,"corrections":2}');
+    ''')
+PYTEST
+cp "$work/state/settings.db" "$work/original"
+cp "$work/config" "$work/original-config"
+cp "$work/access.json" "$work/original-access"
+check_state() {
+  cmp "$work/config" "$work/original-config"
+  cmp "$work/access.json" "$work/original-access"
+  python3 - <<'PYTEST'
+import os, sqlite3
+from pathlib import Path
+root = Path(os.environ['work'])
+def dump(path):
+    return list(sqlite3.connect(path).iterdump())
+backups = list((root/'opt/backups').iterdir())
+assert backups
+for path in [root/'state/settings.db', *backups]:
+    assert dump(path) == dump(root/'original')
+PYTEST
+}
 bash "$work/guest"
 first=$(readlink "$work/opt/current")
 [[ -f $first/VERSION && -x $work/bin/update && ! -L $work/bin/update ]]
 bash "$work/guest"
+check_state
 second=$(readlink "$work/opt/current")
 [[ $first != "$second" && $(readlink "$work/opt/previous") == "$first" ]]
 touch "$work/fail"
 if bash "$work/guest"; then exit 1; fi
 [[ $(readlink "$work/opt/current") == "$second" && -e $work/failed ]]
+check_state
 bash "$work/guest" --rollback
+check_state
 [[ $(readlink "$work/opt/current") == "$first" ]]
 echo 'Isolated upgrade and rollback simulation passed.'

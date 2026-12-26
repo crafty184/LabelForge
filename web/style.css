@@ -179,6 +179,7 @@ footer {
 .actions button:disabled {
   cursor: not-allowed;
 }
+#updatesPanel,
 #accessPanel {
   background: var(--bg);
   border: 1px solid var(--line);
@@ -187,6 +188,18 @@ footer {
   margin: 18px 0;
   font-size: 14px;
 }
+#updatesPanel .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#updatesPanel p {
+  margin: 10px 0 0;
+  line-height: 1.45;
+}
+#updateStatus {
+  color: var(--dim);
+}
+#updatesPanel h3,
 #accessPanel h3 {
   margin: 0;
   font-size: 16px;
