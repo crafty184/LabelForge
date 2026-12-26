@@ -56,6 +56,7 @@ _pve_fetch_install_script
   create_lxc_container() {
     [[ $PCT_OSVERSION == 13 && $PCT_OSTYPE == debian && $CTTYPE == 1 &&
        $PCT_OPTIONS_STRING == *"-unprivileged 1"* && $PCT_OPTIONS_STRING != *"-features"* &&
+       $PCT_OPTIONS_STRING == *"-cmode shell"* && $SSH == no &&
        $PCT_OPTIONS_STRING == *"-memory 1024"* && $PCT_OPTIONS_STRING == *"ip=dhcp"* &&
        $_install_script == *"LF_CLIENTS='network'"* ]] || exit 96
     echo "Core provisioning plan verified"
