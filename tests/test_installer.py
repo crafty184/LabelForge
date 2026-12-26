@@ -43,7 +43,8 @@ class Installer(unittest.TestCase):
         raw = io.BytesIO()
         manifest = dict(version=(ROOT / "VERSION").read_text().strip(), files={})
         with tarfile.open(fileobj=raw, mode="w:gz") as tar:
-            for name in update.REQUIRED:
+            # Release archives can put a subdirectory before any root file.
+            for name in sorted(update.REQUIRED, key=lambda name: "/" not in name):
                 manifest["files"][name] = hashlib.sha256(
                     (ROOT / name).read_bytes()
                 ).hexdigest()
@@ -52,7 +53,7 @@ class Installer(unittest.TestCase):
             update.REQUIRED
             <= json.loads((ROOT / "install/release.json").read_bytes())["files"].keys()
         )
-        update.unpack(manifest, self.root, raw.getvalue())
+        update.unpack(manifest, self.root / "verified", raw.getvalue())
         manifest["files"]["worker.py"] = "0" * 64
         with self.assertRaises(ValueError):
             update.unpack(manifest, self.root, raw.getvalue())

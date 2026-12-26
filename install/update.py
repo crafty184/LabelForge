@@ -59,7 +59,7 @@ def unpack(manifest, folder, archive, required=REQUIRED):
             if hashlib.sha256(data).hexdigest() != files[name]:
                 raise ValueError(f"Checksum mismatch: {name}")
             dest = folder / name
-            dest.parent.mkdir(exist_ok=True)
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
             found.add(name)
     if (
