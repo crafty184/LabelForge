@@ -108,6 +108,9 @@ class Build:
     def run(self, *cmd):
         with subprocess.Popen(
             cmd,
+            # Keep the wizard's 077 mask for its own files. Guest provisioning
+            # must allow ordinary users to traverse system directories.
+            umask=0o022,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -224,6 +227,14 @@ class Build:
     def connectivity(self):
         """Allow DHCP time to supply a route and usable DNS before starting apt."""
         prefix = ("pct", "exec", self.ct, "--")
+        apt = (*prefix, "runuser", "-u", "_apt", "--")
+        try:
+            output(*apt, "test", "-r", "/etc/resolv.conf")
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(
+                f"CT {self.ct}: _apt could not verify access to /etc/resolv.conf.\n"
+                f"Check: pct exec {self.ct} -- ls -ld /etc /etc/resolv.conf"
+            ) from exc
         for attempt in range(3):
             if attempt:
                 time.sleep(3)
@@ -233,11 +244,11 @@ class Build:
                     continue
                 for host in ("deb.debian.org", "security.debian.org"):
                     hint = (
-                        f"CT {self.ct} DNS lookup failed for {host}.\n"
+                        f"CT {self.ct}: _apt DNS lookup failed for {host}.\n"
                         f"Check: pct exec {self.ct} -- cat /etc/resolv.conf\n"
                         "Correct guest DNS, then retry this step."
                     )
-                    if not output(*prefix, "timeout", "6", "getent", "ahostsv4", host):
+                    if not output(*apt, "timeout", "6", "getent", "ahostsv4", host):
                         break
                 else:
                     return

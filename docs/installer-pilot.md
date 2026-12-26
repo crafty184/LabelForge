@@ -21,11 +21,13 @@ The public command trusts GitHub and this project's main branch for the first sc
 
 ## Interrupted package downloads
 
-The wizard checks for an IPv4 default route and requests IPv4 addresses for both Debian mirrors from inside the guest. It retries while DHCP and DNS settle. If the checks fail, use a second node shell, replacing CTID with the displayed container number.
+The wizard checks whether Debian's download account can read the resolver configuration, checks the IPv4 default route and resolves both Debian mirrors as `_apt`. It retries while DHCP and DNS settle. If the checks fail, use a second node shell, replacing CTID with the displayed container number.
 
 ```sh
-pct exec CTID -- sh -c 'ip -4 route; cat /etc/resolv.conf; getent ahostsv4 deb.debian.org; getent ahostsv4 security.debian.org'
+pct exec CTID -- sh -c 'ip -4 route; ls -ld /etc /etc/resolv.conf; runuser -u _apt -- cat /etc/resolv.conf; runuser -u _apt -- getent ahostsv4 deb.debian.org; runuser -u _apt -- getent ahostsv4 security.debian.org'
 ```
+
+On a fresh dedicated pilot guest, if `/etc` is root-owned with mode 0700 and the download user gets permission denied, use `pct exec CTID -- chmod 0755 /etc` and repeat the checks. Never apply this recursively. Version 0.3.2 separates the wizard's private file mask from the mask used for guest creation.
 
 When the route and both lookups work, choose **Retry this step** in the original wizard. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
 
