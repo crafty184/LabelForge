@@ -1,5 +1,14 @@
 # LabelForge changelog
 
+## 0.5.1
+
+- Open the license, source for your installed release and release notes from **Settings → About**. Links open only on request.
+- Added synthetic screenshots to the README, automated GitHub checks and a release verification tool.
+- Added a runtime dependency advisory check and a regression test for embedded PDF attachments. See [the security review](https://github.com/crafty184/LabelForge/blob/main/SECURITY.md).
+- Retired the earlier Proxmox wizards. The Community Scripts Core installer and both guest update URLs remain available.
+
+Run `labelforge-update` inside your Debian guest, then reload the web app. No access, extraction or printing settings change.
+
 ## 0.5.0
 
 - Compare each original page and its outlined crop with the extracted 4 × 6″ label side by side.

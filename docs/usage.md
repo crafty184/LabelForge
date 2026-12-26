@@ -19,7 +19,7 @@ The browser builds each PDF page from approved image pixels, without copying the
 | Printing | Review the printer setup and show or hide the printing tip in this browser. |
 | Learning | Enable crop learning, inspect stored layouts, export profiles or reset them. |
 | Security | Review allowed hosts, clients and transport. Change policy in the guest console. |
-| About | Read the installed version and manually check for updates. |
+| About | Read the installed version, check for updates or open the license, matching release source and release notes on GitHub. |
 
 ## Privacy and learning
 

@@ -104,6 +104,14 @@ class TestApp(unittest.TestCase):
         page = server.process(doc.tobytes(), dict(limit=1))["pages"][0]
         self.assertFalse(page["labels"][0]["ready"])
 
+    def test_embedded_attachment_rejected(self):
+        with pdf.open() as doc:
+            doc.new_page()
+            doc.embfile_add("example.txt", b"synthetic test")
+            result = server.process(doc.tobytes(), {"limit": 1})
+        self.assertIn("Active content", result["error"])
+        self.assertNotIn("pages", result)
+
     def test_bad_inputs(self):
         self.assertIn("error", server.process(b"bad", dict(limit=50)))
         self.assertIn("error", server.process(sheet(), dict(limit=1)))

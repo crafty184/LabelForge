@@ -14,6 +14,14 @@ const assert = require("node:assert/strict");
     page.on("pageerror", (e) => errors.push(e.message));
     const url = process.env.TEST_URL;
     assert.equal(new URL(url).hostname, "127.0.0.1");
+    const external = [];
+    page.on("request", (request) => {
+      if (
+        /^https?:/.test(request.url()) &&
+        new URL(request.url()).origin !== url
+      )
+        external.push(request.url());
+    });
     await page.goto(url);
     await page.evaluate(async () => {
       const img = new Image();
@@ -31,7 +39,7 @@ const assert = require("node:assert/strict");
     );
     assert.equal(await page.locator(".comparison img").count(), 2);
     for (const width of [1100, 360]) {
-      await page.setViewportSize({ width, height: 850 });
+      await page.setViewportSize({ width, height: 1020 });
       const source = await page.locator(".pagePreview img").boundingBox();
       const crop = await page.locator(".region").boundingBox();
       const output = await page.locator(".paper").boundingBox();
@@ -67,6 +75,23 @@ const assert = require("node:assert/strict");
             .locator("#options")
             .evaluate((e) => e.scrollWidth <= e.clientWidth),
         );
+        if (name === "About") {
+          assert.equal(
+            await page.locator("#panelAbout a[rel~=noreferrer]").count(),
+            3,
+          );
+          assert.equal(
+            await page.locator("#sourceCode").getAttribute("href"),
+            "https://github.com/crafty184/LabelForge/tree/" +
+              (await page.innerText("#installedVersion")),
+          );
+          if (process.env.TEST_SHOTS)
+            await page
+              .locator("#options")
+              .screenshot({
+                path: process.env.TEST_SHOTS + "/about" + width + ".png",
+              });
+        }
         if (name === "Printing") {
           await page.click("#showHint");
           assert(await page.isHidden("#printHint"));
@@ -94,7 +119,7 @@ const assert = require("node:assert/strict");
       await page.locator(".paper img").getAttribute("src"),
     );
     await page.emulateMedia({ media: "screen" });
-    await page.setViewportSize({ width: 1100, height: 850 });
+    await page.setViewportSize({ width: 1100, height: 1020 });
     await page.setInputFiles("#files", process.env.TEST_SHEET);
     await page.waitForSelector("article:nth-child(2) .region");
     await page.getByRole("button", { name: "Move up" }).click();
@@ -123,6 +148,7 @@ const assert = require("node:assert/strict");
     );
     await page.click("#clear");
     assert.equal(await page.locator(".comparison").count(), 0);
+    assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
     console.log("Preview, favicon, settings and print isolation passed.");
   } finally {

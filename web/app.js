@@ -670,6 +670,9 @@ on("checkUpdates", async () => {
 
 async function refresh() {
   prefs = await api("settings");
+  $("sourceCode").href =
+    "https://github.com/crafty184/LabelForge/tree/v" +
+    encodeURIComponent(prefs.version);
   $("footerVersion").textContent = $("installedVersion").textContent =
     "v" + prefs.version;
   $("logout").hidden = prefs.access.mode !== "password";
