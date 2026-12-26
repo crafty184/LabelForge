@@ -18,6 +18,18 @@ Core identifies LabelForge as an unofficial source because this repository hosts
 
 See the [installation guide and fallback](docs/installer-pilot.md), [access options](docs/access.md) and [product requirements](PRD.md).
 
+### Check for updates
+
+Starting in **0.4.3**, the footer and **Settings** show the installed version even offline. Choose **Settings → Check for updates** to compare it with the [published build](install/pilot.json). Only this action asks the server to contact GitHub. The request includes no documents, settings or installed version. There is no scheduled check.
+
+To upgrade an existing 0.3 or newer guest, open its **Console** in Proxmox and run the following as root. Confirm the version when prompted, then reload the web app.
+
+```bash
+labelforge-update
+```
+
+The web app cannot install software. An in-place upgrade keeps your access policy, preferences and learned layouts. See the [changelog](CHANGELOG.md), [releases](https://github.com/crafty184/LabelForge/releases) and [troubleshooting guide](docs/installer-pilot.md#troubleshooting-updates).
+
 ### Open the Debian console
 
 **Default Install opens a guest root shell directly in the Proxmox Console tab.** Only grant console access to trusted administrators. This does not enable root SSH or change web access. For a Debian login prompt choose TTY in Advanced Install and set a guest password.

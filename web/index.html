@@ -104,7 +104,10 @@
         headers and margins.
       </p>
     </section>
-    <footer><span id="privacy"></span> <span>LabelForge · 4 × 6″</span></footer>
+    <footer>
+      <span id="privacy"></span>
+      <span>LabelForge <span id="footerVersion"></span> · 4 × 6″</span>
+    </footer>
   </main>
   <dialog id="edit">
     <h2>Edit label</h2>
@@ -148,6 +151,19 @@
         <option value="dark">Dark</option>
       </select></label
     >
+    <section id="updatesPanel" aria-labelledby="versionTitle">
+      <div class="row">
+        <h3 id="versionTitle">Installed <span id="installedVersion"></span></h3>
+        <button id="checkUpdates">Check for updates</button>
+      </div>
+      <p id="updateStatus" role="status">
+        Checks GitHub only when you ask. No labels or settings are sent.
+      </p>
+      <p id="updateInstructions" hidden>
+        Run <code>labelforge-update</code> in the Debian guest console to
+        install, then reload this page.
+      </p>
+    </section>
     <section id="accessPanel" aria-labelledby="accessTitle">
       <div class="row">
         <h3 id="accessTitle">Access &amp; security</h3>

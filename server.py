@@ -18,13 +18,59 @@ from pathlib import Path
 from waitress import serve
 
 import access
+from install import update
 
 ROOT = Path(__file__).resolve().parent
+VERSION = (ROOT / "VERSION").read_text().strip()
 STATE = Path(os.getenv("LF_STATE", ROOT / ".state"))
 HOST = os.getenv("LF_HOST", "127.0.0.1")
 PORT = int(os.getenv("LF_PORT", "8174"))
 NETWORK = ipaddress.ip_network(os.getenv("LF_NETWORK", "127.0.0.0/8"))
 ORIGIN = os.getenv("LF_ORIGIN", f"http://{HOST}:{PORT}")
+
+
+def check_updates():
+    # Fixed public feed only. No redirects, curl config, user data or installer execution.
+    result = subprocess.run(
+        [
+            "curl",
+            "-qfs",
+            "--proto",
+            "=https",
+            "--max-time",
+            "7",
+            "--max-filesize",
+            "65536",
+            "--write-out",
+            "%{http_code}",
+            update.MANIFEST,
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=9,
+        check=True,
+    )
+    if result.stdout[-3:] != b"200" or len(result.stdout) > 65539:
+        raise ValueError("Invalid update response")
+    manifest = json.loads(result.stdout[:-3])
+    latest = manifest["version"]
+    if (
+        len(latest) > 32
+        or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", manifest["ref"])
+        or manifest["files"]["VERSION"]
+        != hashlib.sha256((latest + "\n").encode()).hexdigest()
+    ):
+        raise ValueError("Invalid manifest")
+    current, remote = update.version(VERSION), update.version(latest)
+    return {
+        "installed": VERSION,
+        "latest": latest,
+        "status": "available"
+        if remote > current
+        else "current"
+        if remote == current
+        else "ahead",
+    }
 
 
 def configured_access():
@@ -42,7 +88,16 @@ SECRET = secrets.token_bytes(32)
 gate = threading.BoundedSemaphore(1)
 lock = threading.Lock()
 seen = {}
-METADATA_ROUTES = {"/settings", "/learn", "/forget", "/prefs", "/read", "/remove"}
+update_lock = threading.Lock()
+METADATA_ROUTES = {
+    "/updates",
+    "/settings",
+    "/learn",
+    "/forget",
+    "/prefs",
+    "/read",
+    "/remove",
+}
 MAX_HISTORY_BYTES = 200 << 20
 MAX_HISTORY_ENTRIES = 500
 MAX_PROFILES = 512
@@ -363,6 +418,30 @@ def app(e, start):
                 value = process(body, {"limit": 2}, probe=True)
             else:
                 value = process(body, json.loads(e["HTTP_X_OPTIONS"]))
+        elif path == "/updates":
+            if json.loads(body) != {}:
+                raise ValueError()
+            if not update_lock.acquire(blocking=False):
+                return reply(
+                    b'{"error":"Another update check is in progress."}',
+                    "429 Too Many Requests",
+                )
+            try:
+                value = check_updates()
+            except (
+                OSError,
+                subprocess.SubprocessError,
+                ValueError,
+                KeyError,
+                TypeError,
+                RecursionError,
+            ):
+                return reply(
+                    b'{"error":"Could not verify the latest version on GitHub. Local printing still works."}',
+                    "503 Service Unavailable",
+                )
+            finally:
+                update_lock.release()
         else:
             with lock:
                 data = json.loads(body)
@@ -370,6 +449,7 @@ def app(e, start):
                     raise ValueError()
                 value = settings(path[1:], data)
                 if path == "/settings":
+                    value["version"] = VERSION
                     value["access"] = {
                         "mode": grant,
                         "https": origin.startswith("https://"),

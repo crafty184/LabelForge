@@ -90,7 +90,7 @@ Use a local SQLite database of layout profiles. The goal is to recognize a recur
 
 Proposed components are a locally bundled browser UI, a small same-origin HTTP service, a restricted PDF worker and SQLite for settings and learning. Select the PDF library after validating safe extraction, barcode fidelity, memory use and redistribution licensing. Start with one worker and queue additional files.
 
-**Trust boundary** — No application login. Anyone who can reach the service can use it, change settings and read enabled history. Limit access to the intended trusted LAN. An untrusted or shared network requires additional access controls. No automatic port forwarding, public endpoint or outbound runtime traffic.
+**Trust boundary** — No application login. Anyone who can reach the service can use it, change settings and read enabled history. Limit access to the intended trusted LAN. An untrusted or shared network requires additional access controls. No automatic port forwarding, public endpoint or background update traffic. Display the installed version offline. Only an explicit update check may fetch the fixed public GitHub manifest from the service. Compare versions locally and leave installation to the guest administrator.
 
 | Area | Release requirement |
 | --- | --- |

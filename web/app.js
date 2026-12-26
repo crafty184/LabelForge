@@ -614,8 +614,31 @@ on("logout", async () => {
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) location.reload();
 });
+on("checkUpdates", async () => {
+  const button = $("checkUpdates"),
+    status = $("updateStatus");
+  button.disabled = true;
+  $("updateInstructions").hidden = true;
+  status.textContent = "Checking GitHub…";
+  try {
+    const { installed, latest, status: state } = await api("updates");
+    status.textContent = {
+      available: `LabelForge v${latest} is available.`,
+      current: `You’re up to date with v${installed}.`,
+      ahead: `Your installation is newer than the published version (v${latest}).`,
+    }[state];
+    $("updateInstructions").hidden = state !== "available";
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
 async function refresh() {
   prefs = await api("settings");
+  $("footerVersion").textContent = $("installedVersion").textContent =
+    "v" + prefs.version;
   $("logout").hidden = prefs.access.mode !== "password";
   const a = prefs.access;
   $("accessInfo").textContent = a.https ? "HTTPS" : "Unencrypted HTTP";
