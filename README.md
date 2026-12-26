@@ -12,7 +12,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/mai
 
 Core identifies LabelForge as an unofficial source because this repository hosts its own installer. Review the source before continuing.
 
-- **Default Install** uses DHCP, 1 CPU, 1 GiB RAM and a 4 GiB disk. Open the address in the CT notes and reserve the assigned IP in DHCP.
+- **Default Install** uses DHCP, 1 CPU, 1 GiB RAM and a 4 GiB disk. Starting in 0.4.2, the installer follows Core’s unprivileged defaults for nesting and keyctl and checks Debian for failed units before reporting success. Open the address in the CT notes and reserve the assigned IP in DHCP.
 - **Access** defaults to the guest’s directly connected private IPv4 subnet. Everyone on it can use the app and read enabled history over unencrypted HTTP on port 8174. Choose **Advanced Install** for individual device restrictions or to disable remote access.
 - **Existing installation** users can run `labelforge-update` inside a 0.3 or newer guest. The host installer always creates a new container.
 

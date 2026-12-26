@@ -116,11 +116,6 @@ def adapt(engine):
         "leave blank to use pct enter on the host",
     )
     edit(
-        "ui/advanced.func",
-        '        _enable_keyctl="1"\n        if ((_going_back))',
-        '        _enable_keyctl="0"\n        if ((_going_back))',
-    )
-    edit(
         "core/build.func",
         "_cs_download() {",
         "_cs_download() { echo 'Missing verified Core file' >&2; exit 1;",
@@ -138,7 +133,6 @@ def adapt(engine):
         "",
         "  if declare -f get_next_container_identifier",
     )
-    edit(backend, "  # Keyctl for unprivileged containers", "", '  if [ "$ENABLE_FUSE"')
     edit(
         backend,
         "_pct_create() {",

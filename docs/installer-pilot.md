@@ -11,10 +11,24 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/crafty184/LabelForge/mai
 1. The bootstrap verifies a pinned LabelForge payload and the [upstream Core engine](https://github.com/community-scripts/core/tree/079776e8192b01544181d2673f008746c26c68bb). The initial command trusts GitHub and the current main branch. For reproducible installs use a reviewed commit in the command. Expect an unofficial source warning because the project is hosted by crafty184. No upstream listing or endorsement is implied.
 2. **Default Install** creates an unprivileged Debian 13 guest with 1 CPU, 1024 MiB RAM, a 4 GiB disk, DHCP, vmbr0 and boot on start. Core handles template and container storage, host checks, creation, startup, networking and failure recovery. Reserve the assigned IP in DHCP.
 3. **Default, User Defaults and App Defaults allow the entire directly connected private IPv4 subnet over HTTP without login.** Every allowed client can change settings and access enabled history. For narrower access, use **Advanced Install** to select device IPs or disable remote access. Settings and saved resource choices are separate under `/etc/labelforge-installer/core`. Host defaults never save device lists.
-4. The upstream wizard shows general-purpose options. Use Debian 13, unprivileged, at least the default resources, no root SSH or SSH keys, no extra devices, host hooks, keyctl or mount passthrough. Unsupported selections stop before creation. Nesting defaults off. Use a trusted private IPv4 network and leave public port forwarding off.
+4. The upstream wizard shows general-purpose options. Use Debian 13, unprivileged, at least the default resources, no root SSH or SSH keys, no extra devices, host hooks or mount passthrough. Unsupported selections stop before creation. Default Install inherits Core’s nesting and keyctl settings for unprivileged guests. Use a trusted private IPv4 network and leave public port forwarding off.
 5. The guest runs the native Debian installer and verifies extraction, rotation and both barcodes on a synthetic two-page return. The final console and container notes show the address, initial access and maintenance commands. Use `labelforge-access configure` in the guest to change access. See [access and recovery](access.md).
 
 Core may offer in-place repairs, removal or a rebuild on failure. Review the options carefully. An empty answer or timeout at the installation failure menu keeps the guest. Inspect the log path printed by Core and the guest's `/root/.install-*.log` if the guest adapter started. Keep logs private.
+
+## Debian health and LXC features
+
+Starting in 0.4.2, Default Install uses the [Core backend](https://github.com/community-scripts/core/blob/079776e8192b01544181d2673f008746c26c68bb/pve/backend.func#L775-L786) defaults of `nesting=1,keyctl=1` for unprivileged Debian 13 containers. Nesting allows additional systemd isolation operations and exposes more host procfs and sysfs information to the guest. Keyctl permits the keyctl system call. Review the [Proxmox feature descriptions](https://github.com/proxmox/pve-container/blob/master/src/PVE/LXC/Config.pm#L444-L464). No Docker setup is required.
+
+The host waits up to 60 seconds for systemd to settle, lists failed units and checks that LabelForge is active. A failed final check leaves the guest available for inspection. Run these commands inside the guest.
+
+```sh
+systemctl is-system-running
+systemctl --failed
+systemctl is-active labelforge
+```
+
+Expect `running`, zero failed units and `active`. If an older guest has failed mounts, check the unit journals and the guest's Features settings in Proxmox. In one Debian 13 installation, enabling both features and starting the container again cleared failures for `dev-mqueue.mount`, `run-lock.mount` and `tmp.mount`. The individual effect of each flag was not tested. Guest updates leave the host feature settings unchanged.
 
 ## Console and guest password
 
@@ -52,7 +66,7 @@ For an **opt-in** migration, first back up the guest. Transfer a reviewed pilot 
 
 ## Integration and validation
 
-The [host adapter](../install/core-host.sh) loads Core and calls its native start and build_container functions. The [preparation code](../install/prepare.py) checks each engine file against [the lock file](../install/core.json), then applies compatibility changes to a temporary copy. These isolate defaults and diagnostics, keep local DNS, check resolver access as _apt, enforce Debian 13, disable automatic keyctl and keep failed guests on timeout. The guest adapter receives only verified application files, without a second repository checkout. Core's own connectivity checks and package downloads still require external network access during installation. Runtime PDF processing stays local.
+The [host adapter](../install/core-host.sh) loads Core and calls its native start and build_container functions. The [preparation code](../install/prepare.py) checks each engine file against [the lock file](../install/core.json), then applies compatibility changes to a temporary copy. These isolate defaults and diagnostics, keep local DNS, check resolver access as _apt, enforce Debian 13, and keep failed guests on timeout. The guest adapter receives only verified application files, without a second repository checkout. Core's own connectivity checks and package downloads still require external network access during installation. Runtime PDF processing stays local.
 
 The [application metadata](../json/labelforge.json) follows the [JSON generator](https://community-scripts.org/json-generator). This repository is independently hosted. The [upstream license](../install/upstream/LICENSE) applies to Core. The legacy standalone installer is separate from this integration.
 

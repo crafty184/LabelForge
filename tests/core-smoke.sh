@@ -55,7 +55,7 @@ _pve_fetch_install_script
   check_storage_health() { :; }
   create_lxc_container() {
     [[ $PCT_OSVERSION == 13 && $PCT_OSTYPE == debian && $CTTYPE == 1 &&
-       $PCT_OPTIONS_STRING == *"-unprivileged 1"* && $PCT_OPTIONS_STRING != *"-features"* &&
+       $PCT_OPTIONS_STRING == *"-unprivileged 1"* && $PCT_OPTIONS_STRING == *"-features nesting=1,keyctl=1"* &&
        $PCT_OPTIONS_STRING == *"-cmode shell"* && $SSH == no &&
        $PCT_OPTIONS_STRING == *"-memory 1024"* && $PCT_OPTIONS_STRING == *"ip=dhcp"* &&
        $_install_script == *"LF_CLIENTS='network'"* ]] || exit 96
@@ -70,10 +70,39 @@ _pve_fetch_install_script
   build_container
   exit 97
 )
+(
+  CTID=432
+  pct() {
+    case "$*" in
+      'exec 432 -- timeout 60s systemctl is-system-running --wait')
+        if [[ $scenario == timeout ]]; then return 124; fi
+        if [[ $scenario == degraded ]]; then echo degraded; return 1; fi
+        echo running ;;
+      'exec 432 -- systemctl --failed --no-legend --no-pager --plain')
+        if [[ $scenario == unavailable ]]; then return 1; fi
+        if [[ $scenario == degraded || $scenario == late_failure ]]; then
+          printf '%s\n' dev-mqueue.mount run-lock.mount tmp.mount
+        fi ;;
+      'exec 432 -- systemctl is-active --quiet labelforge') [[ $scenario != inactive ]] ;;
+      *) exit 98 ;;
+    esac
+  }
+  scenario=healthy
+  lf_health
+  for scenario in degraded late_failure inactive timeout unavailable; do
+    if lf_health >health.log 2>&1; then exit 99; fi
+    if [[ $scenario == degraded ]]; then
+      for unit in dev-mqueue.mount run-lock.mount tmp.mount; do grep -Fq "$unit" health.log; done
+    fi
+  done
+  echo 'Debian and LabelForge health checks passed'
+)
 CT_TYPE=0
 if lf_validate; then exit 95; fi
 CT_TYPE=1
 METHOD=advanced
+ENABLE_KEYCTL=1
+lf_validate
 whiptail() {
   if [[ $* == *--menu* ]]; then echo devices >&2; else echo 192.168.7.15 >&2; fi
 }
