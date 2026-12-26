@@ -11,7 +11,13 @@ sys.path.insert(0, str(ROOT / "install"))
 from update import REQUIRED
 
 ref = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-files = REQUIRED | {"install/pve.py", "install/wizard.py", "install/upstream/LICENSE"}
+files = REQUIRED | {
+    "install/core.json",
+    "install/core-host.sh",
+    "install/core-guest.sh",
+    "install/prepare.py",
+    "json/labelforge.json",
+}
 hashes = {}
 for name in sorted(files):
     blob = subprocess.check_output(["git", "show", ref + ":" + name], cwd=ROOT)
@@ -29,6 +35,11 @@ set -euo pipefail
   echo 'Run the LabelForge installer in the Proxmox VE host shell as root.' >&2
   exit 1
 }
+[[ $(uname -m) == x86_64 && $BASH_VERSINFO -ge 5 ]] && command -v pveversion >/dev/null || {
+  echo 'LabelForge requires amd64 Proxmox VE and Bash 5.' >&2
+  exit 1
+}
+umask 022
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
@@ -48,11 +59,16 @@ manifest=json.loads(Path("manifest.json").read_text())
 archive=fetch["download"]("https://api.github.com/repos/crafty184/LabelForge/tarball/"+manifest["ref"])
 fetch["unpack"](manifest,Path("verified"),archive,set(manifest["files"]))
 PYTHON
-python3 -I -c 'import sys,runpy; sys.path.insert(0,"verified/install"); runpy.run_path("verified/install/pve.py",run_name="__main__")'
+echo 'LabelForge · Verifying Community Scripts Core...'
+python3 -I verified/install/prepare.py engine
+core_ref=$(python3 -I -c 'import json;print(json.load(open("verified/install/core.json"))["ref"])')
+env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root USER=root SHELL=/bin/bash \\
+  TERM="${TERM:-xterm}" LANG=C.UTF-8 CORE_REF="$core_ref" APP_REF="APP_REVISION" \\
+  /bin/bash verified/install/core-host.sh
 """
 )
 (ROOT / "ct/labelforge.sh").write_text(
-    bootstrap.replace("/REF/", "/" + ref + "/").replace(
-        "DIGEST", hashes["install/update.py"]
-    )
+    bootstrap.replace("APP_REVISION", ref)
+    .replace("/REF/", "/" + ref + "/")
+    .replace("DIGEST", hashes["install/update.py"])
 )

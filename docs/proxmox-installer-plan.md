@@ -1,6 +1,6 @@
 # LabelForge Proxmox installer plan
 
-**Decision proposed** — Pilot the actual Community Scripts Core engine for new containers. Keep the existing public one-liner, the standalone Debian installer and the current update path available until the pilot passes. This is a plan for a future release. Existing containers need no rebuild.
+**Implemented in the [0.4.0 pilot](installer-pilot.md).** The original plan below records the intended rollout. The stable bootstrap stays pinned until real Proxmox validation is complete.
 
 ## What the user should experience
 
