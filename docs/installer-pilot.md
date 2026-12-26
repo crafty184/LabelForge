@@ -19,6 +19,16 @@ The public command trusts GitHub and this project's main branch for the first sc
 - The host log is /var/log/labelforge-install.log. A failed install preserves the guest. Retry the failed step when offered or stop to investigate. The pilot includes no automatic removal. If creation succeeded, inspect that guest before starting another installation.
 - Success requires a barcode self-test and a synthetic two-page upload through the actual application. The probe checks orientation, dimensions, decoded values and exclusion of the insert. The URL and update command appear in the guest notes.
 
+## Interrupted package downloads
+
+The wizard checks for an IPv4 default route and requests IPv4 addresses for both Debian mirrors from inside the guest. It retries while DHCP and DNS settle. If the checks fail, use a second node shell, replacing CTID with the displayed container number.
+
+```sh
+pct exec CTID -- sh -c 'ip -4 route; cat /etc/resolv.conf; getent ahostsv4 deb.debian.org; getent ahostsv4 security.debian.org'
+```
+
+When the route and both lookups work, choose **Retry this step** in the original wizard. If the installer is already busy, wait for completion. The creation command starts another guest. A successful lookup only confirms DNS at the time of the test.
+
 ## Updates, recovery and opt-in migration
 
 The 0.2 updater has a fixed file list that excludes the new access files. Use the manual migration below for that transition. Once a policy is enabled, rollback to software without access controls is blocked.

@@ -148,6 +148,26 @@ class Installer(unittest.TestCase):
                 build.create()
             c.assert_not_called()
 
+    def test_guest_network_readiness(self):
+        build = pve.Build(self.p, io.StringIO())
+        route = "default via 192.168.7.1 dev eth0"
+        with patch.object(pve.time, "sleep"), patch.object(pve, "output") as read:
+            read.return_value = ""
+            with self.assertRaisesRegex(RuntimeError, "no IPv4 default route"):
+                build.connectivity()
+            read.side_effect = [route, "address", ""] * 3
+            with self.assertRaisesRegex(RuntimeError, "security.debian.org"):
+                build.connectivity()
+            read.side_effect = [
+                route,
+                pve.subprocess.CalledProcessError(124, "timeout"),
+                route,
+                "address",
+                "address",
+            ]
+            build.connectivity()
+            self.assertIn("security.debian.org", read.call_args.args)
+
     def test_failure_and_retry(self):
         b = pve.Build(self.p, io.StringIO())
         with (
