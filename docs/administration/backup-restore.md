@@ -1,6 +1,6 @@
 # Back up and restore
 
-Stop LabelForge before copying data. A consistent copy includes the SQLite database and any SQLite sidecar files. Keep backups private and encrypt them. Enabled history contains names, addresses and barcodes.
+Use [the management commands](management.md) on the machine hosting LabelForge. Stop the service before copying data. A consistent copy includes the SQLite database and any SQLite sidecar files. Keep backups private and encrypt them. Enabled history contains names, addresses and barcodes.
 
 | Platform | Configuration | State |
 | --- | --- | --- |

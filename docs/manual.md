@@ -1,5 +1,7 @@
 # Manual installation
 
+For a normal installation, use the [platform guides](getting-started.md). This page covers development and installing a reviewed source archive.
+
 ## Start locally
 
 Use Python 3.12 or 3.13. On Linux install libseccomp2 first. Run these commands from a trusted checkout.
@@ -12,7 +14,9 @@ python3 -m venv .venv
 
 Open [LabelForge on this computer](http://127.0.0.1:8174). Use this exact address because the app checks the host and origin.
 
-## Manual installation on a trusted LAN
+## Manual installation
+
+For a normal installation, use the [platform guides](getting-started.md). This page covers development and installing a reviewed source archive. on a trusted LAN
 
 HTTP uses IP restrictions without a login. All permitted users can change settings and retrieve enabled history. Limit access at your firewall. Keep public port forwarding off. Plain HTTP exposes data to network observers. Prefer HTTPS on shared networks.
 
@@ -40,8 +44,4 @@ Run `labelforge-access configure` inside the guest to change the client list or 
 
 ### Maintenance
 
-- Run `systemctl status labelforge` and `journalctl -u labelforge` for service diagnostics. Confirm the configured IP is assigned and the browser URL matches exactly.
-- To update, transfer the new verified source into the Debian guest and run `bash install/debian.sh` there. This prepares a fresh virtual environment, saves a settings database backup under `/opt/labelforge/backups` and switches versions. It attempts rollback if the HTTP check fails.
-- Run `bash install/debian.sh --rollback` from the extracted source to switch to the previous installed version. This preserves current data. For database recovery, stop the service, restore the chosen backup as `/var/lib/labelforge/settings.db` owned by labelforge with mode 0600 and start the service again.
-- Old releases and backups remain until removed by the administrator. Check disk space before updates. The history cap is approximately 200 MiB.
-- To uninstall, run `systemctl disable --now labelforge`, remove `/etc/systemd/system/labelforge.service` and run `systemctl daemon-reload`. Remove the dedicated account, configuration and releases after checking backups. Delete `/var/lib/labelforge` and settings backups separately only when you intend to discard saved data.
+For routine administration use [the management commands](administration/management.md). If you manage releases manually, run `bash install/debian.sh` from the new reviewed source directory to upgrade. Run `bash install/debian.sh --rollback` to activate the previous release. [Database recovery](administration/backup-restore.md) is separate. Check available disk space periodically as old releases and backups remain on disk.

@@ -1,22 +1,26 @@
 # Getting started
 
-If someone already hosts LabelForge for you, open their URL in a browser on the computer that prints your labels. You only need one LabelForge service.
+**Have a LabelForge web address already?** Open it on the computer connected to your printer. You can [print your first label](usage/printing.md) without installing anything else. This works from a Windows browser too.
 
-## Choose where to install
+## Choose one installation
 
-- **I print from my Mac.** Follow [macOS](installation/macos.md). No server, Homebrew or administrator account is needed.
-- **I have a Debian PC, VM or existing Debian guest.** Follow [Debian](installation/debian.md). Choose LAN access if printing from a different computer.
-- **I want Proxmox to create a container.** Follow [Proxmox VE](installation.md). The node command always creates a new guest.
-- **I want to inspect and run a checkout.** Follow [manual installation](manual.md).
+| What you want | Start here |
+| --- | --- |
+| Print from a Mac without a server | [Install on your Mac](installation/macos.md). The app starts when you sign in. |
+| Run the app on an existing PC, VM or container | [Install on Debian 13](installation/debian.md). The service starts at boot. |
+| Create a dedicated server in Proxmox VE | [Create a Debian container](installation.md). Pick this only for a new container. |
+| Run the source code for development | [Manual setup](manual.md#start-locally) |
 
-The one-line installer requires Bash, curl and internet access for setup. It trusts GitHub main and checks application files against SHA-256 hashes in the release manifest. Those hashes are not a separate signature. Downloads include Python packages and, on some Macs, a Python runtime. Review [install.sh](../install.sh) first. Windows browsers can use an existing server. Windows, Ubuntu, Docker and Raspberry Pi do not have native installers in this release.
+Each guide includes its own setup steps. There is no second installer to run. Windows, Ubuntu, Docker and Raspberry Pi have no native installer in this release.
 
-## First label
+## Before you start
 
-1. Verify the printer already prints a normal 4 × 6″ PDF from your computer.
-2. Open the exact URL shown by the installer. For local mode use [127.0.0.1](http://127.0.0.1:8174/) on the installed computer.
-3. Drop a return PDF into LabelForge. Compare the orange selection with the upright preview. Use **Edit** to correct it.
-4. Choose **Print**, select the printer and set 4 × 6″ paper at actual size. [More printing help](usage/printing.md).
-5. Select **Clear** when done. History is off by default. Review **Settings → Security** before allowing other devices.
+- Check that you can print a normal 4 × 6″ PDF from the computer you’ll use. Install the printer driver there.
+- Setup uses Bash, curl and internet access. [Review the script](../install.sh) before running it. It downloads code from GitHub and verifies application files against a manifest from the same repository. The manifest has no independent signature.
+- Decide who should have access. Local mode works only in a browser on the installed machine. On a trusted home network, LAN mode lets other computers use LabelForge. Anyone allowed to connect over HTTP can change settings and read enabled history.
 
-[User guide](usage.md) · [Manage the service](administration/management.md) · [Troubleshooting](troubleshooting.md)
+## After setup
+
+Use the exact address the installer displays. A local address starting with `127.0.0.1` always points to the computer running the browser. If the app lives on a different computer, use the server’s LAN address instead.
+
+[Print a label](usage/printing.md) · [Learn the controls](usage.md) · [Solve a connection problem](troubleshooting.md)

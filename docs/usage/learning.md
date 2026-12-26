@@ -6,4 +6,4 @@ Review a correction before applying it. Repeated consistent corrections on diffe
 
 Use the profile list to forget a single layout, export profiles for inspection or reset learning. Turning learning off leaves existing profiles in storage. For recovery use a [database backup](../administration/backup-restore.md).
 
-**Settings → General** controls label history separately. History is off by default. Enabling it saves finalized label pixels when printing or downloading, even if you later cancel the print dialog.
+[Label history](../usage.md#privacy-and-history) is separate from layout learning.

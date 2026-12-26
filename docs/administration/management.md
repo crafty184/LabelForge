@@ -1,6 +1,6 @@
 # Manage LabelForge
 
-On macOS, run commands as the signed-in user. Use `~/.local/bin/labelforge` if the short command is unavailable. On Debian, use a root shell or prefix each command with `sudo`. On Proxmox, open the **guest** console to manage the app.
+On macOS, run commands as the signed-in user. Use `~/.local/bin/labelforge` if the short command is unavailable. On Debian, use a root shell or prefix each command with `sudo`. On Proxmox, open the [guest console](../installation.md#console-and-guest-password) to manage the app. For versions before 0.6.0, see [Updates](#updates) first.
 
 | Command | Purpose |
 | --- | --- |
@@ -17,9 +17,22 @@ On macOS, run commands as the signed-in user. Use `~/.local/bin/labelforge` if t
 
 ## Updates
 
-Use **Settings → About** to check manually. Finish active print jobs and [back up your data](backup-restore.md) first. Updates stage a separate environment, check the worker and verify a synthetic PDF through the service. A failed activation attempts to restore the previous version. Reload the browser after success. Software rollback does not restore the database.
+Check the version in the footer. **Settings → About → Check for updates** contacts GitHub only when requested. It does not install anything.
 
-Debian installations on 0.3 through 0.5.1 should first run `labelforge-update`. The original commands remain available on Debian. If you roll back to a release before 0.6.0, use those original commands again. For releases before 0.3 see [manual migration](../installation.md#updates-recovery-and-opt-in-migration).
+![About panel with installed version and manual update button](../screenshots/about.png)
+
+Finish print jobs and [back up your data](backup-restore.md). Choose the command for the **installed** version.
+
+| Installation | Where to run it | Command |
+| --- | --- | --- |
+| Mac | Terminal, signed in as the installing user | `~/.local/bin/labelforge update` |
+| Debian 0.6.0 or later | Root shell on the server or inside the Proxmox guest | `labelforge update` |
+| Debian 0.3 through 0.5.1 | Same root shell | `labelforge-update` |
+| Debian before 0.3 | Inside the existing guest | [Manual migration](../installation.md#updates-recovery-and-opt-in-migration) |
+
+Confirm the version when prompted. After the synthetic label check passes, reload the browser and verify the footer. If the check fails, the installer tries to restart the previous release. Check `labelforge status` before rolling back manually. Rollback changes the software and keeps current data. After a rollback to a version before 0.6.0, use the earlier Debian command again.
+
+## Access
 
 For advanced Debian access policies use [labelforge-access](../access.md). The simple configuration menu replaces an HTTP client allowlist with your selection. Proxy configurations use the advanced tool.
 

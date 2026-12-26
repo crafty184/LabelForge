@@ -1,26 +1,28 @@
-# Private access to LabelForge
-
-This guide covers the [Core installer](installation.md) and current source. No installer signs in to a DNS provider, provisions certificates or modifies an existing reverse proxy.
-
-**For optional HTTPS**, choose **Advanced Install** and **Disable remote access**, then local Caddy, a password and a remembered session on your own computer. Keep history off unless you need reprints. This gives your browser a trusted HTTPS address while return documents stay on the LAN. Public certificate issuance and renewal require outbound connectivity. If you need fully offline operation, choose the internal CA below.
+# Control access to LabelForge
 
 ## Choose the initial access
 
-Default Install, User Defaults and App Defaults trust the directly connected private IPv4 subnet. Advanced Install asks about access each time. Device lists are never saved in host defaults.
+| Installation | Default | Change it |
+| --- | --- | --- |
+| [Mac](installation/macos.md) | This Mac only | Run `~/.local/bin/labelforge configure` in Terminal. |
+| [Standalone Debian](installation/debian.md) | This machine only | Choose the private subnet during setup or run `labelforge configure` as root. |
+| [Proxmox](installation.md) | The container’s connected private subnet | Choose **Advanced Install** for selected device IPs or disabled remote access. Reserve selected addresses in DHCP. |
 
-| Selection | Who can use it |
-| --- | --- |
-| Selected IPs | Only the named private IPv4 addresses. Reserve these in DHCP. |
-| Disable remote access | The backend listens on loopback until root configures access. The guest console can enable LAN access. |
-| Entire trusted subnet | All clients on the selected subnet, which defaults to the guest subnet. |
+Default Install, User Defaults and App Defaults in Proxmox all allow the connected subnet. Advanced Install asks each time. Device lists are never saved in host defaults.
 
-Both LAN choices use unencrypted HTTP without a login. Anyone with access can change preferences and read retained labels. Shared IPs, spoofing and address reassignment make IP rules unsuitable for identifying people. Keep a firewall around the service. Never forward public ports to the guest.
+LAN access uses unencrypted HTTP without a login. Anyone allowed to connect can change preferences and read retained labels. Use a trusted network and never expose the service to the public internet.
+
+## Advanced access on Debian
+
+The rest of this guide applies to Debian, including Proxmox guests. Run commands as root on the Debian system. [Manage allowed addresses and sessions](#access-and-recovery) or [use an existing HTTPS proxy](#existing-https-proxy). For standalone Debian, the advanced HTTP policy uses the address and network already in `/etc/labelforge.conf`. A loopback-only configuration needs a LAN bind address before remote devices can connect.
+
+For optional HTTPS, start with remote access disabled. Caddy handles certificates. Public certificate issuance needs internet access. For offline operation, use the [internal CA option](#internal-ca-alternative).
 
 ## Local Caddy with a Porkbun domain
 
 1. Reserve the guest address. In your home DNS resolver, point a name such as `labels.example.org` to the guest's private IPv4 address. Use a domain you control. A hosts file entry on one computer also works. Verify the name resolves privately on that computer. Check that public DNS has no address, wildcard or forwarding rule routing this name to your home. A public certificate can disclose the hostname in certificate transparency logs.
 2. In the guest's root console run `labelforge-access configure`. Choose `caddy`, enter that exact hostname without a scheme or port, select `password`, and enter the IPv4 addresses or private CIDRs allowed to reach the login. Separate entries with commas without spaces. Choose the remember period, username and a unique password of 15–256 characters. Review and confirm. This binds LabelForge to loopback. The web UI stays unavailable until Caddy is ready.
-3. Confirm Porkbun serves the domain's authoritative DNS. Enable API access only for the spare domain. Create a dedicated domain-restricted key with DNS management permission and no purchases. See [Porkbun's API instructions](https://kb.porkbun.com/article/307-getting-started-porkbun-api). Caddy uses a temporary public TXT record for [DNS-01 validation](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge). No inbound internet port is needed.
+3. Confirm Porkbun serves the domain's authoritative DNS. Enable API access only for the domain you plan to use. Create a dedicated domain-restricted key with DNS management permission and no purchases. See [Porkbun's API instructions](https://kb.porkbun.com/article/307-getting-started-porkbun-api). Caddy uses a temporary public TXT record for [DNS-01 validation](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge). No inbound internet port is needed.
 4. Use a dedicated Caddy service in the guest. Install a [Caddy build](https://caddyserver.com/download) for Linux amd64 with [dns.providers.porkbun](https://github.com/caddy-dns/porkbun). Follow the [custom package instructions](https://caddyserver.com/docs/build#package-support-files-for-custom-builds-for-debianubunturaspbian) to retain systemd integration. Check `/usr/bin/caddy list-modules | grep -Fx dns.providers.porkbun` before continuing. Keep the custom build updated.
 5. Create a root-only file `/etc/caddy/porkbun.env` with mode 0600 using a local editor. Set `PORKBUN_API_KEY` and `PORKBUN_API_SECRET_KEY` each on its own line as NAME=value. Keep both out of chat, shell history, LabelForge, Git and unprotected backups. Use `systemctl edit caddy` to add this drop-in. It replaces the [startup command](https://github.com/caddyserver/dist/blob/master/init/caddy.service) so that the service does not dump the environment to the journal.
 
@@ -58,7 +60,7 @@ Follow steps 1 and 2 using a private name such as `labels.home.arpa`. Install st
 
 ## Access and recovery
 
-**Settings → Security** shows the connection type, current client IP, known server names, permitted subnets and count of individual addresses. Individual device addresses, proxy lists and credentials stay out of this panel. Policy changes require local administrative access. If the console asks for a Debian password, see [guest login](../README.md#open-the-debian-console).
+**Settings → Security** shows the connection type, current client IP, known server names, permitted subnets and count of individual addresses. Individual device addresses, proxy lists and credentials stay out of this panel. Policy changes require local administrative access. If the console asks for a Debian password, see [guest login](installation.md#console-and-guest-password).
 
 Run these commands as root inside the guest. They do not require the web password.
 

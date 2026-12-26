@@ -29,7 +29,7 @@ For a local comparison of a two-page return with one embedded label rotated 90°
 - Preserve the [v0.4.3 printing baseline](https://github.com/crafty184/LabelForge/releases/tag/v0.4.3). Check the original page stays out of print and exported PDFs.
 - Keep browser assets local. Avoid logging uploaded content or adding background requests.
 - Maintain compatibility with the previously installed guest updater. Its file list determines what an existing installation can receive.
-- The release maintainer runs `python3 tools/pin.py` after committing the payload, verifies the downloaded build, then commits the generated bootstrap and both manifests together before tagging a release. Avoid editing the generated hashes manually.
+- Leave generated hashes to the [release process](#release-checks).
 
 This repository hosts its own installer. Submit LabelForge-specific changes here. Upstream projects have their own [contribution process](https://github.com/community-scripts/ProxmoxVE#contributing).
 

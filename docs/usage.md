@@ -1,17 +1,22 @@
 # LabelForge user guide
 
-[First print and sizing](usage/printing.md) · [Crop and rotate](usage/cropping.md) · [Learning](usage/learning.md)
+[Print your first label](usage/printing.md) · [Adjust a crop](usage/cropping.md) · [Manage learned layouts](usage/learning.md)
 
-## Use the app
+## Choose the right document
 
-1. Drop, select or paste PDF files. You can add up to 10 files, 20 MiB each, with 50 MiB and 50 pages across a batch. Image-heavy or complex PDFs may hit additional rendering limits.
-2. Compare the outlined selection on the original page with the upright 4 × 6″ preview. **Edit** opens the crop editor. Drag a selection or adjust its corners, then rotate as needed. Use **Select region** to add a missed label. Review uncertain choices before printing.
-3. The print bar shows how many labels need review. Confirm or edit them, or select only ready labels and choose **Print selected**. Reorder or remove labels and resolve duplicate warnings. Print the whole batch or selected labels. **Download PDF** combines all pages. The PDF button on an individual card saves that label alone.
-4. In the system print dialog choose the label printer, 4 × 6 inch paper, actual size, zero added margins and no headers. If the browser ignores custom paper sizes, use **Open PDF** or download the file. Select **Clear** when done.
+Use a PDF containing a shipping label. A package insert or a QR code for an in-store return cannot replace a shipping label. LabelForge does not purchase postage.
 
-The application identifies rectangular cut lines, shipping headings, image bounds and barcode orientation. A standalone package insert or drop-off QR code is not a shipping label. Documents with ambiguous layouts may require manual selection. LabelForge does not purchase postage or handle Bluetooth or physical media calibration.
+Drop, select or paste up to 10 PDFs. Each file can be up to 20 MiB, with a combined limit of 50 MiB and 50 pages. Complex documents may reach rendering limits earlier.
 
-The browser builds each PDF page from approved image pixels, without copying the original document. The print layout uses the same pixels and sizing directly in the browser. Each label is centered within a 3.75 × 5.75 inch area, preserving its aspect ratio. An already padded 4 × 6 page can retain its original size. Embedded label images can be extracted losslessly. Vector artwork and manual crops are rasterized, normally targeting 1800 pixels on the long side. Check small text, all codes and white space around the bars.
+## Review and print
+
+The left pane highlights the selected area. The right pane shows what will print. If the selection is wrong, choose **Edit**. If the app missed a label, use **Select region**. Check every barcode before confirming a suggestion.
+
+- **One label** — Choose **Print** to open the system print dialog.
+- **Several labels** — Reorder them, check duplicate warnings and use **Print all**. To print only ready labels, check the ones you want and choose **Print selected**.
+- **Save a PDF** — **Download PDF** combines all labels in order. In a batch, **PDF** on an individual card saves that label alone.
+
+The browser builds a new image-only PDF. The original document, links and metadata stay out of the output.
 
 ## Settings
 
@@ -23,10 +28,10 @@ The browser builds each PDF page from approved image pixels, without copying the
 | Security | Review allowed hosts, clients and transport. Use the management commands to change access. |
 | About | Read the installed version, check for updates or open the license, matching release source and release notes on GitHub. |
 
-## Privacy and learning
+## Privacy and history
 
-Uploads are processed in a short-lived local worker. The browser keeps source files and previews until cleared, navigation or 15 minutes of inactivity. The server does not maintain a job queue on disk. Linux workers restrict system calls after loading codecs. Other systems use process isolation and timeouts without the Linux filter. Use LabelForge with trusted inputs and users.
+The server processes each upload in a short-lived worker. Select **Clear** to remove the current batch from the browser. The app also clears it when leaving the page or after 15 minutes of inactivity.
 
-Settings and layout profiles live in SQLite under `.state` during local development, `/var/lib/labelforge` on Debian or `~/Library/Application Support/LabelForge/state` on macOS. Learning uses a coarse layout signature, normalized crop, rotation and counts. It never needs the recipient name or tracking number. A second consistent correction on a different file can promote a suggestion if the detector also considers it safe. Duplicate document checks are in memory and restart with the service. Review conflicting or tighter crops manually. Settings lets you disable learning, export profiles, or forget individual layouts.
+History is off by default. **Settings → General** lets you keep finished labels for 7, 30 or 90 days. Printing or downloading saves the label even if you cancel the print dialog. Everyone with access can read saved labels. Disabling history clears saved entries. **Clear** alone does not delete history, downloads or print jobs.
 
-History starts off. If enabled, printing or downloading saves the finalized label pixels for reprinting for 7, 30 or 90 days, even if the print dialog is cancelled. Disabling history clears saved entries. The hourly cleanup also runs on startup. Host swap, backups, browser downloads and print queues are outside the app's control. Exclude the state directory from backups when appropriate.
+[Backup and restore](administration/backup-restore.md) · [Security and privacy](../SECURITY.md)
