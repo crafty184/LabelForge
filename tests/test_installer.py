@@ -148,6 +148,39 @@ class Installer(unittest.TestCase):
                 build.create()
             c.assert_not_called()
 
+    def test_guest_directory_mask(self):
+        build = pve.Build(self.p, io.StringIO())
+        # Exercise a real child under the wizard's private mask.
+        previous = pve.os.umask(0o077)
+        try:
+            build.run("mkdir", str(self.root / "etc"))
+            (self.root / "private").touch()
+        finally:
+            pve.os.umask(previous)
+        self.assertEqual((self.root / "etc").stat().st_mode & 0o777, 0o755)
+        self.assertEqual((self.root / "private").stat().st_mode & 0o777, 0o600)
+
+    def test_guest_resolver_unreadable(self):
+        build = pve.Build(self.p, io.StringIO())
+        with patch.object(
+            pve, "output", side_effect=pve.subprocess.CalledProcessError(1, "test")
+        ) as read:
+            with self.assertRaisesRegex(RuntimeError, "_apt.*resolv.conf"):
+                build.connectivity()
+            read.assert_called_once_with(
+                "pct",
+                "exec",
+                "432",
+                "--",
+                "runuser",
+                "-u",
+                "_apt",
+                "--",
+                "test",
+                "-r",
+                "/etc/resolv.conf",
+            )
+
     def test_guest_network_readiness(self):
         build = pve.Build(self.p, io.StringIO())
         route = "default via 192.168.7.1 dev eth0"
@@ -155,10 +188,11 @@ class Installer(unittest.TestCase):
             read.return_value = ""
             with self.assertRaisesRegex(RuntimeError, "no IPv4 default route"):
                 build.connectivity()
-            read.side_effect = [route, "address", ""] * 3
+            read.side_effect = [""] + [route, "address", ""] * 3
             with self.assertRaisesRegex(RuntimeError, "security.debian.org"):
                 build.connectivity()
             read.side_effect = [
+                "",
                 route,
                 pve.subprocess.CalledProcessError(124, "timeout"),
                 route,
@@ -167,6 +201,7 @@ class Installer(unittest.TestCase):
             ]
             build.connectivity()
             self.assertIn("security.debian.org", read.call_args.args)
+            self.assertIn("_apt", read.call_args.args)
 
     def test_failure_and_retry(self):
         b = pve.Build(self.p, io.StringIO())
