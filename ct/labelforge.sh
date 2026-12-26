@@ -16,10 +16,10 @@ cd "$work"
 echo 'LabelForge · Verifying Debian 13 installer...'
 cat > manifest.json <<'MANIFEST'
 {
-  "ref": "c94b3159b8caf2855d47a1c8111c9385934b51814d8736f353ad3386f93a6525",
-  "version": "0.5.0",
+  "ref": "92111729023b14006636a7bf887dd64f52e4708f6a5694f5c5b93dc6aef2a832",
+  "version": "0.5.1",
   "files": {
-    "VERSION": "a0ad50640139a524f86591157145bf1d4674ea9c065bfea21558f0f7b04430c8",
+    "VERSION": "aba951626c8690ce493cbc8f018205bb468003f61fbf00fd3d3c71cebabc0177",
     "access.py": "346919c2e9357f543532fa0d1d59d66830572b0b8fcf4d98a145cde11b90da2e",
     "install/accessctl.py": "fabb5b812966ec30d9f1de1c99dc01a71d5aeb76fba393579b8a8958530b5a58",
     "install/check.py": "3ef9a486a688b5de3be951772066fc5d55f74c75f52f0c52828501fa99fff35d",
@@ -30,22 +30,22 @@ cat > manifest.json <<'MANIFEST'
     "install/labelforge-install.sh": "f9076c5a850dbc25d551b962d97a4956cf55073c317dd30d8e8a3745ae3e9d69",
     "install/labelforge.service": "6d3dc854bbbd192e0165cbe6ba4681c3c6a144ed6b088b7f4eda31982dd3baf2",
     "install/prepare.py": "1d068d96388f4df739919ee6fa183476ad59cd05b037291b27d730c2d14083a8",
-    "install/update.py": "55b25e97bcefdf5d49b34c2c5ed983f6a6665d2999092bc99c53fc81d985dd48",
-    "json/labelforge.json": "7a5f046246ac8fb35a557cdebb53c522a0cb4791535d0dcd94e8729a769248ac",
+    "install/update.py": "6825e40634122a0e722a741755e999caadd4f376b7ccbde7aa52499499b22418",
+    "json/labelforge.json": "484dc0cf22765da58a5438423e022f3799c543c98c094f554dcd85a4d47674f0",
     "requirements.txt": "d4206be2a0635e7f21e32a44755a8969556bdf9fce4bd67988ecbf3447932040",
     "server.py": "c6452949ddc2ea25cc3b8ce176d22ffe037c8d065df1a25b48f3c39b09432a5f",
-    "web/app.js": "78ce83d0dc5bc97e0a578d4094382ee2efcbbacf7c636b023e60c80faadf7885",
-    "web/index.html": "641ee4a253f2f8cec6efc1dd78017b8c1355d5e785ca5d82b0711f49a2ee46be",
+    "web/app.js": "c1ada457ddf4f96b1882297618e7c54960da10bf304c796b5098c1ceb7b62c8a",
+    "web/index.html": "4d345852cc09bc0eca83693e53542040046825427e7a6f7ac46a8a0e13908814",
     "web/login.html": "17d26d444dc8d3ebd6d8dcaf2285ad46c48405248b8ebe6651a86d25b058fc2e",
     "web/login.js": "fa131b719a30c33a0b953cc9d7faa5d7e85d73e5ee37c322f54ce1d5c754eef5",
-    "web/style.css": "25fed28cbff40143af5547e1db509674e9172e15bdcef9a7d263ee9e8d6b8f95",
+    "web/style.css": "239fa734425416d02c314dac743efb64d22ef41204cc9f8b3a03770ae466f47e",
     "worker.py": "ddc567ac15a3c9fdb4f3f7261b54432d14f33913bd072a4346b74740b77c4b4c"
   }
 }
 MANIFEST
 curl -qfsSL --proto '=https' --retry 2 --max-time 90 \
-  "https://raw.githubusercontent.com/crafty184/LabelForge/c94b3159b8caf2855d47a1c8111c9385934b51814d8736f353ad3386f93a6525/install/update.py" -o fetch.py
-echo '55b25e97bcefdf5d49b34c2c5ed983f6a6665d2999092bc99c53fc81d985dd48  fetch.py' | sha256sum -c - >/dev/null
+  "https://raw.githubusercontent.com/crafty184/LabelForge/92111729023b14006636a7bf887dd64f52e4708f6a5694f5c5b93dc6aef2a832/install/update.py" -o fetch.py
+echo '6825e40634122a0e722a741755e999caadd4f376b7ccbde7aa52499499b22418  fetch.py' | sha256sum -c - >/dev/null
 python3 -I - <<'PYTHON'
 import json,runpy
 from pathlib import Path
@@ -58,5 +58,5 @@ echo 'LabelForge · Verifying Community Scripts Core...'
 python3 -I verified/install/prepare.py engine
 core_ref=$(python3 -I -c 'import json;print(json.load(open("verified/install/core.json"))["ref"])')
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root USER=root SHELL=/bin/bash \
-  TERM="${TERM:-xterm}" LANG=C.UTF-8 CORE_REF="$core_ref" APP_REF="c94b3159b8caf2855d47a1c8111c9385934b51814d8736f353ad3386f93a6525" \
+  TERM="${TERM:-xterm}" LANG=C.UTF-8 CORE_REF="$core_ref" APP_REF="92111729023b14006636a7bf887dd64f52e4708f6a5694f5c5b93dc6aef2a832" \
   /bin/bash verified/install/core-host.sh
