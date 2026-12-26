@@ -44,12 +44,6 @@ Select your printer, 4 × 6″ paper and actual size in the system print dialog.
 
 **Verified baseline** · [v0.4.3](https://github.com/crafty184/LabelForge/releases/tag/v0.4.3) completed a physical Amazon return print on a PM-241-BT with continuous 4 × 6″ roll stock. Other printer and document combinations may need adjustment.
 
-## Project resources
-
-- [Report a bug or suggest a change](https://github.com/crafty184/LabelForge/issues/new/choose) using synthetic examples only.
-- [Contributing and tests](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
-- [Community Scripts Core attribution and license](install/upstream/LICENSE)
-
 ### Open the Debian console
 
 **Default Install opens a guest root shell directly in the Proxmox Console tab.** Only grant console access to trusted administrators. This does not enable root SSH or change web access. For a Debian login prompt choose TTY in Advanced Install and set a guest password.
@@ -67,3 +61,14 @@ pct enter 123
 ```
 
 This opens a root shell in the guest. To set or reset the guest password interactively, run `passwd root`, enter the new password twice, then run `exit`. Use `root` and that password at a Debian login prompt. This does not change the web app’s access rules. See [Proxmox container management](https://pve.proxmox.com/pve-docs/pct.1.html).
+
+## Project resources
+
+- [Report a bug or suggest a change](https://github.com/crafty184/LabelForge/issues/new/choose) using synthetic examples only.
+- [Contributing and tests](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
+
+## License
+
+LabelForge is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+
+[Community Scripts Core](https://github.com/community-scripts/core) retains its [MIT license and copyright notice](install/upstream/LICENSE). Other third-party dependencies retain their respective licenses.
