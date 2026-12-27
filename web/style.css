@@ -150,6 +150,17 @@ footer {
   margin: 28px 0;
   padding-bottom: 22px;
 }
+/* Equal outer columns keep the version centered whatever the side text says. */
+@media (min-width: 761px) {
+  footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+  }
+  #legal {
+    justify-self: end;
+  }
+}
 #privacy:before {
   content: "";
   display: inline-block;
@@ -594,7 +605,6 @@ input {
 #legal {
   display: flex;
   gap: 14px;
-  font-size: 12px;
 }
 #legal a {
   color: inherit;

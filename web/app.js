@@ -696,8 +696,10 @@ async function refresh() {
     "Anyone with an allowed address can use the app without signing in.";
   $("accessPanel").querySelector("details").hidden = a.transport === "legacy";
   $("privacy").textContent =
-    "Local processing · " +
-    (prefs.days ? "History on for " + prefs.days + " days" : "History off");
+    "Stays on your server · " +
+    (prefs.days
+      ? "Labels saved for " + prefs.days + " days"
+      : "Labels not saved");
   $("days").value = prefs.days;
   $("learning").checked = prefs.learning;
   $("historyBtn").hidden = !prefs.days;
