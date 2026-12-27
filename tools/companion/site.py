@@ -1,11 +1,11 @@
-"""Generate identical standalone and packaged legal pages from the reviewable Markdown."""
+"""Generate the legal pages bundled with the extension from the reviewable Markdown."""
 
 import html
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGETS = (ROOT / "companion-site", ROOT / "extension")
+EXTENSION = ROOT / "extension"
 PAGES = {
     "privacy.html": ("Privacy", "docs/extension/privacy.md"),
     "terms.html": ("Terms", "docs/terms.md"),
@@ -45,16 +45,13 @@ def page(title, source):
 
 def render():
     for name, (title, source) in PAGES.items():
-        for target in TARGETS:
-            target.mkdir(exist_ok=True)
-            (target / name).write_text(page(title, source))
+        (EXTENSION / name).write_text(page(title, source))
 
 
 def check():
     for name, (title, source) in PAGES.items():
-        for target in TARGETS:
-            if (target / name).read_text() != page(title, source):
-                raise ValueError("Regenerate legal pages using tools/companion/site.py")
+        if (EXTENSION / name).read_text() != page(title, source):
+            raise ValueError("Regenerate legal pages using tools/companion/site.py")
 
 
 if __name__ == "__main__":

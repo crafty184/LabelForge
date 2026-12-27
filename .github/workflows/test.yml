@@ -43,7 +43,7 @@ jobs:
         run: |
           npm ci --prefix tools/companion --omit=optional --ignore-scripts
           python tools/companion/site.py
-          git diff --exit-code -- extension/privacy.html companion-site/privacy.html
+          git diff --exit-code -- extension/privacy.html extension/terms.html
           python tools/package_companion.py
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium --no-shell
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" python tests/browser.py --companion

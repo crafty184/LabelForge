@@ -299,30 +299,15 @@ const fs = require("node:fs"),
     await linked.close();
     for (const width of [375, 1280]) {
       await p.setViewportSize({ width, height: 800 });
-      await p.goto(
-        require("node:url").pathToFileURL(
-          path.resolve(__dirname, "../companion-site/index.html"),
-        ).href,
-      );
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
-      if (width === 1280 && process.env.STORE_SCREENSHOT)
-        await p.screenshot({
-          path: path.join(
-            path.dirname(process.env.STORE_SCREENSHOT),
-            "site.png",
+      for (const name of ["privacy", "terms"]) {
+        await p.goto(base.replace("settings.html", name + ".html"));
+        await p.getByText("Contact", { exact: true }).waitFor();
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
           ),
-        });
-      await p.click('a[href="privacy.html"]');
-      await p.getByText("Contact", { exact: true }).waitFor();
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-      );
+        );
+      }
     }
     assert.deepEqual(
       await sw.evaluate(async () =>

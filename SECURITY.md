@@ -8,7 +8,9 @@ Keep vulnerability details out of public issues, discussions and pull requests. 
 
 In private, include the affected version, installation method, impact and a minimal synthetic example. Never send actual returns, customer data, access tokens, passwords or private keys.
 
-## 0.5.1 review
+## Security review
+
+The last full review was for 0.5.1. Later changes to device keys, saving from the extension and extension permissions are covered in the [Companion review](docs/extension/review.md). Dependencies are checked again on every change.
 
 The review covered the pinned Python packages, document handling and access controls. It was a source review with synthetic regression tests. It does not establish that every PDF or dependency is safe.
 

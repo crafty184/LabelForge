@@ -8,14 +8,12 @@ python3 tools/companion/site.py
 python3 tools/package_companion.py
 ```
 
-These commands populate the ignored `extension/vendor/` directory, generate the bundled and static privacy and terms pages and build two ZIPs under `private-output/companion/`.
+These commands populate the ignored `extension/vendor/` directory, generate the bundled privacy and terms pages and build two ZIPs under `private-output/companion/`.
 
 - **Chrome Web Store** — upload only the ZIP ending in `-store.zip`. Network servers and remote PDF requests require HTTPS. Same-computer HTTP works at localhost and 127.0.0.1.
-- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Distribute it separately for manual installation.
+- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Attach it to the latest GitHub release for manual installation.
 
 The Chrome Web Store needs a public privacy policy URL. Use `https://github.com/crafty184/LabelForge/blob/main/docs/extension/privacy.md`, and `https://github.com/crafty184/LabelForge/blob/main/docs/terms.md` where terms are requested. No website is required.
-
-Optionally, deploy only the static `companion-site/` directory to a public HTTPS host. Use its root URL as the homepage. Check both links signed out and confirm the installation guide is public before submission.
 
 The packager includes only named runtime files and the license, checks JavaScript syntax and verifies the ZIP. The manifest is at its root. Keep test overrides, screenshots and private files outside the ZIP.
 

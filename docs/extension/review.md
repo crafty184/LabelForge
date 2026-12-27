@@ -1,6 +1,6 @@
-# Companion 0.8.0 security and privacy review
+# Companion security and privacy review
 
-December 27, 2026. This is a maintainer review with automated scans and synthetic tests. Independent human review and Chrome Web Store acceptance remain outstanding.
+Last updated December 27, 2026 for Companion 0.8.4. This is a maintainer review with automated scans and synthetic tests. Independent human review and Chrome Web Store acceptance remain outstanding.
 
 ## Decisions
 

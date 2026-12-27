@@ -7,7 +7,7 @@ Status on December 27, 2026. Start here before changing the project with a new m
 | Part | Version | Where it is |
 | --- | --- | --- |
 | LabelForge server and web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
-| Companion extension | 0.8.4 | Source on `main`. ZIPs are built on demand and are not attached to releases |
+| Companion extension | 0.8.4 | Source on `main`. Attach the self-hosted ZIP to every GitHub release, because the install guide links to the latest one |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
 
@@ -79,5 +79,6 @@ Automated tests use synthetic labels and Chromium. These still need a person:
 ## Open items
 
 - **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `06e3056` as v0.7.0 would repair it.
+- **Repository cleanup.** The optional `companion-site/` website was removed. The policy and terms are read on GitHub and bundled with the extension.
 - **Chrome Web Store.** The extension has not been submitted as part of this work. Work through the [publishing guide](extension/publishing.md) and the [security review](extension/review.md) first.
 - **Pillow advisory.** The dependency audit reports one reviewed advisory. See [SECURITY.md](../SECURITY.md).
