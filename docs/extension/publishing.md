@@ -8,12 +8,14 @@ python3 tools/companion/site.py
 python3 tools/package_companion.py
 ```
 
-These commands populate the ignored `extension/vendor/` directory, generate the bundled and static privacy pages and build two ZIPs under `private-output/companion/`.
+These commands populate the ignored `extension/vendor/` directory, generate the bundled and static privacy and terms pages and build two ZIPs under `private-output/companion/`.
 
 - **Chrome Web Store** — upload only the ZIP ending in `-store.zip`. Network servers and remote PDF requests require HTTPS. Same-computer HTTP works at localhost and 127.0.0.1.
 - **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Distribute it separately for manual installation.
 
-Deploy only the static `companion-site/` directory to a public HTTPS host. Use its root URL as the homepage and `/privacy.html` as the privacy policy. Check both links signed out and confirm the installation guide is public before submission.
+The Chrome Web Store needs a public privacy policy URL. Use `https://github.com/crafty184/LabelForge/blob/main/docs/extension/privacy.md`, and `https://github.com/crafty184/LabelForge/blob/main/docs/terms.md` where terms are requested. No website is required.
+
+Optionally, deploy only the static `companion-site/` directory to a public HTTPS host. Use its root URL as the homepage. Check both links signed out and confirm the installation guide is public before submission.
 
 The packager includes only named runtime files and the license, checks JavaScript syntax and verifies the ZIP. The manifest is at its root. Keep test overrides, screenshots and private files outside the ZIP.
 
@@ -40,7 +42,7 @@ Independent project. No affiliation with Amazon or any carrier.
 - **storage** keeps the selected server and API key in session storage by default, with explicit opt-in local persistence and no Chrome sync.
 - **Optional site access** covers www.amazon.com for the return-page button. The optional HTTP and HTTPS patterns support user-selected servers and temporary access to a site when the user loads an original PDF. The extension requests access for the chosen server and supports plain HTTP only on loopback in the store ZIP. No host permissions are required on installation.
 - **Remote code** — all extension code ships in the ZIP. Direct API requests return data only.
-- **Privacy** — disclose website content and identifying information in labels and API authentication information, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer to a user-operated server.
+- **Privacy** — disclose website content and identifying information in labels and API authentication information, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer and saving to a user-operated server.
 - **Assets** — use `extension/128.png`, the synthetic 1280 × 800 preview and the 440 × 280 promotional tile.
 - **Reviewer instructions** — use the toolbar on a page with a visible sample label, choose **Select area on this page** if preview does not open automatically, rotate and open the print dialog. No sign-in or server is needed for that flow. For server testing, follow the [installation guide](../getting-started.md) and [connection instructions](README.md). Never provide private server details.
 

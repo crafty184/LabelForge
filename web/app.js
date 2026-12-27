@@ -817,7 +817,7 @@ async function devices(action = "list", fields = {}) {
     $("deviceTools").hidden = !enabled;
     $("apiInfo").textContent =
       (enabled
-        ? "Processing only. Each device needs its own key. "
+        ? "Device keys can find labels and save them to your history. They cannot view or delete anything. Each device needs its own key. "
         : "Off. Standalone printing still works. ") +
       (location.protocol === "http:"
         ? "HTTP exposes keys and labels on the network. Use a trusted network only. "

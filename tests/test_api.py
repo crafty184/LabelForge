@@ -1,9 +1,11 @@
 """Companion contract and privacy checks with synthetic documents only."""
 
+import base64
 import io
 import json
 import tempfile
 import unittest
+import zlib
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -128,6 +130,61 @@ class Companion(unittest.TestCase):
             Image.new("RGB", (800, 1200), "white").save(buf, fmt)
             self.call("/api/v1/render", body=buf.getvalue(), media="image/" + fmt)
         self.assertFalse(list(server.STATE.glob("*.label")))
+
+    def test_history(self):
+        self.register()
+
+        def label(w=40, h=60, **change):
+            image = Image.new("RGB", (w, h), "white")
+            buf = io.BytesIO()
+            image.save(buf, "png")
+            value = {
+                "w": w,
+                "h": h,
+                "png": base64.b64encode(buf.getvalue()).decode(),
+                "stream": base64.b64encode(zlib.compress(image.tobytes())).decode(),
+            }
+            return json.dumps(value | change).encode()
+
+        def save(body, code=200):
+            return json.loads(
+                self.call("/api/v1/history", code, body, media="application/json")
+            )
+
+        def entries():
+            return list(server.STATE.glob("*.label"))
+
+        self.assertEqual(json.loads(self.status())["history"], 0)
+        self.assertNotIn("saved", save(label(), 409))
+        self.assertFalse(entries())
+        server.settings("prefs", {"days": 7, "learning": True})
+        self.assertEqual(json.loads(self.status())["history"], 7)
+        self.assertEqual(save(label()), {"saved": True, "days": 7})
+        history = server.settings("settings", {})["history"]
+        self.assertEqual(len(history), 1)
+        saved = server.settings("read", {"id": history[0][1]})
+        self.assertEqual((saved["w"], saved["h"], saved["keep"]), (40, 60, True))
+        bomb = base64.b64encode(zlib.compress(bytes(40 * 60 * 3 + 1))).decode()
+        for body in (
+            label(w=40) + b"x",
+            label(keep=False),
+            label(png=json.loads(label(h=61))["png"]),
+            label(png="AAAA"),
+            label(png=base64.b64encode(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR").decode()),
+            label(stream=bomb),
+            label(stream="AAAA"),
+            json.dumps(json.loads(label()) | {"w": 0}).encode(),
+            json.dumps(json.loads(label(w=1)) | {"w": True}).encode(),
+            b"[]",
+        ):
+            save(body, 400)
+        self.call("/api/v1/history", 415, label(), media="image/png")
+        self.call("/api/v1/history", 405, method="GET")
+        with patch.object(server, "MAX_HISTORY_ENTRIES", 1):
+            save(label(), 507)
+        self.assertEqual(len(entries()), 1)
+        self.key = "lf_" + "A" * 43
+        save(label(), 401)
 
     def test_camera_rotation(self):
         self.register()

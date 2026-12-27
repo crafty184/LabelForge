@@ -93,7 +93,7 @@ function scan(auto = false, detect = false) {
   const input = miniature(canvas, 2400);
   const worker = (scanner = new Worker("scan.js"));
   if (auto && !selecting) {
-    $("print").disabled = $("save").disabled = true;
+    $("print").disabled = $("save").disabled = $("keep").disabled = true;
     document.body.classList.remove("ready");
   }
   $("scan").textContent = "Checking barcodes on this device…";
@@ -106,6 +106,7 @@ function scan(auto = false, detect = false) {
     if (auto && !selecting) {
       $("print").disabled = $("save").disabled = false;
       document.body.classList.add("ready");
+      offerHelp();
     }
     if (!hits?.length) {
       $("scan").classList.add("uncertain");
@@ -161,7 +162,6 @@ function pdfCarrier(text) {
 }
 async function openSheet(file) {
   clear();
-  idle();
   const current = generation;
   say("Opening PDF locally…");
   try {

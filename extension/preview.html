@@ -37,6 +37,8 @@
       <p role="status" id="notice"></p>
       <button class="primary" id="print" disabled>Print 4 × 6″</button>
       <button id="save" disabled>Download PDF</button>
+      <button id="keep" hidden>Save to LabelForge</button>
+      <p id="kept" role="status"></p>
       <div id="help" hidden>
         <hr />
         <b>Label not cropped right?</b>
@@ -61,7 +63,11 @@
         barcode edges before printing.
       </p>
       <button id="clear">Clear preview</button
-      ><small>In memory only · Clears after 5 minutes idle</small>
+      ><small id="fate"></small>
+      <footer>
+        <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+        <a href="terms.html" target="_blank" rel="noopener">Terms</a>
+      </footer>
     </aside>
   </main>
   <script src="pdf.js"></script>

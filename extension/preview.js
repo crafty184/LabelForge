@@ -1,25 +1,25 @@
 const $ = (id) => document.getElementById(id);
 const canvas = $("paper"),
   ctx = canvas.getContext("2d", { alpha: false });
-let deadline = 0,
-  generation = 0,
+let generation = 0,
   original,
   selecting,
   start,
   sourcePDF,
   pdfURL,
-  expiry,
   request,
   server,
   // The label itself is showing, so there is nothing left for a server to find.
-  found = false;
+  found = false,
+  saved = false;
 function say(message) {
   $("notice").textContent = message;
 }
-function idle() {
-  clearTimeout(expiry);
-  deadline = Date.now() + 300000;
-  expiry = setTimeout(clear, 300000);
+// Tell people what happens to the label on screen.
+function fate(text) {
+  $("fate").textContent = original
+    ? text || "Not saved. This label disappears when you close this tab."
+    : "";
 }
 function controls() {
   const ready = !!original && !selecting;
@@ -62,6 +62,9 @@ function controls() {
     );
 }
 function offerHelp() {
+  $("keep").hidden = !server;
+  $("keep").disabled = !!request || !original || !!selecting || saved;
+  $("keep").textContent = saved ? "Saved to LabelForge" : "Save to LabelForge";
   $("send").hidden = !!selecting;
   $("whole").hidden = !sourcePDF;
   $("send").disabled = $("whole").disabled = !!request;
@@ -69,14 +72,15 @@ function offerHelp() {
     !server || !original || found || ($("send").hidden && $("whole").hidden);
 }
 function clear() {
-  deadline = 0;
   closeSheet();
   stopScan();
   generation++;
-  clearTimeout(expiry);
   request?.abort();
   request = original = sourcePDF = pdfURL = selecting = null;
   canvas.width = canvas.height = 0;
+  saved = false;
+  $("kept").textContent = "";
+  fate();
   $("kind").textContent = "Local preview";
   $("details").textContent = "";
   $("file").value = "";
@@ -84,6 +88,10 @@ function clear() {
   say("Preview cleared. Capture another label or choose a file.");
 }
 function draw(img, x, y, w, h, rotation) {
+  // Any change makes a different label from the one that was saved.
+  saved = false;
+  $("kept").textContent = "";
+  fate();
   canvas.width = rotation % 180 ? h : w;
   canvas.height = rotation % 180 ? w : h;
   ctx.fillStyle = "white";
@@ -112,7 +120,6 @@ async function show(job) {
   if (version !== generation) return;
   if (img.naturalWidth * img.naturalHeight > 25000000) throw Error();
   clear();
-  idle();
   original = {
     img,
     select: job.select,
@@ -197,7 +204,68 @@ $("save").onclick = async () => {
   link.download = "label.pdf";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  if (!saved) fate("Downloaded. You can close this tab.");
 };
+$("keep").onclick = async () => {
+  if (!original || selecting || request || saved) return;
+  const current = (request = new AbortController());
+  const version = generation,
+    target = server;
+  const note = (text) => ($("kept").textContent = text);
+  note("Saving…");
+  const held = $("notice").textContent;
+  controls();
+  try {
+    const { signal } = current;
+    const { history } = await requestAPI(
+      await connection(),
+      "status",
+      undefined,
+      signal,
+    );
+    if (history === undefined)
+      return note(
+        "To save labels here, first update your LabelForge server to 0.7.2 or newer.",
+      );
+    if (!history) return historyOff(target);
+    const label = JSON.stringify(await labelPixels(canvas));
+    signal.throwIfAborted();
+    const result = await requestAPI(
+      await connection(),
+      "history",
+      new Blob([label], { type: "application/json" }),
+      signal,
+    );
+    if (version !== generation) return;
+    if (!result.saved) return historyOff(target);
+    saved = true;
+    note(
+      "Saved. Find it under History in LabelForge for " +
+        result.days +
+        " days.",
+    );
+    fate("Saved to LabelForge. You can close this tab.");
+  } catch (err) {
+    if (!current.signal.aborted) note(err.message || "Could not save.");
+  } finally {
+    if (request === current) {
+      request = null;
+      controls();
+      say(held);
+    }
+  }
+};
+function historyOff(target) {
+  const open = document.createElement("a");
+  open.href = target;
+  open.target = "_blank";
+  open.rel = "noopener noreferrer";
+  open.textContent = "Open LabelForge";
+  $("kept").replaceChildren(
+    "To save labels, first turn on history on your server: Settings → General → Keep finished labels. Then try again. ",
+    open,
+  );
+}
 $("browse").onclick = $("choose").onclick = () => $("file").click();
 document.ondragover = (e) => e.preventDefault();
 document.ondrop = (e) => {
@@ -377,11 +445,6 @@ async function send(entire) {
 }
 $("clear").onclick = clear;
 window.addEventListener("pagehide", clear);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && deadline && Date.now() >= deadline) clear();
-});
-for (const event of ["keydown", "pointerdown"])
-  document.addEventListener(event, idle);
 window.onunhandledrejection = () =>
   say("Unable to open this label. Try a smaller file or another capture.");
 async function init() {

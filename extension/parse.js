@@ -57,6 +57,9 @@ async function requestAPI({ server, key }, path, body, signal) {
       throw Error("Could not process the document. Check the file or crop.");
     if (response.status === 413)
       throw Error("Too large. Choose a file up to 20 MiB.");
+    if (response.status === 409) return await response.json();
+    if (response.status === 507)
+      throw Error("Your LabelForge history is full. Clear older labels there.");
     if (response.status === 503 || response.status === 429)
       throw Error(
         "Server busy. Wait for the other label to finish and try again.",

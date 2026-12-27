@@ -171,6 +171,7 @@ const fs = require("node:fs"),
       ).optional_host_permissions.includes("http://*/*"),
     );
     assert(await p.isHidden("#help"));
+    assert(await p.isHidden("#keep"));
     assert(
       await p.evaluate(() => {
         try {
@@ -578,6 +579,53 @@ const fs = require("node:fs"),
       await view.screenshot({ path: process.env.STORE_SCREENSHOT });
     }
     console.log("Amazon button and server parsing passed");
+    // Saving is offered with any connection and explains what is missing.
+    const setDays = (days) =>
+      app.evaluate((days) => api("prefs", { days, learning: true }), days);
+    await setDays(0);
+    await view.getByText(/disappears when you close this tab/).waitFor();
+    await view.click("#keep");
+    await view.getByText(/first turn on history on your server/).waitFor();
+    assert.equal(
+      await view.getByText("Open LabelForge").getAttribute("href"),
+      origin,
+    );
+    if (process.env.SETUP_SHOTS)
+      await view.screenshot({
+        path: process.env.SETUP_SHOTS + "/history-off.png",
+      });
+    await ctx.route(origin + "/api/v1/status", (route) =>
+      route.fulfill({
+        contentType: "application/json",
+        body: '{"app":"LabelForge","api":1,"version":"0.7.1"}',
+      }),
+    );
+    await view.click("#keep");
+    await view.getByText(/update your LabelForge server to 0.7.2/).waitFor();
+    await ctx.unroute(origin + "/api/v1/status");
+    await setDays(30);
+    await view.click("#keep");
+    await view.getByText(/Find it under History.*30 days/).waitFor();
+    await view.getByText(/Saved to LabelForge. You can close/).waitFor();
+    assert(await view.isDisabled("#keep"));
+    if (process.env.SETUP_SHOTS)
+      await view.screenshot({ path: process.env.SETUP_SHOTS + "/saved.png" });
+    const entry = await app.evaluate(async () => {
+      const { history } = await api("settings");
+      const label = await api("read", { id: history[0][1] });
+      const image = new Image();
+      image.src = "data:image/png;base64," + label.png;
+      await image.decode();
+      await api("remove", { id: "all" });
+      return [history.length, label.w, label.h, image.width, image.height];
+    });
+    assert.deepEqual(entry, [1, 1200, 1800, 1200, 1800]);
+    // A changed label can be saved again.
+    await view.click("#rotate");
+    assert(await view.isEnabled("#keep"));
+    await view.click("#reset");
+    await view.locator("body.ready").waitFor();
+    console.log("Saving to history passed");
     const download = view.waitForEvent("download");
     await view.click("#save");
     await (await download).saveAs(path.join(tmp, "output.pdf"));
@@ -621,8 +669,12 @@ const fs = require("node:fs"),
     assert(await view.isVisible("#send"));
     await view.click("#reset");
     assert(await view.isHidden("#send"));
-    await view.clock.fastForward(301000);
+    // The label stays until the tab closes or the preview is cleared.
+    await view.clock.fastForward(3600000);
+    assert.notEqual(await view.locator("canvas").evaluate((c) => c.width), 0);
+    await view.click("#clear");
     assert.equal(await view.locator("canvas").evaluate((c) => c.width), 0);
+    assert.equal(await view.innerText("#fate"), "");
     await view.reload();
     await view.getByText(/Capture a label from/).waitFor();
     assert.deepEqual(

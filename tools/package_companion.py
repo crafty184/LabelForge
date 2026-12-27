@@ -7,6 +7,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from companion import site
 from companion.vendor import bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,7 @@ FILES = [
     "local.js",
     "popup.css",
     "privacy.html",
+    "terms.html",
     "THIRD_PARTY.txt",
     "manifest.json",
     "parse.js",
@@ -36,10 +38,7 @@ FILES = [
 
 
 def build(store=False):
-    if (SRC / "privacy.html").read_bytes() != (
-        ROOT / "companion-site/privacy.html"
-    ).read_bytes():
-        raise ValueError("Regenerate privacy pages using tools/companion/site.py")
+    site.check()
     manifest = json.loads((SRC / "manifest.json").read_text())
     version = manifest["version"]
     if manifest["manifest_version"] != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", version):

@@ -1,5 +1,12 @@
 # LabelForge changelog
 
+## 0.7.2
+
+- LabelForge Companion 0.8.4 can save a label to your history. A device key can add labels only while history is on. It still cannot view or delete them, or change settings.
+- Added links to the [privacy policy](https://github.com/crafty184/LabelForge/blob/main/docs/extension/privacy.md) and [terms](https://github.com/crafty184/LabelForge/blob/main/docs/terms.md) at the bottom of the web app.
+
+Run `labelforge update` on the machine hosting LabelForge, then reload the web app. Settings, device keys, learned layouts and history are unchanged. LabelForge Companion is distributed separately.
+
 ## 0.7.1
 
 - Labels surrounded by a single dashed or solid rectangle keep their original image pixels instead of being resampled.

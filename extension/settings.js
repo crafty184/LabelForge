@@ -40,7 +40,7 @@ async function load() {
     : "No server needed. No label history.";
   $("serverInfo").textContent =
     server ||
-    "Optional. Amazon and most labels print without it. A server helps find labels the extension cannot.";
+    "Optional. Amazon and most labels print without it. A server can save labels and find ones the extension cannot.";
   $("configure").textContent = server
     ? "Manage connection"
     : "Connect a server";

@@ -90,6 +90,25 @@ function asData(blob) {
   });
 }
 async function makePDF(canvas) {
+  return pdf([{ ...(await bitmap(canvas)), keep: true }]);
+}
+// Both forms a server history entry needs, at no more than 300 dpi.
+async function labelPixels(canvas) {
+  const scale = Math.min(
+    1,
+    1800 / Math.max(canvas.width, canvas.height),
+    1200 / Math.min(canvas.width, canvas.height),
+  );
+  const copy = document.createElement("canvas");
+  copy.width = Math.round(canvas.width * scale);
+  copy.height = Math.round(canvas.height * scale);
+  const context = copy.getContext("2d", { alpha: false });
+  context.imageSmoothingQuality = "high";
+  context.drawImage(canvas, 0, 0, copy.width, copy.height);
+  const png = copy.toDataURL("image/png").split(",")[1];
+  return { ...(await bitmap(copy)), png };
+}
+async function bitmap(canvas) {
   const { width: w, height: h } = canvas;
   const pixels = canvas.getContext("2d").getImageData(0, 0, w, h).data;
   const rgb = new Uint8Array(w * h * 3);
@@ -104,5 +123,5 @@ async function makePDF(canvas) {
   const stream = (await asData(await new Response(compressed).blob())).split(
     ",",
   )[1];
-  return pdf([{ w, h, stream, keep: true }]);
+  return { w, h, stream };
 }

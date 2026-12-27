@@ -147,6 +147,28 @@ input {
 .primary:hover:enabled {
   background: #ff8057;
 }
+#fate {
+  margin-top: 6px;
+}
+aside footer {
+  display: flex;
+  gap: 14px;
+  margin-top: 16px;
+}
+aside footer a {
+  font-size: 12px;
+  color: #505963;
+}
+#kept {
+  margin: 0;
+}
+#kept:empty {
+  display: none;
+}
+#kept:not(:empty) {
+  margin: 8px 0;
+}
+#kept:not(:empty),
 #notice:not(:empty) {
   padding: 10px;
   background: #fff2e8;

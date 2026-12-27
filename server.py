@@ -9,10 +9,12 @@ import os
 import re
 import secrets
 import sqlite3
+import struct
 import subprocess
 import sys
 import threading
 import time
+import zlib
 from contextlib import closing
 from pathlib import Path
 
@@ -151,6 +153,82 @@ def profiles(c):
     return {k: json.loads(v) for k, v in c.execute("select * from profiles")}
 
 
+def archive(data):
+    """Store only finalized label pixels, never accept active PDFs for re-serving."""
+    label = {k: data[k] for k in ("w", "h", "stream", "png")}
+    label["keep"] = bool(data.get("keep"))
+    if not (
+        all(type(label[k]) == int and 0 < label[k] <= 6000000 for k in ("w", "h"))
+        and label["w"] * label["h"] <= 6000000
+        and all(re.fullmatch("[A-Za-z0-9+/=]+", label[k]) for k in ("png", "stream"))
+    ):
+        raise ValueError()
+    payload = json.dumps(label).encode()
+    entries = list(STATE.glob("*.label"))
+    if (
+        len(entries) >= MAX_HISTORY_ENTRIES
+        or len(payload) + sum(f.stat().st_size for f in entries) > MAX_HISTORY_BYTES
+    ):
+        return {"error": "History full. Clear older entries."}
+    target = STATE / (secrets.token_hex(12) + ".label")
+    try:
+        with target.open("xb") as f:
+            f.write(payload)
+    except OSError:
+        target.unlink(missing_ok=True)
+        raise
+    return {}
+
+
+def genuine_pixels(data):
+    """Check that both images from a device really are one bitmap of the stated size."""
+    w, h = data["w"], data["h"]
+    if type(w) is not int or type(h) is not int or not (0 < w * h <= 6000000 and w > 0):
+        return False
+    png = base64.b64decode(data["png"], validate=True)
+    if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR":
+        return False
+    if struct.unpack(">II", png[16:24]) != (w, h):
+        return False
+    size = w * h * 3
+    inflate = zlib.decompressobj()
+    pixels = inflate.decompress(base64.b64decode(data["stream"], validate=True), size)
+    return (
+        len(pixels) == size
+        and not inflate.decompress(inflate.unconsumed_tail, 1)
+        and inflate.eof
+        and not inflate.unused_data
+    )
+
+
+def history_days():
+    with closing(db()) as c:
+        return c.execute("select days from prefs").fetchone()[0]
+
+
+def save_label(body):
+    """Add one label for a device key, which can never read or delete history."""
+    data = json.loads(body)
+    if (
+        not isinstance(data, dict)
+        or set(data) != {"w", "h", "png", "stream"}
+        or not all(isinstance(data[k], str) for k in ("png", "stream"))
+        or not genuine_pixels(data)
+    ):
+        raise ValueError()
+    # The extension already prints this bitmap edge to edge. Keep it that way.
+    data["keep"] = True
+    with lock:
+        purge()
+        days = history_days()
+        if not days:
+            return {"error": "Label history is off."}, "409 Conflict"
+        result = archive(data)
+    if result:
+        return result, "507 Insufficient Storage"
+    return {"saved": True, "days": days}, "200 OK"
+
+
 def device_settings(c, data):
     """Called only after the usual web UI origin and session checks."""
     action = data.get("action", "list")
@@ -213,9 +291,16 @@ def companion(e, reply):
         if e["REQUEST_METHOD"] != "GET":
             return reply(b"{}", "405 Method Not Allowed")
         return reply(
-            json.dumps({"app": "LabelForge", "api": 1, "version": VERSION}).encode()
+            json.dumps(
+                {
+                    "app": "LabelForge",
+                    "api": 1,
+                    "version": VERSION,
+                    "history": history_days(),
+                }
+            ).encode()
         )
-    if path not in ("/api/v1/parse", "/api/v1/render"):
+    if path not in ("/api/v1/parse", "/api/v1/render", "/api/v1/history"):
         return reply(b"{}", "404 Not Found")
     if e["REQUEST_METHOD"] != "POST":
         return reply(b"{}", "405 Method Not Allowed")
@@ -223,6 +308,21 @@ def companion(e, reply):
     if not 0 < size <= 20 << 20:
         return reply(b"{}", "413 Payload Too Large")
     media = e.get("CONTENT_TYPE", "").partition(";")[0].lower()
+    if path == "/api/v1/history":
+        if media != "application/json":
+            return reply(b"{}", "415 Unsupported Media Type")
+        try:
+            value, status = save_label(e["wsgi.input"].read(size))
+        except (
+            ValueError,
+            KeyError,
+            TypeError,
+            RecursionError,
+            struct.error,
+            zlib.error,
+        ):
+            return reply(b"{}", "400 Bad Request")
+        return reply(json.dumps(value).encode(), status)
     if media not in ("application/pdf", "image/jpeg", "image/png"):
         return reply(b"{}", "415 Unsupported Media Type")
     opts = {"limit": 50}
@@ -340,35 +440,9 @@ def settings(op, data):
             return {}
         purge()
         if op == "archive" and days:
-            # Store only finalized label pixels, never accept active PDFs for re-serving.
-            label = {k: data[k] for k in ("w", "h", "stream", "png")}
-            label["keep"] = bool(data.get("keep"))
-            if not (
-                all(
-                    type(label[k]) == int and 0 < label[k] <= 6000000
-                    for k in ("w", "h")
-                )
-                and label["w"] * label["h"] <= 6000000
-                and all(
-                    re.fullmatch("[A-Za-z0-9+/=]+", label[k]) for k in ("png", "stream")
-                )
-            ):
-                raise ValueError()
-            payload = json.dumps(label).encode()
-            entries = list(STATE.glob("*.label"))
-            if (
-                len(entries) >= MAX_HISTORY_ENTRIES
-                or len(payload) + sum(f.stat().st_size for f in entries)
-                > MAX_HISTORY_BYTES
-            ):
-                return {"error": "History full. Clear older entries."}
-            target = STATE / (secrets.token_hex(12) + ".label")
-            try:
-                with target.open("xb") as f:
-                    f.write(payload)
-            except OSError:
-                target.unlink(missing_ok=True)
-                raise
+            result = archive(data)
+            if result:
+                return result
         if op in ("read", "remove"):
             for f in STATE.glob("*.label"):
                 if f.stem == data["id"]:

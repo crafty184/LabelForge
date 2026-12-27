@@ -6,8 +6,8 @@ Status on December 27, 2026. Start here before changing the project with a new m
 
 | Part | Version | Where it is |
 | --- | --- | --- |
-| LabelForge server and web app | 0.7.1 | On `main`, pinned in both update feeds. Installed copies can update. [Released](https://github.com/crafty184/LabelForge/releases/tag/v0.7.1) on GitHub |
-| Companion extension | 0.8.3 | Source on `main`. ZIPs are built on demand and are not attached to releases |
+| LabelForge server and web app | 0.7.2 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
+| Companion extension | 0.8.4 | Source on `main`. ZIPs are built on demand and are not attached to releases |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
 
@@ -22,6 +22,12 @@ The two versions are independent. A server release does not ship the extension, 
 | `install.sh`, `install/`, `ct/` | Installers, guest updater and generated release pins |
 | `tools/` | Release pinning, extension packaging and dependency audit |
 | `tests/` | See [how to run them](../CONTRIBUTING.md#run-locally) |
+
+## What changed in 0.7.2 and Companion 0.8.4
+
+- **Save to LabelForge.** The button shows whenever a server is connected. History status is checked on click, not when a preview opens, so the extension never contacts the server unprompted. If history is off, it says where to turn it on. With a server older than 0.7.2, it asks for an update.
+- **Label lifetime.** The preview says whether the label is saved and that closing the tab removes it. The five-minute clear was removed so this is accurate.
+- **Privacy policy and terms.** `docs/extension/privacy.md` covers the extension and the web app, and keeps its path because it is the store listing URL. `docs/terms.md` is new and has not had a legal review.
 
 ## What changed in Companion 0.8.3
 
@@ -46,7 +52,7 @@ Based on the first real setup and Amazon print, which both worked.
 - The extension installs with no site access. Request one site at a time, from a click.
 - The store build allows plain HTTP only on the same computer. The self-hosted build also allows private LAN addresses. Test both ZIPs.
 - The PDF worker blocks opening files after startup on Linux. Load anything it imports lazily in `warm_up()`.
-- After editing `docs/extension/privacy.md`, run `python3 tools/companion/site.py`. CI fails if the generated pages differ.
+- After editing `docs/extension/privacy.md` or `docs/terms.md`, run `python3 tools/companion/site.py`. The packager fails if the generated pages differ.
 
 ## Releasing
 

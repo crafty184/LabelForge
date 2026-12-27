@@ -16,6 +16,9 @@ December 27, 2026. This is a maintainer review with automated scans and syntheti
 - **Setup runs in an extension tab.** The typed server address is held in session storage until connecting or disconnecting. The key field is never stored before connecting.
 - **Load original PDF requests one site.** The grant follows a click, and newly granted access is removed after the request. Access that already existed is kept.
 
+- **Save to LabelForge adds to server history.** It sends the displayed label after a click, and only if the server reports that history is on. A device key can add labels but not list, read or delete them. A leaked key could fill the history, which is capped at 500 labels and 200 MB. Revoke it and clear history if that happens. The server checks that the image data matches its stated size.
+- **No idle timeout.** The five-minute clear was removed because it surprised people reviewing a label. A label stays in an open tab until it is cleared or closed.
+
 ## Checks and remaining risks
 
 The test suite exercises an empty profile, offline PDF extraction with network monitoring, synthetic screenshot selection, barcode readability and direction, carrier hints, retailer matching, session and local storage choices, revocation, history isolation and printed page size. Browser integration uses test-only host grants after verifying the stock manifest. Simulated retail pages cannot prove live site compatibility. Check real Chrome prompts, context menus, a physical label and HTTPS through an actual proxy before publishing.

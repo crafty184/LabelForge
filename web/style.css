@@ -591,3 +591,11 @@ input {
   flex: 1;
   min-width: 0;
 }
+#legal {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+}
+#legal a {
+  color: inherit;
+}

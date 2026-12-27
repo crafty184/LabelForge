@@ -38,6 +38,8 @@ Open [LabelForge on this computer](http://127.0.0.1:8174/) for a local install o
 - [Report a bug or suggest a change](https://github.com/crafty184/LabelForge/issues/new/choose) using synthetic examples only.
 - [Maintainer handoff](docs/handoff.md) · [Contributing and tests](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
 
+[Privacy policy](docs/extension/privacy.md) · [Terms of service](docs/terms.md)
+
 ## License
 
 LabelForge is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
