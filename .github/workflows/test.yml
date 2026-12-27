@@ -41,9 +41,14 @@ jobs:
 
       - name: Companion API, storage and print output
         run: |
+          npm ci --prefix tools/companion --omit=optional --ignore-scripts
+          python tools/companion/site.py
+          git diff --exit-code -- extension/privacy.html companion-site/privacy.html
+          python tools/package_companion.py
           "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium --no-shell
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" python tests/browser.py --companion
-          python tools/package_companion.py
+          unzip -q private-output/companion/*-store.zip -d "$RUNNER_TEMP/store"
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" TEST_EXTENSION="$RUNNER_TEMP/store" python tests/browser.py --companion
 
   debian:
     runs-on: ubuntu-24.04

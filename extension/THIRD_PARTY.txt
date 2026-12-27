@@ -1,0 +1,14 @@
+LabelForge Companion 0.8.0
+
+PDF.js (Mozilla, Apache-2.0), with standard fonts and image codecs.
+See vendor/LICENSE-PDFJS and license files under vendor/fonts and vendor/wasm.
+https://github.com/mozilla/pdf.js
+
+zxing-wasm reader (Ze-Zheng Wu, MIT), including ZXing-C++ and the
+WebAssembly binding (Apache-2.0). The bundled reader's fallback URL was
+changed to a packaged file. See vendor/LICENSE-ZXING-WASM and the Apache
+2.0 license text in vendor/LICENSE-PDFJS.
+https://github.com/Sec-ant/zxing-wasm
+https://github.com/zxing-cpp/zxing-cpp
+
+Source versions and integrity hashes are pinned in tools/companion/package-lock.json.

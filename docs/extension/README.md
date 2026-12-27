@@ -1,33 +1,38 @@
 # LabelForge Companion for Chrome
 
-Turn a visible label into a 4 × 6″ print without downloading a shipping document. The Chrome extension runs independently of the web app. **LabelForge 0.7.0 or later** is optional for image printing and required for PDF parsing.
+Open a PDF, capture a shipping label or right-click an image. Companion 0.8.0 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
 
-## Install from source
+## Install
 
-1. Use desktop Chrome 116 or newer. Download and extract the companion ZIP or check out this repository.
-2. Open `chrome://extensions`, enable Developer mode, click **Load unpacked** and select the folder containing `manifest.json` (the `extension` directory in the repository). Keep that folder in place.
-3. Pin **LabelForge Companion** using Chrome’s Extensions menu. To configure it, right-click the icon and choose **Options**.
+Use desktop Chrome 140 or newer. Extract the companion ZIP to a permanent folder. For a source checkout, [build the local readers](publishing.md) first. A fresh checkout alone does not include the PDF or barcode libraries.
 
-## Print a return
+1. In `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the extracted folder containing `manifest.json` (or the built `extension/` directory).
+2. Pin **LabelForge Companion** in Chrome’s Extensions menu. Use the first-run guide to open a local file or click the toolbar icon while viewing a label. Right-click the icon and choose **Options** for server and Amazon settings.
 
-1. On a return page, click the toolbar icon or press **Alt + Shift + L** (Option + Shift + L on Mac). Change conflicts in `chrome://extensions/shortcuts`.
-2. On supported Amazon.com returns, the extension selects the image named **Return Mailing Label** and skips the authorization slip. For an inline **Print 4 × 6 with LabelForge** button, enable Amazon access in Options and reload the return page. Use the toolbar if the button is unavailable.
-3. On other sites the extension looks for a single clearly named label image. Otherwise, it shows the visible tab area. Drag around just the shipping label. Include the white space around the barcodes. If the label is cut off, return to the original tab, adjust zoom and capture again.
-4. Review the upright preview. Use **Rotate 90°**, **Crop** or **Reset** as needed. A landscape image gets an initial quarter turn. It can still be upside down. Low resolution or a blurry barcode warrants a better source.
-5. Click **Print 4 × 6″**. Select the thermal printer, actual size, 4 × 6″ paper and no margins. Disable headers and footers. **Download PDF** explicitly saves a copy.
+## Print a label
+
+- **PDF or image file** — choose **Choose PDF or image**. Use **Previous page** and **Next page** for multipage returns. Look for the shipping label and skip any authorization slip for inside the package. Open unlocked files up to 20 MiB and 50 PDF pages. Complex pages may require a flattened copy.
+- **Return website** — click the toolbar icon or press Alt + Shift + L (Option on Mac). The Amazon.com rule selects the mailing label and skips the separate slip. Enable the optional inline Amazon button in Options and reload the page. Walmart, Target and eBay have additional image naming rules. These are best-effort matches and do not require ongoing access to those sites.
+- **Right-click** — choose **Open image in LabelForge** on a label image or **Open PDF in LabelForge** on a direct .pdf link. Loading a linked original requires confirmation. If sign-in or site restrictions prevent loading it, choose a downloaded copy or use screen capture.
+- **Screenshot** — when the original image is unavailable, the toolbar captures the visible tab. Fit the whole label on screen. If the orange outline surrounds only the label, click **Use detected area**. Otherwise drag to select the label and the white space around every barcode. A barcode inside a rectangular border is the best match.
+
+Confirm the crop and orientation in the preview. Barcode direction can correct rotation automatically. Use **Rotate 90°**, **Crop** or **Reset** as needed. Readability refers to the image, not a physical scan or shipment validation. UPS, USPS, FedEx and DHL hints are estimates from image labels, document text or recognized barcode patterns. If a barcode is blurry or unreadable, use the original file.
+
+Select **Print 4 × 6″**, your thermal printer, actual size and no margins. Turn off browser headers and footers. **Download PDF** explicitly saves a copy.
 
 ## Optional server parsing
 
-1. In the LabelForge web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. Copy the key now. It disappears when you close the panel or after two minutes. Only a digest is stored on the server.
+Connect only if you want to use server-side detection. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The self-hosted ZIP also accepts private LAN HTTP.
+
+1. In the LabelForge 0.7.0 or newer web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. Copy the key now. It disappears when you close the panel or after two minutes. Only a digest is stored on the server.
 2. In Companion **Options**, enter the complete server address, including the scheme and port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
 3. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting.
 4. To remove a device, **Disconnect** in the extension and **Revoke** its key on the server. Disconnect clears the local connection. Revoking prevents future use of a copied key. Disabling the server API revokes every key.
 
 ### Send a label
 
-- For an image, **Parse with LabelForge** sends the displayed crop as a PNG after confirmation. The result replaces the preview. Local printing and cropping need no server.
-- For PDFs, choose **Load original PDF** on supported direct .pdf tabs or **Choose PDF or image** for a local file. The original download uses no cookies and can fail on sign-in pages. Select the visible label instead if needed.
-- Confirm only if you intend to send the entire selected PDF, including unrelated pages. The limit is 20 MiB and 50 pages. The extension contacts the server directly without a web session. The extension shows one detected shipping label. Use the web app for batches or manual PDF selection.
+- For a displayed label or selected crop, **Parse with LabelForge** sends the displayed crop as a PNG after confirmation. The result replaces the preview. Local printing and cropping need no server.
+- **Parse entire PDF on server** sends every page and any embedded metadata. Use this only if you intend to share the full document with your server. The companion shows one detected label. Use the web app for batches.
 - **Clear preview**, close the tab or let it time out after five minutes of inactivity. Disable the Amazon button separately and reload open pages.
 
 [API reference](api.md) · [Privacy policy](privacy.md) · [Build and store submission](publishing.md) · [LabelForge](../../README.md)

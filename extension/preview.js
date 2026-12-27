@@ -1,7 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const canvas = $("paper"),
   ctx = canvas.getContext("2d", { alpha: false });
-let generation = 0,
+let deadline = 0,
+  generation = 0,
   original,
   selecting,
   start,
@@ -15,7 +16,8 @@ function say(message) {
 }
 function idle() {
   clearTimeout(expiry);
-  expiry = setTimeout(clear, 5 * 60 * 1000);
+  deadline = Date.now() + 300000;
+  expiry = setTimeout(clear, 300000);
 }
 function controls() {
   const ready = !!original && !selecting;
@@ -28,8 +30,18 @@ function controls() {
     if (id === "choose" || id === "original") $(id).disabled = !!request;
     else if (request) $(id).disabled = true;
   }
-  $("send").disabled = !!request || !(sourcePDF || ready);
+  $("send").disabled = !!request || !ready;
+  $("whole").hidden = !(sourcePDF && server);
+  $("whole").disabled = !!request || !original;
+  $("pages").inert = !!request;
+  if (sheet) {
+    $("prev").disabled = pageIndex <= 1 || !original;
+    $("next").disabled = pageIndex >= sheet.numPages || !original;
+  }
+  if (!ready) $("details").textContent = "";
   $("frame").hidden = !original;
+  $("empty").hidden = !!original || !!sourcePDF || !!pdfURL;
+  $("browse").disabled = !!request;
   $("original").hidden = !pdfURL;
   $("box").hidden = true;
   start = null;
@@ -50,6 +62,9 @@ function controls() {
     );
 }
 function clear() {
+  deadline = 0;
+  closeSheet();
+  stopScan();
   generation++;
   clearTimeout(expiry);
   request?.abort();
@@ -79,6 +94,7 @@ function reset() {
   const angle = !select && img.naturalWidth > img.naturalHeight ? 90 : 0;
   draw(img, 0, 0, img.naturalWidth, img.naturalHeight, angle);
   controls();
+  scan(true, select);
 }
 async function show(job) {
   const version = generation;
@@ -89,7 +105,7 @@ async function show(job) {
   if (img.naturalWidth * img.naturalHeight > 25000000) throw Error();
   clear();
   idle();
-  original = { img, select: job.select, kind: job.kind };
+  original = { img, select: job.select, kind: job.kind, carrier: job.carrier };
   pdfURL = job.pdf;
   reset();
 }
@@ -103,9 +119,11 @@ function copy() {
 $("rotate").onclick = () => {
   draw(copy(), 0, 0, canvas.width, canvas.height, 90);
   controls();
+  scan();
 };
 $("reset").onclick = reset;
 $("crop").onclick = () => {
+  stopScan();
   selecting = true;
   controls();
 };
@@ -127,27 +145,36 @@ function rect(e) {
 }
 canvas.onpointerdown = (e) => {
   if (!selecting || !e.isPrimary) return;
+  stopScan();
+  $("box").hidden = true;
   canvas.setPointerCapture(e.pointerId);
   start = point(e);
 };
 canvas.onpointermove = (e) => {
   if (!start || !e.isPrimary) return;
-  const [x, y, w, h] = rect(e).map((v) => v * 100 + "%");
-  Object.assign($("box").style, { left: x, top: y, width: w, height: h });
-  $("box").hidden = false;
+  displayBox(rect(e));
 };
 canvas.onpointercancel = () => controls();
 canvas.onpointerup = (e) => {
-  if (!start || !e.isPrimary) return;
-  const [x, y, w, h] = rect(e).map((v, i) =>
+  if (start && e.isPrimary) applyCrop(rect(e));
+};
+$("accept").onclick = () => {
+  if (suggestion) applyCrop(suggestion);
+};
+$("next").onclick = () => renderPage(pageIndex + 1);
+$("prev").onclick = () => renderPage(pageIndex - 1);
+function applyCrop(box) {
+  const [x, y, w, h] = box.map((v, i) =>
     Math.round(v * (i % 2 ? canvas.height : canvas.width)),
   );
+  stopScan();
   controls();
   if (Math.min(w, h) < 40) return say("Select a larger area.");
   draw(copy(), x, y, w, h, w > h ? 90 : 0);
   selecting = false;
   controls();
-};
+  scan(true);
+}
 $("print").onclick = () => window.print();
 $("save").onclick = async () => {
   const link = document.createElement("a");
@@ -156,7 +183,15 @@ $("save").onclick = async () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-$("choose").onclick = () => $("file").click();
+$("browse").onclick = $("choose").onclick = () => $("file").click();
+document.ondragover = (e) => e.preventDefault();
+document.ondrop = (e) => {
+  e.preventDefault();
+  if (request) return;
+  if (e.dataTransfer.files.length !== 1)
+    return say("Drop one PDF or image at a time.");
+  choose(e.dataTransfer.files[0]);
+};
 async function choose(file) {
   const version = generation;
   if (!file || file.size > 20 * 1048576)
@@ -166,14 +201,7 @@ async function choose(file) {
     (await file.slice(0, 5).text()) === "%PDF-"
   ) {
     if (version !== generation) return;
-    clear();
-    idle();
-    sourcePDF = file;
-    $("kind").textContent = "PDF ready";
-    say(
-      "Parse sends the complete PDF to your configured server. Only one detected label can be previewed here.",
-    );
-    controls();
+    return openSheet(file);
   } else if (["image/png", "image/jpeg"].includes(file.type)) {
     const data = await asData(file);
     if (version === generation) await show({ data, kind: "Local image" });
@@ -183,6 +211,27 @@ $("file").onchange = () => choose($("file").files[0]);
 $("original").onclick = async () => {
   const version = generation;
   try {
+    const target = new URL(pdfURL);
+    if (
+      !lanHTTP &&
+      target.protocol !== "https:" &&
+      !["127.0.0.1", "localhost"].includes(target.hostname)
+    )
+      return say("Choose a local copy of this PDF or use an HTTPS link.");
+    if (
+      !["http:", "https:"].includes(target.protocol) ||
+      target.username ||
+      target.password
+    )
+      throw Error();
+    if (
+      !confirm(
+        "Request this PDF from " +
+          target.origin +
+          " without cookies? If the link requires sign-in, choose a local copy instead.",
+      )
+    )
+      return;
     const r = await fetch(pdfURL, {
       redirect: "error",
       cache: "no-store",
@@ -220,19 +269,25 @@ $("original").onclick = async () => {
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 async function destination() {
   server = (await connection())?.server;
+  $("whole").hidden = !(sourcePDF && server);
+  $("send").hidden = !server;
   $("destination").textContent = server
     ? "Send to " +
       server +
       (server.startsWith("http:") ? " · unencrypted HTTP" : " · HTTPS")
-    : "Set up your local server in Settings";
+    : "Local mode · No server needed";
 }
 chrome.storage.onChanged.addListener(destination);
-$("send").onclick = async () => {
+$("send").onclick = () => send(false);
+$("whole").onclick = () => send(true);
+async function send(entire) {
+  if (entire ? !sourcePDF : !original || selecting) return;
+
   if (!server) return chrome.runtime.openOptionsPage();
   if (
     !confirm(
       "Send " +
-        (sourcePDF ? "the entire PDF" : "only the displayed label") +
+        (entire ? "the entire PDF" : "only the displayed label") +
         " to " +
         server +
         (server.startsWith("http:")
@@ -241,14 +296,16 @@ $("send").onclick = async () => {
     )
   )
     return;
+  stopScan();
   const current = (request = new AbortController());
   controls();
   say("Checking for one shipping label…");
   try {
     const result = await parseInApp(
       server,
-      sourcePDF ||
-        (await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))),
+      entire
+        ? sourcePDF
+        : await new Promise((resolve) => canvas.toBlob(resolve, "image/png")),
       current.signal,
     );
     if (current.signal.aborted) return;
@@ -274,11 +331,15 @@ $("send").onclick = async () => {
       request = null;
       controls();
       say(message);
+      if (original) scan(false, selecting);
     }
   }
-};
+}
 $("clear").onclick = clear;
 window.addEventListener("pagehide", clear);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && deadline && Date.now() >= deadline) clear();
+});
 for (const event of ["keydown", "pointerdown"])
   document.addEventListener(event, idle);
 window.onunhandledrejection = () =>
@@ -290,7 +351,15 @@ async function init() {
     ? await chrome.runtime.sendMessage({ key: location.hash.slice(1) })
     : null;
   history.replaceState(null, "", "preview.html");
-  if (job?.data) await show(job);
+  if (job?.link) {
+    pdfURL = job.link;
+    controls();
+    say(
+      "Load this PDF from " +
+        new URL(pdfURL).host +
+        " without cookies, or choose a local file.",
+    );
+  } else if (job?.data) await show(job);
   else say(job?.error || "Capture a label from the toolbar or choose a file.");
 }
 init();

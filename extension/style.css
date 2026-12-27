@@ -227,3 +227,52 @@ hr {
 .settings [role="status"] {
   font-weight: 650;
 }
+#scan:not(:empty) {
+  color: #22574d;
+  background: #ecf5ee;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 650;
+}
+#accept {
+  border-color: #e45d28;
+  color: #9b3812;
+}
+#pages {
+  margin-bottom: 10px;
+}
+#notice {
+  overflow-wrap: anywhere;
+}
+.welcome h2 {
+  margin-top: 14px;
+}
+.welcome p {
+  margin: 7px 0 14px;
+}
+.settings a {
+  color: #96310e;
+}
+
+#scan.uncertain:not(:empty) {
+  background: #fff2e8;
+  color: #833113;
+}
+#empty {
+  text-align: center;
+  background: white;
+  padding: 30px 22px;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #1721280d;
+}
+#empty h2 {
+  margin: 10px 0;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+@media print {
+  #empty {
+    display: none !important;
+  }
+}

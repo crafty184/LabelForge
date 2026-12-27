@@ -31,7 +31,7 @@ Open [LabelForge on this computer](http://127.0.0.1:8174/) for a local install o
 
 [Adjust a crop](docs/usage/cropping.md) · [Printer setup](docs/usage/printing.md) · [Troubleshooting](docs/troubleshooting.md) · [Manage LabelForge](docs/administration/management.md)
 
-[LabelForge Companion for Chrome](docs/extension/README.md) can capture a shipping label from a return page and print it directly. Connect an optional [device key](docs/extension/api.md) for server-side parsing.
+[LabelForge Companion for Chrome](docs/extension/README.md) opens PDFs, captures images and checks barcodes locally. No server is required.
 
 ## Project resources
 

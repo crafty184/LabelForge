@@ -1,29 +1,33 @@
 # LabelForge Companion privacy policy
 
-Effective December 26, 2026 for version 0.7.1.
+December 27, 2026 · Companion 0.8.0
 
-LabelForge Companion prepares shipping labels for printing. Labels and screenshots can contain names, addresses, tracking numbers, barcodes and other personal information. The extension has no developer-operated backend, advertising, analytics, telemetry or data sales.
+LabelForge Companion prepares shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The extension has no developer-operated backend, analytics, advertising, telemetry or data sales.
 
-## What the extension reads
+## What stays in Chrome
 
-When you invoke the toolbar action or shortcut, the extension reads the active tab address and checks visible image elements for a shipping label. If direct extraction fails, it captures the visible tab area in memory, which can include other information. Select the desired region before printing or sending. With optional Amazon.com access, a script checks return label pages to offer a button. Extraction through that button requires a click.
+Invoking the toolbar or shortcut reads the active tab address and checks visible image elements for a shipping label. If extraction fails, the extension can capture the entire visible area of the tab in memory, including unrelated content. Confirm a suggested area or drag a selection before printing or sending a screenshot. The right-click menu uses the selected image or PDF link. Optional Amazon.com access lets a script display a button on return pages. Extraction through that button requires a click.
 
-You may choose a PDF or image file. **Load original PDF** makes a new request to the displayed PDF address without cookies. The original website may log that request.
+You can open a local PDF or image. PDF rendering, crop detection, barcode reading, rotation and carrier hints run on this device. Decoded barcode contents are processed temporarily. They are not written to history or sent separately to a server.
 
-## What leaves the browser
+## What leaves Chrome
 
-**Test connection** and **Connect** send the device API key to the server you enter to verify access and read its version.
+**Load original PDF** asks before requesting a document from its website. The request includes the document URL and omits cookies and referrer information. The source website may log that request.
 
-**Parse with LabelForge** asks for confirmation before sending the displayed crop as a PNG or the entire chosen PDF to your configured server with the device API key. The extension sends no source page URL, Amazon session cookies, page text or file name as separate fields. The chosen file itself can contain metadata or additional pages. The extension omits cookies and rejects redirects on API requests. HTTP exposes both the key and document over the network. Use only a trusted server and network.
+**Test connection** and **Connect** send your device API key to the server you choose. **Parse with LabelForge** sends only the displayed label as a PNG after confirmation. **Parse entire PDF on server** requires separate confirmation and sends the full original file, including other pages and embedded metadata. The device API key accompanies both operations. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
 
-The companion uses the LabelForge parsing endpoint and never requests label archiving or saving corrections. Your server may use existing layout profiles. Its operator controls server logs, software, backups and any network intermediaries. No label data is sent to the extension publisher.
+Use a trusted server. The store build requires HTTPS for network servers. The self-hosted build also allows private LAN HTTP, which exposes the key and contents in transit. Both support local HTTP on this computer. The extension never requests archiving or learning writes. The server may apply existing layout profiles. Its operator controls server software, logs and backups.
 
-## Storage and choices
+## Storage and your choices
 
-By default the extension writes no labels, captures, PDF files, source URLs or job history to persistent storage. The preview and original capture for Reset stay in memory until cleared, replaced or closed. Preview timeout is five minutes of inactivity, subject to browser timer suspension. Unclaimed capture handoffs expire after 30 seconds or when the worker stops.
+The extension keeps captures and the original document for resetting and page selection in memory. Clear the preview, replace the document or close the tab to release them. The idle timeout is five minutes, subject to browser suspension. Unclaimed handoffs expire after 30 seconds. The extension writes no label, tracking number, source URL or job history to persistent storage.
 
-By default the server address and API key are held in Chrome session storage and expire at browser restart or extension reload. If you choose **Remember the key on this computer**, Chrome keeps them in the local extension profile until disconnected or uninstalled. Treat this as a stored credential. It is not an encrypted password vault. The server stores a key digest, device name, creation time and last authenticated use time. Revoke the key in the server's Security settings to remove the device record. Chrome remembers optional permissions and the Amazon button registration. Use Options to disconnect or disable these features. The extension does not use Chrome sync storage.
+By default the server address and key use session storage until Chrome restarts or the extension reloads. **Remember the key on this computer** stores them in the local Chrome profile until disconnected or uninstalled. This storage is not an encrypted password vault. Chrome remembers permission choices and optional script registration. The extension does not use sync storage.
 
-**Download PDF** creates a file you control. Printing passes the label to Chrome and the selected print system. Browser history, downloads, operating system caches, print queues and printer retention are outside the extension's control.
+Disconnect in Options to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.
 
-For questions, contact the maintainer through [LabelForge on GitHub](https://github.com/crafty184/LabelForge/issues). Never post real labels, screenshots, private URLs or credentials.
+**Download PDF** saves a file you control. Printing passes the label to Chrome and the selected print system. Browser history, operating system caches, print queues and printer retention are outside the extension’s control.
+
+## Contact
+
+Contact the maintainer through [LabelForge on GitHub](https://github.com/crafty184/LabelForge/issues). Never post a real label, screenshot, private URL or credential.

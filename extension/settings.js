@@ -3,6 +3,9 @@ const say = (text) =>
   (document.querySelector("[role=status]").textContent = text);
 const amazon = { origins: ["https://www.amazon.com/*"] };
 
+if (!lanHTTP)
+  $("transportNote").textContent =
+    "Use HTTPS for a network server. HTTP works only on this computer via localhost or 127.0.0.1.";
 let enabled = false,
   server;
 async function load() {
@@ -54,10 +57,14 @@ async function connect(save) {
     origin = localOrigin($("address").value.trim());
   } catch {
     return say(
-      "Use an HTTPS address or http:// with localhost or a private IPv4 address, without a path.",
+      lanHTTP
+        ? "Use an HTTPS address or http:// with localhost or a private IPv4 address, without a path."
+        : "Use an HTTPS server or HTTP on this computer (localhost or 127.0.0.1).",
     );
   }
   const entered = $("key").value.trim();
+  if (entered && !/^lf_[A-Za-z0-9_-]{43}$/.test(entered))
+    return say("Paste the complete device key from Settings → Security.");
   if (!entered && server !== origin)
     return say("Enter a new key for this server.");
   if (

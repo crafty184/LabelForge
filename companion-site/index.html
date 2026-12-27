@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <meta name="referrer" content="no-referrer" />
+  <title>LabelForge Companion · Print 4 × 6 shipping labels in Chrome</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 0 5vw;
+      color: #191f28;
+      background: #faf9f5;
+      max-width: 1450px;
+      font: 17px/1.55 system-ui;
+    }
+    header,
+    footer,
+    .actions,
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 24px 0;
+      border-bottom: 1px solid #d6d8d5;
+    }
+    .brand {
+      font-size: 22px;
+      letter-spacing: -1px;
+      font-weight: 800;
+      gap: 9px;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 7vw;
+      padding: 7vh 0;
+    }
+    h1 {
+      font-size: clamp(48px, 5.6vw, 86px);
+      line-height: 1;
+      letter-spacing: -0.065em;
+      margin: 20px 0;
+    }
+    p {
+      color: #48535c;
+      max-width: 510px;
+    }
+    small {
+      font: bold 12px system-ui;
+      letter-spacing: 0.12em;
+      color: #904222;
+    }
+    .actions {
+      justify-content: start;
+      margin-top: 30px;
+      font-weight: 650;
+      font-size: 15px;
+    }
+    .primary {
+      background: #fb7140;
+      padding: 13px 19px;
+      text-decoration: none;
+      border-radius: 10px;
+    }
+    figure {
+      margin: 0;
+      background:
+        radial-gradient(#c0ccc9 1px, transparent 1px) 0 0/17px 17px,
+        #e5ebea;
+      padding: 44px 15%;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+    }
+    article {
+      width: 100%;
+      max-width: 300px;
+      background: white;
+      box-shadow: 0 20px 34px #1e2e3820;
+      padding: 7%;
+      transform: rotate(5deg);
+      font: bold 20px monospace;
+      color: #10151a;
+    }
+    article b {
+      display: block;
+      font-size: clamp(26px, 3vw, 40px);
+      border-block: 3px solid;
+      margin: 14px 0;
+      padding: 12px 0;
+    }
+    article span {
+      display: block;
+      background: repeating-linear-gradient(
+        90deg,
+        #13171b 0 2px,
+        #fff 2px 3px,
+        #13171b 3px 7px,
+        #fff 7px 10px,
+        #13171b 10px 11px,
+        #fff 11px 15px
+      );
+      height: 58px;
+      margin: 16px 0;
+    }
+    article i {
+      display: block;
+      height: 6px;
+      background: #9ba2ab;
+      margin: 7px 0;
+      width: 78%;
+    }
+    footer {
+      border-top: 1px solid #d6d8d5;
+      border-bottom: none;
+      font-size: 14px;
+    }
+    @media (max-width: 800px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 34px 0;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      header,
+      footer {
+        font-size: 14px;
+      }
+      article {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">
+      <svg width="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#fa6737" />
+        <path
+          fill="#181d24"
+          d="M8 9h21l-4 5H8zm0 8h15l-4 5H8zm0 8h9l-4 5H8z"
+        /></svg
+      >LabelForge Companion
+    </div>
+    <a href="privacy.html">Privacy policy</a>
+  </header>
+  <main>
+    <section>
+      <small>FOR DESKTOP CHROME</small>
+      <h1>From return page to 4 × 6 label.</h1>
+      <p>
+        Open a PDF, right-click an image or select part of your screen. Check
+        the suggested crop and barcode readability, then print on your thermal
+        printer.
+      </p>
+      <p>
+        Labels stay in Chrome unless you choose to send one to your own
+        LabelForge server. No account required.
+      </p>
+      <div class="actions">
+        <a
+          class="primary"
+          href="https://github.com/crafty184/LabelForge/tree/main/docs/extension"
+          >Installation guide ↗</a
+        ><a href="https://github.com/crafty184/LabelForge">View source</a>
+      </div>
+    </section>
+    <figure aria-label="Illustration of a sample shipping label">
+      <article aria-hidden="true">
+        SAMPLE · 01<span></span><i></i><i></i><b>RETURN</b>4 × 6 IN<span
+        ></span>DO NOT SHIP
+      </article>
+    </figure>
+  </main>
+  <footer>
+    <span>Open source · AGPL-3.0-only</span
+    ><a href="https://github.com/crafty184/LabelForge/issues"
+      >Report an issue</a
+    >
+  </footer>
+</html>

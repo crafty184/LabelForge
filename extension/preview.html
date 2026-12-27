@@ -8,6 +8,12 @@
   </header>
   <main class="layout">
     <section id="stage" aria-label="Label preview">
+      <div id="empty" hidden>
+        <img src="48.png" alt="" />
+        <h2>Drop a PDF or image here</h2>
+        <p>Processed on this device · Up to 20 MiB</p>
+        <button id="browse" class="primary">Choose a file</button>
+      </div>
       <div id="frame">
         <canvas id="paper"></canvas>
         <div id="box" hidden></div>
@@ -17,6 +23,12 @@
       <div id="kind">LOCAL PREVIEW</div>
       <h1>Review label</h1>
       <p id="details"></p>
+      <div id="pages" class="row" hidden>
+        <button id="prev">Previous page</button
+        ><button id="next">Next page</button>
+      </div>
+      <p id="scan" role="status"></p>
+      <button id="accept" hidden>Use detected area</button>
       <div class="row">
         <button id="rotate" disabled>Rotate 90°</button
         ><button id="crop" disabled>Crop</button
@@ -26,7 +38,8 @@
       <button class="primary" id="print" disabled>Print 4 × 6″</button>
       <button id="save" disabled>Download PDF</button>
       <button id="send" disabled>Parse with LabelForge</button>
-      <small id="destination"></small>
+      <button id="whole" hidden>Parse entire PDF on server</button
+      ><small id="destination"></small>
       <hr />
       <button id="original" hidden>Load original PDF</button>
       <button id="choose">Choose PDF or image</button>
@@ -46,5 +59,6 @@
   </main>
   <script src="pdf.js"></script>
   <script src="parse.js"></script>
+  <script src="local.js"></script>
   <script src="preview.js"></script>
 </html>

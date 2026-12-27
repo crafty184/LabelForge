@@ -1,4 +1,7 @@
 // Only trusted extension pages call this client. No page scripts or cookies.
+const lanHTTP = chrome.runtime
+  .getManifest()
+  .optional_host_permissions.includes("http://*/*");
 function localOrigin(value) {
   const url = new URL(value);
   const privateHost =
@@ -6,8 +9,13 @@ function localOrigin(value) {
       url.hostname,
     );
   if (
+    (!lanHTTP &&
+      url.protocol === "http:" &&
+      !["127.0.0.1", "localhost"].includes(url.hostname)) ||
     url.href !== url.origin + "/" ||
     url.hostname === "www.amazon.com" ||
+    !/^[a-z0-9.-]+$/.test(url.hostname) ||
+    url.hostname.includes("..") ||
     !(url.protocol === "https:" || (url.protocol === "http:" && privateHost))
   )
     throw Error();
@@ -47,6 +55,16 @@ async function requestAPI({ server, key }, path, body, signal) {
       throw Error("Check allowed clients, server address and proxy settings.");
     if (response.status === 422)
       throw Error("Could not process the document. Check the file or crop.");
+    if (response.status === 413)
+      throw Error("Too large. Choose a file up to 20 MiB.");
+    if (response.status === 503 || response.status === 429)
+      throw Error(
+        "Server busy. Wait for the other label to finish and try again.",
+      );
+    if (response.status === 404 || response.status === 405)
+      throw Error(
+        "API not found. Check the server address and upgrade LabelForge to 0.7.0 or newer.",
+      );
     if (!response.ok)
       throw Error(
         "Server returned " +
@@ -55,11 +73,11 @@ async function requestAPI({ server, key }, path, body, signal) {
       );
     return await response.json();
   } catch (err) {
-    if (
-      err instanceof TypeError ||
-      err instanceof SyntaxError ||
-      timeout.signal.aborted
-    )
+    if (timeout.signal.aborted)
+      throw Error(
+        "Request timed out. Check that LabelForge is running and reachable.",
+      );
+    if (err instanceof TypeError || err instanceof SyntaxError)
       throw Error(
         "Could not reach LabelForge. Check the address, certificate and network access.",
       );
@@ -79,5 +97,11 @@ async function parseInApp(server, blob, signal) {
   if (!Array.isArray(labels))
     throw Error("Unexpected response from LabelForge.");
   if (labels.length !== 1) return { count: labels.length };
+  if (
+    typeof labels[0]?.png !== "string" ||
+    !labels[0].png.startsWith("iVBOR") ||
+    labels[0].png.length > 28000000
+  )
+    throw Error("Invalid label image from server.");
   return { count: 1, png: labels[0].png, ready: labels[0].ready };
 }

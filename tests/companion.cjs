@@ -9,7 +9,11 @@ const fs = require("node:fs"),
   assert.equal(new URL(origin).hostname, "127.0.0.1");
   const tmp = path.dirname(sheet),
     ext = path.join(tmp, "extension");
-  fs.cpSync(path.resolve(__dirname, "../extension"), ext, { recursive: true });
+  fs.cpSync(
+    process.env.TEST_EXTENSION || path.resolve(__dirname, "../extension"),
+    ext,
+    { recursive: true },
+  );
   const launch = (folder) =>
     chromium.launchPersistentContext("", {
       channel: "chromium",
@@ -40,9 +44,170 @@ const fs = require("node:fs"),
       [],
     );
     const p = await stock.newPage();
-    await p.goto(sw.url().replace("worker.js", "preview.html"));
+    p.on("console", (m) => {
+      if (m.type() === "error") console.error(m.text().slice(0, 130));
+    });
+    p.on("pageerror", (e) => console.error(e.message));
+    const network = [];
+    stock.on("request", (r) => {
+      if (/^https?:/.test(r.url())) network.push(r.resourceType());
+    });
+    await p.goto(sw.url().replace("worker.js", "welcome.html"));
+    await p.click("#start");
+    await p.waitForURL("**/preview.html");
+    assert.equal(await p.evaluate(() => typeof ZXingWASM), "undefined");
+    const lanAllowed = await p.evaluate(() => {
+      try {
+        return !!localOrigin("http://192.168.1.2:8174");
+      } catch {
+        return false;
+      }
+    });
+    assert.equal(
+      lanAllowed,
+      JSON.parse(
+        fs.readFileSync(path.join(ext, "manifest.json")),
+      ).optional_host_permissions.includes("http://*/*"),
+    );
+    assert(await p.isHidden("#send"));
+    assert(
+      await p.evaluate(() => {
+        try {
+          localOrigin("https://*.example.org");
+          return false;
+        } catch {
+          return true;
+        }
+      }),
+    );
+
     await p.setInputFiles("#file", path.join(tmp, "label.png"));
     await p.locator("body.ready").waitFor();
+    await p
+      .locator("#scan")
+      .filter({ hasText: /readable/ })
+      .waitFor();
+    assert(await p.evaluate(() => canvas.height > canvas.width));
+    console.log("Barcode reader passed");
+    const screenshot = await p.evaluate(() => {
+      const c = document.createElement("canvas");
+      c.width = 1200;
+      c.height = 1500;
+      const g = c.getContext("2d");
+      g.fillStyle = "#252933";
+      g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(canvas, 160, 100, 864, 1296);
+      return c.toDataURL();
+    });
+    await p.evaluate(
+      (data) => show({ data, select: true, kind: "Screen selection" }),
+      screenshot,
+    );
+    await p.locator("#accept").waitFor();
+    assert(await p.isDisabled("#print"));
+    await p.click("#accept");
+    await p
+      .locator("#scan")
+      .filter({ hasText: /2 barcodes readable/ })
+      .waitFor();
+    assert(
+      await p.evaluate(
+        () =>
+          Math.abs(canvas.width - 864) < 14 &&
+          Math.abs(canvas.height - 1296) < 14,
+      ),
+    );
+    console.log("Screenshot detection and confirmation passed");
+    await p.setInputFiles("#file", sheet);
+    await p.locator("#accept").waitFor();
+    await p.click("#accept");
+    await p
+      .locator("#scan")
+      .filter({ hasText: /2 barcodes readable/ })
+      .waitFor();
+    if (process.env.STORE_SCREENSHOT) {
+      await p.mouse.move(0, 0);
+      await p.screenshot({
+        path: path.join(
+          path.dirname(process.env.STORE_SCREENSHOT),
+          "offline.png",
+        ),
+      });
+    }
+    const localDownload = p.waitForEvent("download");
+    await p.click("#save");
+    await (await localDownload).saveAs(path.join(tmp, "offline.pdf"));
+    for (const carrier of ["UPS", "USPS", "DHL", "FedEx"]) {
+      await p.setInputFiles("#file", path.join(tmp, carrier + ".png"));
+      await p
+        .locator("#scan")
+        .filter({ hasText: carrier + " likely" })
+        .waitFor();
+      assert(!/\d{8}/.test(await p.locator("#scan").innerText()));
+    }
+    console.log("Four synthetic carrier checks passed");
+    assert.deepEqual(network, []);
+    console.log("Standalone PDF detection passed without network traffic");
+    const source = fs.readFileSync(path.join(ext, "worker.js"), "utf8");
+    const read = source.slice(
+      source.indexOf("function readLabel"),
+      source.indexOf("// One-use"),
+    );
+    const png = fs.readFileSync(path.join(tmp, "label.png")).toString("base64");
+    for (const [host, desc, shop] of [
+      ["walmart.com", "carrier-label", "Walmart"],
+      ["target.com", "ship-label", "Target"],
+      ["ebay.com", "postage-label", "eBay"],
+    ]) {
+      const preview = await stock.newPage();
+      await preview.route("**/*", (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body:
+            '<img data-testid="' +
+            desc +
+            '" src="data:image/png;base64,' +
+            png +
+            '">',
+        }),
+      );
+      await preview.goto("https://www." + host + "/test");
+      await preview.addScriptTag({ content: read });
+      const result = await preview.evaluate(() => [
+        readLabel(false)?.kind,
+        readLabel(false, document.images[0].src)?.kind,
+      ]);
+      assert.deepEqual(result, [shop + " label", "Selected image"]);
+      await preview.close();
+    }
+    console.log("Synthetic retailer and selected image checks passed");
+    for (const width of [375, 1280]) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.goto(
+        require("node:url").pathToFileURL(
+          path.resolve(__dirname, "../companion-site/index.html"),
+        ).href,
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      if (width === 1280 && process.env.STORE_SCREENSHOT)
+        await p.screenshot({
+          path: path.join(
+            path.dirname(process.env.STORE_SCREENSHOT),
+            "site.png",
+          ),
+        });
+      await p.click('a[href="privacy.html"]');
+      await p.getByText("Contact", { exact: true }).waitFor();
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
     assert.deepEqual(
       await sw.evaluate(async () =>
         Object.keys(await chrome.storage.local.get(null)),
@@ -60,6 +225,11 @@ const fs = require("node:fs"),
         path: path.join(path.dirname(process.env.STORE_SCREENSHOT), "tile.png"),
       });
     }
+  } catch (e) {
+    for (const page of stock.pages())
+      if (page.url().includes("preview.html"))
+        console.log(await page.locator("aside").innerText());
+    throw e;
   } finally {
     await stock.close();
   }
@@ -170,6 +340,10 @@ const fs = require("node:fs"),
     view.once("dialog", (d) => d.accept());
     await view.click("#send");
     await view.getByText("LabelForge result").waitFor();
+    await view
+      .locator("#scan")
+      .filter({ hasText: /readable/ })
+      .waitFor();
     if (process.env.STORE_SCREENSHOT) {
       await view.evaluate(() => {
         document.activeElement.blur();
@@ -194,9 +368,14 @@ const fs = require("node:fs"),
     });
     await view.emulateMedia({ media: "screen" });
     await view.setInputFiles("#file", sheet);
-    await view.getByText("PDF ready").waitFor();
+    await view.getByText(/PDF · Page 1 of 2/i).waitFor();
+    await view.locator("#accept").waitFor();
+    await view.click("#next");
+    await view.getByText(/PDF · Page 2 of 2/i).waitFor();
+    await view.click("#prev");
+    await view.getByText(/PDF · Page 1 of 2/i).waitFor();
     view.once("dialog", (d) => d.accept());
-    await view.click("#send");
+    await view.click("#whole");
     await view.getByText("LabelForge result").waitFor();
     await view.click("#clear");
     assert.equal(await view.locator("canvas").evaluate((c) => c.width), 0);

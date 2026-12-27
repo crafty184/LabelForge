@@ -85,6 +85,16 @@ with tempfile.TemporaryDirectory() as folder:
         with pdf.open(sample) as doc:
             data = doc.extract_image(doc[0].get_images()[0][0])
             (server.STATE / "label.png").write_bytes(data["image"])
+        for carrier, code in [
+            ("UPS", "1Z" + "0" * 16),
+            ("USPS", "94" + "0" * 20),
+            ("DHL", "JJD" + "0" * 18),
+            ("FedEx", "96" + "0" * 32),
+        ]:
+            barcode_image = barcode(code)
+            fixture = Image.new("L", (1200, 1800), 255)
+            fixture.paste(barcode_image, ((1200 - barcode_image.width) // 2, 650))
+            fixture.save(server.STATE / (carrier + ".png"))
         with server.db() as db:
             db.execute("UPDATE prefs SET days=30, learning=1")
             before = [row for row in db.iterdump() if "sqlite_sequence" not in row]
@@ -107,14 +117,16 @@ with tempfile.TemporaryDirectory() as folder:
                     row for row in db.iterdump() if "sqlite_sequence" not in row
                 ] == before
                 assert not list(server.STATE.glob("*.label"))
-            for output in ["output.pdf", "print.pdf"]:
+            for output in ["output.pdf", "print.pdf", "offline.pdf"]:
                 with pdf.open(server.STATE / output) as doc:
                     assert len(doc) == 1 and doc[0].rect == pdf.Rect(0, 0, 288, 432)
                     rendered = doc[0].get_pixmap(dpi=203, colorspace=pdf.csGRAY)
                     img = Image.frombytes(
                         "L", (rendered.width, rendered.height), rendered.samples
                     )
-                    assert {code.text for code in zxingcpp.read_barcodes(img)} == {
+                    decoded = zxingcpp.read_barcodes(img)
+                    assert {code.rotation for code in decoded} == {0}, output
+                    assert {code.text for code in decoded} == {
                         "ROUTE123",
                         "SYNTHETIC001",
                     }
