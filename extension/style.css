@@ -124,6 +124,7 @@ button:disabled {
   cursor: default;
 }
 aside > button,
+#help > button,
 input {
   width: 100%;
   margin: 5px 0;

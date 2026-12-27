@@ -6,8 +6,8 @@ Status on December 27, 2026. Start here before changing the project with a new m
 
 | Part | Version | Where it is |
 | --- | --- | --- |
-| LabelForge server and web app | 0.7.1 | On `main`, pinned in both update feeds. Installed copies can update. The GitHub release may still need publishing, see [open items](#open-items) |
-| Companion extension | 0.8.2 | Source on `main`. ZIPs are built on demand and are not attached to releases |
+| LabelForge server and web app | 0.7.1 | On `main`, pinned in both update feeds. Installed copies can update. [Released](https://github.com/crafty184/LabelForge/releases/tag/v0.7.1) on GitHub |
+| Companion extension | 0.8.3 | Source on `main`. ZIPs are built on demand and are not attached to releases |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
 
@@ -22,6 +22,13 @@ The two versions are independent. A server release does not ship the extension, 
 | `install.sh`, `install/`, `ct/` | Installers, guest updater and generated release pins |
 | `tools/` | Release pinning, extension packaging and dependency audit |
 | `tests/` | See [how to run them](../CONTRIBUTING.md#run-locally) |
+
+## What changed in Companion 0.8.3
+
+Based on the first real setup and Amazon print, which both worked.
+
+- **Finish screen.** Connecting ends on `#ready`, with an arrow to the toolbar icon, three steps and a button to close the tab. Pinning instructions show only while the icon is not pinned.
+- **Server buttons.** "Parse with LabelForge" appeared even when the label was already found, where it had nothing to do. The buttons are now named for what they do and hidden once the label is found. `found` in `preview.js` tracks this. A manual crop brings them back. If the server returns the same crop, the preview keeps the original pixels, because the server resamples to 300 dpi. `unchanged` in `parse.js` decides this from the returned box and angle.
 
 ## What changed in 0.7.1 and Companion 0.8.2
 
@@ -54,14 +61,13 @@ Follow the [release checks](../CONTRIBUTING.md#release-checks). Three details ar
 
 Automated tests use synthetic labels and Chromium. These still need a person:
 
-- Chrome's real permission prompts, for connecting a server and for **Load original PDF**. The tests simulate the answers.
-- Live Amazon, Walmart, Target and eBay pages.
+- Chrome's real permission prompt for **Load original PDF**. The tests simulate the answer. Connecting a server has been confirmed by hand.
+- Live Walmart, Target and eBay pages. Amazon has been confirmed by hand.
 - One physical 4 × 6″ print.
 - An upgrade on a real Proxmox guest and on a Mac.
 
 ## Open items
 
-- **Publish the v0.7.1 GitHub release** if [the releases page](https://github.com/crafty184/LabelForge/releases) does not list it. Target the pin commit `09580c6f4981`, not a later one. Until then the app's **Source code** link returns 404.
 - **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `540f648` as v0.7.0 would repair it.
 - **Chrome Web Store.** The extension has not been submitted as part of this work. Work through the [publishing guide](extension/publishing.md) and the [security review](extension/review.md) first.
 - **Pillow advisory.** The dependency audit reports one reviewed advisory. See [SECURITY.md](../SECURITY.md).

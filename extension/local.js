@@ -18,7 +18,6 @@ function closeSheet() {
   sheetTask?.destroy().catch(() => {});
   sheetTask = renderTask = sheet = null;
   $("pages").hidden = true;
-  $("whole").hidden = true;
 }
 function miniature(source, limit) {
   const scale = Math.min(1, limit / Math.max(source.width, source.height));
@@ -248,6 +247,7 @@ async function renderPage(number) {
       img,
       kind: "PDF · Page " + number + " of " + sheet.numPages,
       select: !native,
+      found: native,
       carrier: pdfCarrier(text),
     };
     $("pages").hidden = sheet.numPages === 1;

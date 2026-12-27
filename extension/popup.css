@@ -13,6 +13,45 @@ body {
 .tab {
   background: #f8f8f5;
 }
+.tab nav {
+  display: none;
+}
+#ready button {
+  margin-top: 8px;
+}
+#pointer {
+  color: #a63610;
+}
+#pointer div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+#pointer svg {
+  display: none;
+  width: 84px;
+  fill: none;
+  stroke: #fa6737;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* With room beside the card, point at the toolbar itself. */
+@media (min-width: 1000px) {
+  #pointer {
+    position: fixed;
+    top: 12px;
+    right: 84px;
+    width: 230px;
+  }
+  #pointer svg {
+    display: block;
+    margin-left: auto;
+  }
+}
 header {
   height: 58px;
   padding: 0 18px;

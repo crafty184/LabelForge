@@ -4,7 +4,7 @@ function say(text) {
   status.textContent = text;
   if (text) status.scrollIntoView({ block: "nearest" });
 }
-const setupTab = location.hash === "#setup";
+const setupTab = ["#setup", "#ready"].includes(location.hash);
 document.documentElement.classList.toggle("tab", setupTab);
 // Accept what people paste: no scheme, a trailing slash or a page path.
 function typedOrigin(value) {
@@ -40,7 +40,7 @@ async function load() {
     : "No server needed. No label history.";
   $("serverInfo").textContent =
     server ||
-    "Optional. Print locally without an account or connect for server processing.";
+    "Optional. Amazon and most labels print without it. A server helps find labels the extension cannot.";
   $("configure").textContent = server
     ? "Manage connection"
     : "Connect a server";
@@ -125,6 +125,7 @@ async function connect(save) {
       )
         await chrome.permissions.remove(access(previous.server));
       await load();
+      showStep("ready");
     }
     say(
       (save ? "Connected to " : "Test successful · ") +
@@ -155,7 +156,6 @@ async function runConnection(save) {
 $("address").oninput = () =>
   chrome.storage.session.set({ draft: $("address").value });
 $("configure").onclick = async () => {
-  if (setupTab) return show("setup");
   const url = chrome.runtime.getURL("settings.html#setup");
   // Return to a setup tab that is already open instead of starting over.
   const [open] = await chrome.runtime.getContexts({
@@ -239,5 +239,21 @@ async function toolbar() {
     say("Reopen LabelForge on the page you want to capture.");
   };
 }
-if (setupTab) show("setup");
+// The address tells the dropdown whether this tab is still on the setup form.
+function showStep(id) {
+  history.replaceState(null, "", "#" + id);
+  show(id);
+  if (id === "ready") {
+    pinned();
+    document.querySelector("#ready h1").focus();
+  }
+}
+async function pinned() {
+  $("pin").hidden = (await chrome.action.getUserSettings()).isOnToolbar;
+}
+chrome.action.onUserSettingsChanged.addListener(pinned);
+$("edit").onclick = () => showStep("setup");
+$("done").onclick = async () =>
+  chrome.tabs.remove((await chrome.tabs.getCurrent()).id);
+if (setupTab) showStep(location.hash.slice(1));
 else toolbar();

@@ -68,6 +68,7 @@ function readLabel(amazon, selectedURL) {
       return {
         data,
         carrier,
+        found: !selectedURL,
         kind: selectedURL
           ? "Selected image"
           : amazon

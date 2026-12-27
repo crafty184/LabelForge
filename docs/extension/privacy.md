@@ -1,6 +1,6 @@
 # LabelForge Companion privacy policy
 
-December 27, 2026 · Companion 0.8.2
+December 27, 2026 · Companion 0.8.3
 
 LabelForge Companion prepares shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The extension has no developer-operated backend, analytics, advertising, telemetry or data sales.
 
@@ -14,7 +14,7 @@ You can open a local PDF or image. PDF rendering, crop detection, barcode readin
 
 **Load original PDF** asks before requesting a document from its website. If needed, Chrome first asks you to allow access to that site. The extension removes newly granted access after the request. The request includes the document URL and omits cookies and referrer information. The source website may log that request.
 
-**Test connection** and **Connect** send your device API key to the server you choose. **Parse with LabelForge** sends only the displayed label as a PNG after confirmation. **Parse entire PDF on server** requires separate confirmation and sends the full original file, including other pages and embedded metadata. The device API key accompanies both operations. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
+**Test connection** and **Connect** send your device API key to the server you choose. **Find the label in this image** sends only the displayed label as a PNG after confirmation. **Search the whole PDF** requires separate confirmation and sends the full original file, including other pages and embedded metadata. The device API key accompanies both operations. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
 
 Use a trusted server. The store build requires HTTPS for network servers. The self-hosted build also allows private LAN HTTP, which exposes the key and contents in transit. Both support local HTTP on this computer. The extension never requests archiving or learning writes. The server may apply existing layout profiles. Its operator controls server software, logs and backups.
 

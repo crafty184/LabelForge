@@ -170,7 +170,7 @@ const fs = require("node:fs"),
         fs.readFileSync(path.join(ext, "manifest.json")),
       ).optional_host_permissions.includes("http://*/*"),
     );
-    assert(await p.isHidden("#send"));
+    assert(await p.isHidden("#help"));
     assert(
       await p.evaluate(() => {
         try {
@@ -425,6 +425,19 @@ const fs = require("node:fs"),
     await settings.click("form button.primary");
     await settings.getByText(/Connected to LabelForge v/).waitFor();
     assert.equal(await settings.inputValue("#key"), "");
+    // Finishing setup points at the toolbar icon.
+    await settings.getByText(/click this icon up/).waitFor();
+    await settings.getByText("You can now close this tab.").waitFor();
+    await settings.locator("#pin").waitFor();
+    assert(await settings.isHidden("#setup"));
+    if (process.env.SETUP_SHOTS)
+      await settings.screenshot({ path: process.env.SETUP_SHOTS + "/ready.png" });
+    const finished = await ctx.newPage();
+    await finished.goto(base + "settings.html#ready");
+    const gone = finished.waitForEvent("close");
+    await finished.click("#done").catch(() => {});
+    await gone;
+    await settings.click("#edit");
     assert.deepEqual(
       await worker.evaluate(async () =>
         Object.keys(await chrome.storage.local.get(null)),
@@ -440,6 +453,7 @@ const fs = require("node:fs"),
       ),
       [],
     );
+    await settings.click("#edit");
     await settings.uncheck("#remember");
     await settings.click("form button.primary");
     await settings
@@ -453,10 +467,17 @@ const fs = require("node:fs"),
       [],
     );
     console.log("Device registration and connection passed");
-    await settings.click('[data-view="settings"]');
-    await settings.click("#toggle");
-    await settings.getByText("Disable Amazon button").waitFor();
-    await settings.click("#configure");
+    // A finished tab is not mistaken for one still on the form.
+    const menu = await ctx.newPage();
+    await menu.goto(base + "settings.html");
+    await menu.click('[data-view="settings"]');
+    await menu.click("#toggle");
+    await menu.getByText("Disable Amazon button").waitFor();
+    const manage = ctx.waitForEvent("page");
+    await menu.click("#configure").catch(() => {});
+    const managed = await manage;
+    await managed.locator("#setup").waitFor();
+    await managed.close();
     const png = fs.readFileSync(path.join(tmp, "label.png")).toString("base64");
     await ctx.route("https://www.amazon.com/**", (route) =>
       route.fulfill({
@@ -505,15 +526,46 @@ const fs = require("node:fs"),
       await view.locator("canvas").evaluate((c) => [c.width, c.height]),
       [864, 1296],
     );
+    // Nothing to ask a server for once the label itself is showing.
+    assert(await view.isHidden("#help"));
+    if (process.env.SETUP_SHOTS)
+      await view.screenshot({ path: process.env.SETUP_SHOTS + "/amazon.png" });
+    await view.evaluate(
+      (data) => show({ data, kind: "Local image" }),
+      "data:image/png;base64," + png,
+    );
+    await view.locator("#help").waitFor();
+    if (process.env.SETUP_SHOTS)
+      await view.screenshot({ path: process.env.SETUP_SHOTS + "/help.png" });
+    // The barcode check turns this upside-down sample upright first.
+    await view
+      .locator("#scan")
+      .filter({ hasText: /readable/ })
+      .waitFor();
     view.once("dialog", (d) => d.dismiss());
     await view.click("#send");
     assert.equal(
       await view.innerText("#kind").then((x) => x.toLowerCase()),
-      "amazon mailing label",
+      "local image",
     );
     view.once("dialog", (d) => d.accept());
     await view.click("#send");
-    await view.getByText("LabelForge result").waitFor();
+    await view.getByText(/agrees with this crop/).waitFor();
+    assert(await view.isHidden("#help"));
+    assert.deepEqual(
+      await view.locator("canvas").evaluate((c) => [c.width, c.height]),
+      [864, 1296],
+    );
+    // An upside-down label is a real change.
+    await view.evaluate(() => {
+      draw(copy(), 0, 0, canvas.width, canvas.height, 180);
+      found = false;
+      controls();
+    });
+    view.once("dialog", (d) => d.accept());
+    await view.click("#send");
+    await view.getByText(/server cropped the label/).waitFor();
+    await view.getByText("Found by your server").waitFor();
     await view
       .locator("#scan")
       .filter({ hasText: /readable/ })
@@ -550,7 +602,8 @@ const fs = require("node:fs"),
     await view.getByText(/PDF · Page 1 of 2/i).waitFor();
     view.once("dialog", (d) => d.accept());
     await view.click("#whole");
-    await view.getByText("LabelForge result").waitFor();
+    await view.getByText("Found by your server").waitFor();
+    await view.getByText(/server cropped the label/).waitFor();
     await view.click("#clear");
     assert.equal(await view.locator("canvas").evaluate((c) => c.width), 0);
     await view.clock.install();
@@ -558,16 +611,16 @@ const fs = require("node:fs"),
       (data) => show({ data, select: true, kind: "Screen selection" }),
       "data:image/png;base64," + png,
     );
-    assert(await view.isDisabled("#send"));
+    assert(await view.isHidden("#send"));
     assert(await view.isDisabled("#print"));
     const box = await view.locator("canvas").boundingBox();
     await view.mouse.move(box.x + 10, box.y + 10);
     await view.mouse.down();
     await view.mouse.move(box.x + box.width - 10, box.y + box.height - 10);
     await view.mouse.up();
-    assert(await view.isEnabled("#send"));
+    assert(await view.isVisible("#send"));
     await view.click("#reset");
-    assert(await view.isDisabled("#send"));
+    assert(await view.isHidden("#send"));
     await view.clock.fastForward(301000);
     assert.equal(await view.locator("canvas").evaluate((c) => c.width), 0);
     await view.reload();
@@ -587,6 +640,7 @@ const fs = require("node:fs"),
     app.on("dialog", (d) => d.accept());
     await app.getByText("Revoke", { exact: true }).click();
     await app.locator("#deviceList .row").waitFor({ state: "detached" });
+    await settings.click("#edit");
     await settings.click("#test");
     await settings.getByText(/Check the device key/).waitFor();
     await settings.click("#remove");

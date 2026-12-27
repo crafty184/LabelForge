@@ -103,5 +103,12 @@ async function parseInApp(server, blob, signal) {
     labels[0].png.length > 28000000
   )
     throw Error("Invalid label image from server.");
-  return { count: 1, png: labels[0].png, ready: labels[0].ready };
+  const { png, ready, box, angle } = labels[0];
+  // The whole image without a turn means the crop was already right.
+  const unchanged =
+    angle === 0 &&
+    Array.isArray(box) &&
+    box.length === 4 &&
+    box.every((v, i) => Math.abs(v - (i < 2 ? 0 : 1)) < 0.01);
+  return { count: 1, png, ready, unchanged };
 }

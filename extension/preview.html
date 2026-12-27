@@ -37,9 +37,16 @@
       <p role="status" id="notice"></p>
       <button class="primary" id="print" disabled>Print 4 × 6″</button>
       <button id="save" disabled>Download PDF</button>
-      <button id="send" disabled>Parse with LabelForge</button>
-      <button id="whole" hidden>Parse entire PDF on server</button
-      ><small id="destination"></small>
+      <div id="help" hidden>
+        <hr />
+        <b>Label not cropped right?</b>
+        <p>
+          Your LabelForge server can find the label, crop it and turn it upright.
+        </p>
+        <button id="send">Find the label in this image</button>
+        <button id="whole">Search the whole PDF</button
+        ><small id="destination"></small>
+      </div>
       <hr />
       <button id="original" hidden>Load original PDF</button>
       <button id="choose">Choose PDF or image</button>

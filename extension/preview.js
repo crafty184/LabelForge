@@ -10,7 +10,9 @@ let deadline = 0,
   pdfURL,
   expiry,
   request,
-  server;
+  server,
+  // The label itself is showing, so there is nothing left for a server to find.
+  found = false;
 function say(message) {
   $("notice").textContent = message;
 }
@@ -30,9 +32,7 @@ function controls() {
     if (id === "choose" || id === "original") $(id).disabled = !!request;
     else if (request) $(id).disabled = true;
   }
-  $("send").disabled = !!request || !ready;
-  $("whole").hidden = !(sourcePDF && server);
-  $("whole").disabled = !!request || !original;
+  offerHelp();
   $("pages").inert = !!request;
   if (sheet) {
     $("prev").disabled = pageIndex <= 1 || !original;
@@ -60,6 +60,13 @@ function controls() {
     say(
       "Drag around the entire label, including its white border. Only your selection can be sent or printed.",
     );
+}
+function offerHelp() {
+  $("send").hidden = !!selecting;
+  $("whole").hidden = !sourcePDF;
+  $("send").disabled = $("whole").disabled = !!request;
+  $("help").hidden =
+    !server || !original || found || ($("send").hidden && $("whole").hidden);
 }
 function clear() {
   deadline = 0;
@@ -91,6 +98,7 @@ function reset() {
   const { img, select, kind } = original;
   $("kind").textContent = kind;
   selecting = select;
+  found = !!original.found;
   const angle = !select && img.naturalWidth > img.naturalHeight ? 90 : 0;
   draw(img, 0, 0, img.naturalWidth, img.naturalHeight, angle);
   controls();
@@ -105,7 +113,13 @@ async function show(job) {
   if (img.naturalWidth * img.naturalHeight > 25000000) throw Error();
   clear();
   idle();
-  original = { img, select: job.select, kind: job.kind, carrier: job.carrier };
+  original = {
+    img,
+    select: job.select,
+    kind: job.kind,
+    carrier: job.carrier,
+    found: job.found,
+  };
   pdfURL = job.pdf;
   reset();
 }
@@ -159,11 +173,11 @@ canvas.onpointerup = (e) => {
   if (start && e.isPrimary) applyCrop(rect(e));
 };
 $("accept").onclick = () => {
-  if (suggestion) applyCrop(suggestion);
+  if (suggestion) applyCrop(suggestion, true);
 };
 $("next").onclick = () => renderPage(pageIndex + 1);
 $("prev").onclick = () => renderPage(pageIndex - 1);
-function applyCrop(box) {
+function applyCrop(box, detected = false) {
   const [x, y, w, h] = box.map((v, i) =>
     Math.round(v * (i % 2 ? canvas.height : canvas.width)),
   );
@@ -172,6 +186,7 @@ function applyCrop(box) {
   if (Math.min(w, h) < 40) return say("Select a larger area.");
   draw(copy(), x, y, w, h, w > h ? 90 : 0);
   selecting = false;
+  found = detected;
   controls();
   scan(true);
 }
@@ -289,13 +304,12 @@ function openSettings() {
 $("settings").onclick = openSettings;
 async function destination() {
   server = (await connection())?.server;
-  $("whole").hidden = !(sourcePDF && server);
-  $("send").hidden = !server;
+  offerHelp();
   $("destination").textContent = server
     ? "Send to " +
       server +
       (server.startsWith("http:") ? " · unencrypted HTTP" : " · HTTPS")
-    : "Local mode · No server needed";
+    : "";
 }
 chrome.storage.onChanged.addListener(destination);
 $("send").onclick = () => send(false);
@@ -311,15 +325,15 @@ async function send(entire) {
         " to " +
         server +
         (server.startsWith("http:")
-          ? " for parsing over unencrypted HTTP?"
-          : " for parsing over HTTPS?"),
+          ? " over unencrypted HTTP to find the label?"
+          : " over HTTPS to find the label?"),
     )
   )
     return;
   stopScan();
   const current = (request = new AbortController());
   controls();
-  say("Checking for one shipping label…");
+  say("Your server is looking for the label…");
   try {
     const result = await parseInApp(
       server,
@@ -336,15 +350,21 @@ async function send(entire) {
           ? "Multiple labels found. Select one area or use the web app."
           : "No label detected. Check the crop or try a higher resolution.",
       );
-    await show({
-      data: "data:image/png;base64," + result.png,
-      kind: "LabelForge result",
-    });
-    if (!result.ready)
-      say("Review the crop and rotation carefully before printing.");
+    const data = "data:image/png;base64," + result.png;
+    const same = !entire && result.unchanged;
+    // Keep the original pixels rather than a resampled copy of the same crop.
+    if (same) found = true;
+    else await show({ data, kind: "Found by your server", found: true });
+    say(
+      !result.ready
+        ? "Your server is not sure about this label. Review the crop and rotation carefully before printing."
+        : same
+          ? "Your server agrees with this crop, so nothing was changed."
+          : "Your server cropped the label and set it upright. Check it before printing.",
+    );
   } catch (err) {
     if (!current.signal.aborted)
-      say(err.message || "Could not parse this label.");
+      say(err.message || "Could not find the label.");
   } finally {
     if (request === current) {
       const message = $("notice").textContent;

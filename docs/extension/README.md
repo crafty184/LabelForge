@@ -1,6 +1,6 @@
 # LabelForge Companion for Chrome
 
-Open a PDF, capture a shipping label or right-click an image. Companion 0.8.2 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
+Open a PDF, capture a shipping label or right-click an image. Companion 0.8.3 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
 
 ## Install
 
@@ -22,17 +22,19 @@ Select **Print 4 × 6″**, your thermal printer, actual size and no margins. Tu
 
 ## Optional server parsing
 
-Connect only if you want to use server-side detection. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The self-hosted ZIP also accepts private LAN HTTP.
+Most people do not need this. Amazon labels, and any label you can outline yourself, print without a server. Connect one if you want help with labels the extension cannot find or crop. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The self-hosted ZIP also accepts private LAN HTTP.
 
 1. In the LabelForge 0.7.0 or newer web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. The server address and key stay on screen, each with a Copy button, until you click **Done** or close the page. The key cannot be shown again because only a digest is stored on the server.
 2. In the toolbar dropdown choose **Settings → Connect a server**. This opens a tab that stays open while you copy from LabelForge. Paste the server address, including the port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
-3. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting.
+3. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting. The last screen shows where to find the toolbar icon. You can then close the tab.
 4. To remove a device, **Disconnect** in the extension and **Revoke** its key on the server. Disconnect clears the local connection. Revoking prevents future use of a copied key. Disabling the server API revokes every key.
 
 ### Send a label
 
-- For a displayed label or selected crop, **Parse with LabelForge** sends the displayed crop as a PNG after confirmation. The result replaces the preview. Local printing and cropping need no server.
-- **Parse entire PDF on server** sends every page and any embedded metadata. Use this only if you intend to share the full document with your server. The companion shows one detected label. Use the web app for batches.
+The preview offers these under **Label not cropped right?** when the extension has not already found the label. They stay hidden for a label it recognized.
+
+- **Find the label in this image** sends the displayed crop as a PNG after confirmation. Your server finds the label, crops it and turns it upright. If the result matches what you already have, the preview keeps its original pixels and says so. Otherwise the result replaces it. Local printing and cropping need no server.
+- **Search the whole PDF** sends every page and any embedded metadata. Use this only if you intend to share the full document with your server. The companion shows one detected label. Use the web app for batches.
 - **Clear preview**, close the tab or let it time out after five minutes of inactivity. Disable the Amazon button separately and reload open pages.
 
 [API reference](api.md) · [Privacy policy](privacy.md) · [Build and store submission](publishing.md) · [LabelForge](../../README.md)

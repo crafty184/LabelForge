@@ -63,17 +63,17 @@
         <hr />
         <h1>LabelForge server</h1>
         <p id="serverInfo">
-          Optional. Print locally without an account or connect for server
-          processing.
+          Optional. Amazon and most labels print without it. A server helps find
+          labels the extension cannot.
         </p>
         <button id="configure">Connect a server</button>
       </section>
       <section id="setup" hidden>
         <h1>Connect to LabelForge</h1>
         <p>
-          In LabelForge open <b>Settings → Security</b>, enable the API and
-          generate a key. Copy the address and key here. This tab stays open
-          while you switch between them.
+          You only do this once. In your LabelForge web app open
+          <b>Settings → Security</b>, enable the API and generate a key. Then
+          paste the address and key here. This tab stays open while you switch.
         </p>
         <form autocomplete="off">
           <label for="address">Server address</label>
@@ -108,6 +108,33 @@
           </div>
           <button type="button" id="remove" hidden>Disconnect</button>
         </form>
+      </section>
+      <section id="ready" hidden>
+        <h1 tabindex="-1">You’re all set</h1>
+        <div id="pointer">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <path d="M8 54C34 54 46 38 46 8M32 22 46 6 57 24" />
+          </svg>
+          <div>
+            <img src="48.png" alt="LabelForge icon" />
+            <b
+              >When you want to print a shipping label, click this icon up
+              here.</b
+            >
+          </div>
+        </div>
+        <p id="pin" hidden>
+          <b>Can’t see the icon?</b> Click the puzzle piece at the top right of
+          Chrome, then the pin next to LabelForge.
+        </p>
+        <ol>
+          <li>Open the page that shows your shipping label.</li>
+          <li>Click the LabelForge icon in the toolbar.</li>
+          <li>Check the preview and print.</li>
+        </ol>
+        <p><b>You can now close this tab.</b></p>
+        <button id="done" class="primary">Close this tab</button>
+        <button id="edit">Connection settings</button>
       </section>
       <p role="status"></p>
     </main>
