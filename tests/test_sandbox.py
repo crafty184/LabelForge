@@ -10,6 +10,7 @@ import pymupdf
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = """
 import os, socket, subprocess, sys
+import encodings.idna  # Connecting loads this, which would hide the network check.
 sys.path.insert(0, sys.argv[1])
 import worker
 target = sys.argv[2]
