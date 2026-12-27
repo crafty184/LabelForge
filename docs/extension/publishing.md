@@ -28,7 +28,7 @@ The extension and the server are released separately in this repository. Server 
 1. Update the version in `extension/manifest.json`, add a matching heading at the top of `extension/CHANGELOG.md` and update the version and both download links in the [install guide](README.md). The packager stops if these differ.
 2. Build and test both ZIPs, then push to `main`.
 3. Create a GitHub release at that commit with the tag `extension-v` plus the version. Use the changelog entry as the notes and attach the ZIP without `-store`.
-4. Clear **Set as the latest release**, so that the server release stays the latest.
+4. For the release label, choose **None**, not **Latest** or **Pre-release**, so that the server release stays the latest.
 
 ## Listing text
 
