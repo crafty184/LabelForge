@@ -1,0 +1,67 @@
+# Maintainer handoff
+
+Status on December 27, 2026. Start here before changing the project with a new maintainer or AI assistant, and update this page when the status changes.
+
+## Current state
+
+| Part | Version | Where it is |
+| --- | --- | --- |
+| LabelForge server and web app | 0.7.1 | On `main`, pinned in both update feeds. Installed copies can update. The GitHub release may still need publishing, see [open items](#open-items) |
+| Companion extension | 0.8.2 | Source on `main`. ZIPs are built on demand and are not attached to releases |
+
+The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
+
+## Where things live
+
+| Path | Purpose |
+| --- | --- |
+| `server.py`, `access.py` | Web service, [processing API](extension/api.md), device keys and [access policy](access.md) |
+| `worker.py` | Short-lived restricted process that reads PDFs, finds labels and renders them |
+| `web/` | Web app |
+| `extension/` | Chrome extension. `settings.*` is the dropdown and setup tab, `preview.*` the print page, `worker.js` page capture, `scan.js` barcode reading |
+| `install.sh`, `install/`, `ct/` | Installers, guest updater and generated release pins |
+| `tools/` | Release pinning, extension packaging and dependency audit |
+| `tests/` | See [how to run them](../CONTRIBUTING.md#run-locally) |
+
+## What changed in 0.7.1 and Companion 0.8.2
+
+- **Connecting the extension.** Setup used to run in the toolbar dropdown, which Chrome closes on any click away. The web app also erased a new key after two minutes or on leaving its panel, so the two could not be used together. **Connect a server** now opens `settings.html#setup` in a tab, or returns to the one already open. A typed address is kept as `draft` in session storage until connecting or disconnecting. Addresses can be pasted without a scheme or with a path.
+- **New API keys** stay visible until **Done**, or until the key is revoked or the page is closed or reloaded. **Generate API key** is disabled meanwhile so an unsaved key is not replaced. Copy buttons fall back to `execCommand`, because browsers offer no clipboard API on plain HTTP LAN addresses.
+- **Load original PDF** asks Chrome for access to that one site and removes newly granted access afterward. Without a grant, the browser's cross-origin rules blocked most sites.
+- **USPS hint** accepts barcodes with a 420 + ZIP prefix. The reader returns these as `(420)90210(92)…`, not as plain digits.
+- **Framed labels** keep their original pixels when an unfilled rectangle surrounds the image. A line crossing the label still forces rendering.
+- **Uploaded images** follow the camera rotation tag.
+
+## Decisions to keep
+
+- Do not move setup back into the dropdown. The web app's key panel must also survive changing tabs and closing Settings. `tests/companion.cjs` covers both.
+- Local printing works without a server or account. Every transfer to a server needs confirmation.
+- The extension installs with no site access. Request one site at a time, from a click.
+- The store build allows plain HTTP only on the same computer. The self-hosted build also allows private LAN addresses. Test both ZIPs.
+- The PDF worker blocks opening files after startup on Linux. Load anything it imports lazily in `warm_up()`.
+- After editing `docs/extension/privacy.md`, run `python3 tools/companion/site.py`. CI fails if the generated pages differ.
+
+## Releasing
+
+Follow the [release checks](../CONTRIBUTING.md#release-checks). Three details are easy to miss:
+
+- Installed copies see an update as soon as the pin commit reaches `main`, before a GitHub release exists. Publish promptly, or the app's **Source code** link returns 404.
+- The pin commit must directly follow the payload commit on `main`. Merge a pull request first and pin afterward. Do not pin inside the pull request, because merging can change the commit it refers to.
+- Claude Code cloud sessions cannot create GitHub releases. Publish from the GitHub website or your own computer.
+- Publish before pushing anything else. `tools/release.py` only accepts the pin commit as the tip of `main`.
+
+## Not tested
+
+Automated tests use synthetic labels and Chromium. These still need a person:
+
+- Chrome's real permission prompts, for connecting a server and for **Load original PDF**. The tests simulate the answers.
+- Live Amazon, Walmart, Target and eBay pages.
+- One physical 4 × 6″ print.
+- An upgrade on a real Proxmox guest and on a Mac.
+
+## Open items
+
+- **Publish the v0.7.1 GitHub release** if [the releases page](https://github.com/crafty184/LabelForge/releases) does not list it. Target the pin commit `09580c6f4981`, not a later one. Until then the app's **Source code** link returns 404.
+- **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `540f648` as v0.7.0 would repair it.
+- **Chrome Web Store.** The extension has not been submitted as part of this work. Work through the [publishing guide](extension/publishing.md) and the [security review](extension/review.md) first.
+- **Pillow advisory.** The dependency audit reports one reviewed advisory. See [SECURITY.md](../SECURITY.md).

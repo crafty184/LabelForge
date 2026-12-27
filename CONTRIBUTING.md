@@ -2,6 +2,8 @@
 
 Use [issues](https://github.com/crafty184/LabelForge/issues/new/choose) for bugs and feature requests. For vulnerabilities follow [SECURITY.md](SECURITY.md).
 
+Maintainers should read the [handoff notes](docs/handoff.md) for the current status, design decisions and open items.
+
 ## Keep shipping data private
 
 Use generated examples. Never attach real PDFs, labels, tracking numbers, barcodes, addresses, credentials, access configuration or unredacted logs. Check staged files with `git diff --cached` before publishing.

@@ -36,7 +36,7 @@ Open [LabelForge on this computer](http://127.0.0.1:8174/) for a local install o
 ## Project resources
 
 - [Report a bug or suggest a change](https://github.com/crafty184/LabelForge/issues/new/choose) using synthetic examples only.
-- [Contributing and tests](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
+- [Maintainer handoff](docs/handoff.md) · [Contributing and tests](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
 
 ## License
 

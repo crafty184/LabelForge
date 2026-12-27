@@ -11,6 +11,11 @@ December 27, 2026. This is a maintainer review with automated scans and syntheti
 - **Bundled code.** JavaScript, workers, codecs, fonts and WebAssembly are packaged locally. The build removes the reader’s CDN fallback. Script execution is restricted to packaged scripts with the WebAssembly exception. See [remote code requirements](https://developer.chrome.com/docs/extensions/develop/migrate/remote-hosted-code) and [extension CSP](https://developer.chrome.com/docs/extensions/reference/manifest/content-security-policy).
 - **Retention.** The extension uses volatile session storage unless persistent credentials are explicitly selected. The server stores a key digest and device metadata. A saved extension key is accessible to someone with control of the Chrome profile. Revoke it if a device is lost. Do not include captured documents or keys in issue reports.
 
+## Changes since 0.8.0
+
+- **Setup runs in an extension tab.** The typed server address is held in session storage until connecting or disconnecting. The key field is never stored before connecting.
+- **Load original PDF requests one site.** The grant follows a click, and newly granted access is removed after the request. Access that already existed is kept.
+
 ## Checks and remaining risks
 
 The test suite exercises an empty profile, offline PDF extraction with network monitoring, synthetic screenshot selection, barcode readability and direction, carrier hints, retailer matching, session and local storage choices, revocation, history isolation and printed page size. Browser integration uses test-only host grants after verifying the stock manifest. Simulated retail pages cannot prove live site compatibility. Check real Chrome prompts, context menus, a physical label and HTTPS through an actual proxy before publishing.
