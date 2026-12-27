@@ -346,7 +346,9 @@ def run(data, opts):
             result = analyze(doc[opts["page"]], opts, {})
             if opts.get("media"):
                 with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as img:
-                    return {"pdf": encode(one_page(img))}
+                    # Saving an opened image looks up the working folder, which
+                    # the sandbox refuses. A copy does not.
+                    return {"pdf": encode(one_page(img.copy()))}
             return result
         pages = []
         size = 0
@@ -392,7 +394,7 @@ def restrict_linux():
         fork vfork clone clone3 ptrace process_vm_readv process_vm_writev
         pidfd_getfd io_uring_setup open_by_handle_at kill tkill tgkill unlink
         unlinkat rename renameat renameat2 link linkat symlink symlinkat truncate
-        chmod fchmod fchmodat mkdir mkdirat rmdir mount bpf mknod mknodat chown
+        getcwd chmod fchmod fchmodat mkdir mkdirat rmdir mount bpf mknod mknodat chown
         fchown lchown fchownat utime utimes utimensat futimesat setxattr
         lsetxattr fsetxattr removexattr lremovexattr fremovexattr memfd_create
         userfaultfd unshare setns chroot pivot_root umount2 move_mount fsopen
