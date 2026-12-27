@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LabelForge Companion",
   "description": "Find, crop and print 4 × 6 shipping labels from PDFs, images and screen selections. Barcode checks run locally.",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "minimum_chrome_version": "140",
   "icons": {
     "16": "16.png",
@@ -11,12 +11,12 @@
     "128": "128.png"
   },
   "action": {
-    "default_title": "Capture with LabelForge"
+    "default_title": "LabelForge Companion",
+    "default_popup": "settings.html"
   },
   "background": {
     "service_worker": "worker.js"
   },
-  "options_page": "settings.html",
   "permissions": [
     "activeTab",
     "scripting",

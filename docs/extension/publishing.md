@@ -42,6 +42,6 @@ Independent project. No affiliation with Amazon or any carrier.
 - **Remote code** — all extension code ships in the ZIP. Direct API requests return data only.
 - **Privacy** — disclose website content and identifying information in labels and API authentication information, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer to a user-operated server.
 - **Assets** — use `extension/128.png`, the synthetic 1280 × 800 preview and the 440 × 280 promotional tile.
-- **Reviewer instructions** — use the toolbar on a page with a visible sample label, select an area, rotate and open the print dialog. No sign-in or server is needed for that flow. For server testing, follow the [installation guide](../getting-started.md) and [connection instructions](README.md). Never provide private server details.
+- **Reviewer instructions** — use the toolbar on a page with a visible sample label, choose **Select area on this page** if preview does not open automatically, rotate and open the print dialog. No sign-in or server is needed for that flow. For server testing, follow the [installation guide](../getting-started.md) and [connection instructions](README.md). Never provide private server details.
 
 Read the [security review](review.md) before submission. Review Google's [store images](https://developer.chrome.com/docs/webstore/images) and [privacy disclosures](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before publishing.

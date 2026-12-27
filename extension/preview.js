@@ -266,7 +266,12 @@ $("original").onclick = async () => {
     );
   }
 };
-$("settings").onclick = () => chrome.runtime.openOptionsPage();
+function openSettings() {
+  return chrome.action
+    .openPopup()
+    .catch(() => say("Click the LabelForge toolbar icon to open Settings."));
+}
+$("settings").onclick = openSettings;
 async function destination() {
   server = (await connection())?.server;
   $("whole").hidden = !(sourcePDF && server);
@@ -283,7 +288,7 @@ $("whole").onclick = () => send(true);
 async function send(entire) {
   if (entire ? !sourcePDF : !original || selecting) return;
 
-  if (!server) return chrome.runtime.openOptionsPage();
+  if (!server) return openSettings();
   if (
     !confirm(
       "Send " +

@@ -93,7 +93,12 @@ async function openPreview(job) {
     url: chrome.runtime.getURL("preview.html#" + key),
   });
 }
-async function capture(tab, button = false, selectedURL = null) {
+async function capture(
+  tab,
+  button = false,
+  selectedURL = null,
+  detectOnly = false,
+) {
   try {
     const url = new URL(tab.url);
     const amazon =
@@ -120,7 +125,8 @@ async function capture(tab, button = false, selectedURL = null) {
       await openPreview(answer.result);
       return true;
     }
-    if (button) return false;
+    if (button || (detectOnly && !amazon && !/\.pdf$/i.test(url.pathname)))
+      return false;
     const current = async () =>
       (await chrome.tabs.query({ active: true, windowId: tab.windowId }))[0]
         ?.id === tab.id;
@@ -140,7 +146,7 @@ async function capture(tab, button = false, selectedURL = null) {
     });
     return true;
   } catch {
-    if (!button)
+    if (!button && !detectOnly)
       await openPreview({
         error:
           "Open a label in a regular browser tab and try again, or choose a file.",
@@ -148,9 +154,21 @@ async function capture(tab, button = false, selectedURL = null) {
     return false;
   }
 }
-chrome.action.onClicked.addListener((tab) => capture(tab));
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return;
+  if (
+    sender.url === chrome.runtime.getURL("settings.html") &&
+    ["detect", "capture"].includes(msg.action)
+  ) {
+    chrome.tabs
+      .query({ active: true, lastFocusedWindow: true })
+      .then(([tab]) => {
+        if (!tab || tab.id !== msg.tabId) return false;
+        return capture(tab, false, null, msg.action === "detect");
+      })
+      .then(reply, () => reply(false));
+    return true;
+  }
   if (
     msg.amazon &&
     sender.tab &&
@@ -171,7 +189,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 });
 
 // No standing retailer grants. User invocation supplies temporary tab access.
-chrome.runtime.onInstalled.addListener(({ reason }) => {
+chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: "label-image",
@@ -185,8 +203,6 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
       targetUrlPatterns: ["https://*/*.pdf*", "http://*/*.pdf*"],
     });
   });
-  if (reason === "install")
-    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
 });
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "label-image" && info.srcUrl)

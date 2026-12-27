@@ -43,7 +43,32 @@ const fs = require("node:fs"),
       ),
       [],
     );
-    const p = await stock.newPage();
+    const popup = await stock.newPage();
+    const manifest = await sw.evaluate(() => chrome.runtime.getManifest());
+    assert(!manifest.options_page);
+    assert.equal(manifest.action.default_popup, "settings.html");
+    await popup.goto(
+      sw.url().replace("worker.js", manifest.action.default_popup),
+    );
+    const tabs = stock.pages().length;
+    for (const id of ["guide", "settings", "setup", "home"]) {
+      await popup
+        .locator('[data-view="' + id + '"]:visible')
+        .first()
+        .click();
+      await popup.locator("#" + id).waitFor();
+      assert.equal(stock.pages().length, tabs);
+      assert(
+        await popup.evaluate(
+          () =>
+            document.body.offsetHeight <= 600 &&
+            document.body.scrollWidth <= 366,
+        ),
+      );
+    }
+    const opened = stock.waitForEvent("page");
+    await popup.click("#start");
+    const p = await opened;
     p.on("console", (m) => {
       if (m.type() === "error") console.error(m.text().slice(0, 130));
     });
@@ -52,8 +77,6 @@ const fs = require("node:fs"),
     stock.on("request", (r) => {
       if (/^https?:/.test(r.url())) network.push(r.resourceType());
     });
-    await p.goto(sw.url().replace("worker.js", "welcome.html"));
-    await p.click("#start");
     await p.waitForURL("**/preview.html");
     assert.equal(await p.evaluate(() => typeof ZXingWASM), "undefined");
     const lanAllowed = await p.evaluate(() => {
@@ -250,6 +273,8 @@ const fs = require("node:fs"),
     const base = worker.url().replace("worker.js", "");
     const settings = await ctx.newPage();
     await settings.goto(base + "settings.html");
+    await settings.click('[data-view="settings"]');
+    await settings.click("#configure");
     const app = await ctx.newPage();
     await app.goto(origin);
     await app.click("#settingsBtn");
@@ -295,7 +320,10 @@ const fs = require("node:fs"),
     );
     await settings.uncheck("#remember");
     await settings.click("form button.primary");
-    await settings.getByText(/Session only/).waitFor();
+    await settings
+      .getByRole("status")
+      .filter({ hasText: /Session only/ })
+      .waitFor();
     assert.deepEqual(
       await worker.evaluate(async () =>
         Object.keys(await chrome.storage.local.get(null)),
@@ -303,8 +331,10 @@ const fs = require("node:fs"),
       [],
     );
     console.log("Device registration and connection passed");
+    await settings.click('[data-view="settings"]');
     await settings.click("#toggle");
     await settings.getByText("Disable Amazon button").waitFor();
+    await settings.click("#configure");
     const png = fs.readFileSync(path.join(tmp, "label.png")).toString("base64");
     await ctx.route("https://www.amazon.com/**", (route) =>
       route.fulfill({
@@ -319,6 +349,28 @@ const fs = require("node:fs"),
     );
     const amazon = await ctx.newPage();
     await amazon.goto("https://www.amazon.com/spr/returns/label/demo");
+    await amazon.bringToFront();
+    const direct = ctx.waitForEvent("page");
+    await worker.evaluate(() => chrome.action.openPopup());
+    const automatic = await direct;
+    await automatic.locator("body.ready").waitFor();
+    assert.equal(
+      (await automatic.innerText("#kind")).toLowerCase(),
+      "amazon mailing label",
+    );
+    // Exercise the actual browser action popup, not just its document in a tab.
+    const before = ctx.pages().length;
+    await automatic.click("#settings");
+    await automatic.waitForFunction(() => {
+      const [popup] = chrome.extension.getViews({ type: "popup" });
+      return popup?.document.querySelector("#settings")?.hidden === false;
+    });
+    assert.equal(ctx.pages().length, before);
+    await automatic.evaluate(() =>
+      chrome.extension.getViews({ type: "popup" })[0].close(),
+    );
+    await automatic.close();
+    await amazon.bringToFront();
     const next = ctx.waitForEvent("page");
     await amazon.click("#labelforge-print");
     const view = await next;

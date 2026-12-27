@@ -77,22 +77,12 @@ canvas {
   box-shadow: 0 0 0 9999px #15223366;
   pointer-events: none;
 }
-aside,
-.settings {
+aside {
   padding: 22px;
   border: 1px solid #deded9;
   background: white;
   border-radius: 18px;
   align-self: start;
-}
-.settings {
-  margin: 5vh auto;
-  max-width: 600px;
-  padding: 32px;
-}
-.settings header {
-  padding: 0;
-  margin-bottom: 24px;
 }
 h1 {
   font-size: 29px;
@@ -221,12 +211,6 @@ hr {
   width: auto;
   margin: 0 6px 0 0;
 }
-.settings form button {
-  margin: 4px 0;
-}
-.settings [role="status"] {
-  font-weight: 650;
-}
 #scan:not(:empty) {
   color: #22574d;
   background: #ecf5ee;
@@ -244,15 +228,6 @@ hr {
 }
 #notice {
   overflow-wrap: anywhere;
-}
-.welcome h2 {
-  margin-top: 14px;
-}
-.welcome p {
-  margin: 7px 0 14px;
-}
-.settings a {
-  color: #96310e;
 }
 
 #scan.uncertain:not(:empty) {

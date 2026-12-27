@@ -1,6 +1,9 @@
 const $ = (id) => document.getElementById(id);
-const say = (text) =>
-  (document.querySelector("[role=status]").textContent = text);
+function say(text) {
+  const status = document.querySelector("[role=status]");
+  status.textContent = text;
+  if (text) status.scrollIntoView({ block: "nearest" });
+}
 const amazon = { origins: ["https://www.amazon.com/*"] };
 
 if (!lanHTTP)
@@ -18,7 +21,17 @@ async function load() {
   $("remember").checked = !!(await chrome.storage.local.get("connection"))
     .connection;
   $("address").value = server || "";
-  $("remove").disabled = !server;
+  $("remove").hidden = !server;
+  $("mode").textContent = server ? "Connected" : "Local mode";
+  $("privacyNote").textContent = server
+    ? "Confirm before sending any label."
+    : "No server needed. No label history.";
+  $("serverInfo").textContent =
+    server ||
+    "Optional. Print locally without an account or connect for server processing.";
+  $("configure").textContent = server
+    ? "Manage connection"
+    : "Connect a server";
   enabled =
     (await chrome.permissions.contains(amazon)) &&
     (await chrome.scripting.getRegisteredContentScripts({ ids: ["amazon"] }))
@@ -124,7 +137,7 @@ async function runConnection(save) {
     await connect(save);
   } finally {
     controls.forEach((input) => (input.disabled = false));
-    $("remove").disabled = !server;
+    $("remove").hidden = !server;
   }
 }
 $("test").onclick = () => runConnection(false);
@@ -146,3 +159,57 @@ $("remove").onclick = async () => {
 window.onunhandledrejection = () =>
   say("Check Chrome permissions and try again.");
 load();
+
+function show(id) {
+  say("");
+  for (const pane of document.querySelectorAll("section"))
+    pane.hidden = pane.id !== id;
+  for (const button of document.querySelectorAll("nav button")) {
+    if (button.dataset.view === (id === "setup" ? "settings" : id))
+      button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  }
+  if (id !== "setup") $("key").value = "";
+  window.scrollTo(0, 0);
+}
+for (const button of document.querySelectorAll("[data-view]"))
+  button.onclick = () => show(button.dataset.view);
+
+$("start").onclick = async () => {
+  await chrome.tabs.create({ url: chrome.runtime.getURL("preview.html") });
+  window.close();
+};
+
+async function toolbar() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  // Programmatic openPopup does not grant activeTab. Match our own preview
+  // context without requesting access to the user's other tabs.
+  const [ownPage] = tab
+    ? await chrome.runtime.getContexts({
+        contextTypes: ["TAB"],
+        tabIds: [tab.id],
+        frameIds: [0],
+      })
+    : [];
+  if (
+    ownPage?.documentUrl?.split("#")[0] ===
+    chrome.runtime.getURL("preview.html")
+  ) {
+    show("settings");
+    return;
+  }
+  if (!/^(https?|file):/.test(tab?.url || "")) return;
+  const run = (action) => chrome.runtime.sendMessage({ action, tabId: tab.id });
+  $("hint").textContent = "Checking for a shipping label…";
+  if (await run("detect")) return window.close();
+  $("hint").textContent =
+    "Screen selection captures the visible tab. Crop it in preview before printing.";
+  $("capture").disabled = false;
+  $("capture").onclick = async () => {
+    $("capture").disabled = true;
+    if (await run("capture")) return window.close();
+    $("capture").disabled = false;
+    say("Reopen LabelForge on the page you want to capture.");
+  };
+}
+toolbar();

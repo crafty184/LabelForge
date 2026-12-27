@@ -1,0 +1,121 @@
+body {
+  width: 366px;
+  background: white;
+  font-size: 13px;
+}
+header {
+  height: 58px;
+  padding: 0 18px;
+  border: 0;
+  font-size: 19px;
+  gap: 8px;
+}
+header img {
+  width: 29px;
+}
+#mode {
+  margin-left: auto;
+  background: #ecf5ee;
+  color: #22574d;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 650;
+}
+nav {
+  display: flex;
+  padding: 0 16px;
+  border-bottom: 1px solid #deded9;
+}
+nav button {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  padding: 9px 0;
+  color: #515b66;
+  border-bottom: 3px solid transparent;
+}
+nav [aria-current] {
+  color: #a63610;
+  border-color: #fa6737;
+}
+main {
+  padding: 18px;
+}
+#settings {
+  margin: 0;
+}
+h1 {
+  font-size: 19px;
+  letter-spacing: -0.45px;
+  margin: 0;
+  line-height: 1.25;
+}
+p {
+  font-size: 13px;
+  line-height: 1.42;
+  margin: 6px 0 13px;
+  overflow-wrap: anywhere;
+}
+button {
+  width: 100%;
+  font-size: 13px;
+}
+#start,
+#remove {
+  margin-top: 8px;
+}
+input {
+  font-size: 13px;
+  padding: 9px;
+  margin: 3px 0 10px;
+  font-weight: 450;
+}
+label {
+  font-weight: 600;
+}
+#remember {
+  vertical-align: middle;
+}
+#transportNote,
+#hint,
+form p {
+  font-size: 12px;
+  margin: 6px 0 10px;
+}
+#hint {
+  margin-bottom: 0;
+}
+#transportNote {
+  color: #923a17;
+}
+[role="status"]:empty {
+  display: none;
+}
+[role="status"] {
+  padding: 8px 10px;
+  background: #f6f5f2;
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+ol {
+  padding-left: 21px;
+  margin-bottom: 0;
+}
+li::marker {
+  color: #ac3915;
+  font-weight: 750;
+}
+footer {
+  padding: 12px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #deded9;
+  font-size: 12px;
+  color: #505963;
+  background: #f8f8f5;
+}
+a {
+  color: #96310e;
+}

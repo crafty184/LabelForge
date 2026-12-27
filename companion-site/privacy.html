@@ -3,10 +3,10 @@
 <title>Privacy · LabelForge Companion</title>
 <style>body{max-width:680px;margin:6vh auto;padding:0 22px 60px;font:17px/1.65 system-ui;color:#20252b}h1{border-top:6px solid #fa6737;padding-top:20px;line-height:1.15}h2{margin:34px 0 0}a{color:#96310e}</style>
 <main><h1>LabelForge Companion privacy policy</h1>
-<p>December 27, 2026 · Companion 0.8.0</p>
+<p>December 27, 2026 · Companion 0.8.1</p>
 <p>LabelForge Companion prepares shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The extension has no developer-operated backend, analytics, advertising, telemetry or data sales.</p>
 <h2>What stays in Chrome</h2>
-<p>Invoking the toolbar or shortcut reads the active tab address and checks visible image elements for a shipping label. If extraction fails, the extension can capture the entire visible area of the tab in memory, including unrelated content. Confirm a suggested area or drag a selection before printing or sending a screenshot. The right-click menu uses the selected image or PDF link. Optional Amazon.com access lets a script display a button on return pages. Extraction through that button requires a click.</p>
+<p>Invoking the toolbar or shortcut reads the active tab address and checks visible image elements for a shipping label. On Amazon return label pages and PDF URLs, a failed extraction can automatically open screen selection. On other ordinary pages, choose screen selection in the dropdown. Screen selection captures the entire visible area of the tab in memory, including unrelated content. Confirm a suggested area or drag a selection before printing or sending a screenshot. The right-click menu uses the selected image or PDF link. Optional Amazon.com access lets a script display a button on return pages. Extraction through that button requires a click.</p>
 <p>You can open a local PDF or image. PDF rendering, crop detection, barcode reading, rotation and carrier hints run on this device. Decoded barcode contents are processed temporarily. They are not written to history or sent separately to a server.</p>
 <h2>What leaves Chrome</h2>
 <p><strong>Load original PDF</strong> asks before requesting a document from its website. The request includes the document URL and omits cookies and referrer information. The source website may log that request.</p>
@@ -15,7 +15,7 @@
 <h2>Storage and your choices</h2>
 <p>The extension keeps captures and the original document for resetting and page selection in memory. Clear the preview, replace the document or close the tab to release them. The idle timeout is five minutes, subject to browser suspension. Unclaimed handoffs expire after 30 seconds. The extension writes no label, tracking number, source URL or job history to persistent storage.</p>
 <p>By default the server address and key use session storage until Chrome restarts or the extension reloads. <strong>Remember the key on this computer</strong> stores them in the local Chrome profile until disconnected or uninstalled. This storage is not an encrypted password vault. Chrome remembers permission choices and optional script registration. The extension does not use sync storage.</p>
-<p>Disconnect in Options to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.</p>
+<p>Disconnect in the toolbar dropdown under Settings → Manage connection to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.</p>
 <p><strong>Download PDF</strong> saves a file you control. Printing passes the label to Chrome and the selected print system. Browser history, operating system caches, print queues and printer retention are outside the extension’s control.</p>
 <h2>Contact</h2>
 <p>Contact the maintainer through <a rel="noreferrer" href="https://github.com/crafty184/LabelForge/issues">LabelForge on GitHub</a>. Never post a real label, screenshot, private URL or credential.</p></main></html>

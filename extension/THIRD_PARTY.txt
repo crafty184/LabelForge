@@ -1,4 +1,4 @@
-LabelForge Companion 0.8.0
+LabelForge Companion 0.8.1
 
 PDF.js (Mozilla, Apache-2.0), with standard fonts and image codecs.
 See vendor/LICENSE-PDFJS and license files under vendor/fonts and vendor/wasm.

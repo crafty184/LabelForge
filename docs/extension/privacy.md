@@ -1,12 +1,12 @@
 # LabelForge Companion privacy policy
 
-December 27, 2026 · Companion 0.8.0
+December 27, 2026 · Companion 0.8.1
 
 LabelForge Companion prepares shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The extension has no developer-operated backend, analytics, advertising, telemetry or data sales.
 
 ## What stays in Chrome
 
-Invoking the toolbar or shortcut reads the active tab address and checks visible image elements for a shipping label. If extraction fails, the extension can capture the entire visible area of the tab in memory, including unrelated content. Confirm a suggested area or drag a selection before printing or sending a screenshot. The right-click menu uses the selected image or PDF link. Optional Amazon.com access lets a script display a button on return pages. Extraction through that button requires a click.
+Invoking the toolbar or shortcut reads the active tab address and checks visible image elements for a shipping label. On Amazon return label pages and PDF URLs, a failed extraction can automatically open screen selection. On other ordinary pages, choose screen selection in the dropdown. Screen selection captures the entire visible area of the tab in memory, including unrelated content. Confirm a suggested area or drag a selection before printing or sending a screenshot. The right-click menu uses the selected image or PDF link. Optional Amazon.com access lets a script display a button on return pages. Extraction through that button requires a click.
 
 You can open a local PDF or image. PDF rendering, crop detection, barcode reading, rotation and carrier hints run on this device. Decoded barcode contents are processed temporarily. They are not written to history or sent separately to a server.
 
@@ -24,7 +24,7 @@ The extension keeps captures and the original document for resetting and page se
 
 By default the server address and key use session storage until Chrome restarts or the extension reloads. **Remember the key on this computer** stores them in the local Chrome profile until disconnected or uninstalled. This storage is not an encrypted password vault. Chrome remembers permission choices and optional script registration. The extension does not use sync storage.
 
-Disconnect in Options to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.
+Disconnect in the toolbar dropdown under Settings → Manage connection to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.
 
 **Download PDF** saves a file you control. Printing passes the label to Chrome and the selected print system. Browser history, operating system caches, print queues and printer retention are outside the extension’s control.
 

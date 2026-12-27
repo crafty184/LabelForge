@@ -1,68 +1,119 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><title>Settings · LabelForge</title>
+  <meta charset="utf-8" />
+  <title>LabelForge Companion</title>
   <link rel="stylesheet" href="style.css" />
-  <main class="settings">
+  <link rel="stylesheet" href="popup.css" />
+  <body>
     <header>
-      <img src="48.png" alt="" /> LabelForge <small>Companion</small>
+      <img src="48.png" alt="" />LabelForge<small id="mode">Local mode</small>
     </header>
-    <h1>Settings</h1>
-    <p>
-      PDF detection, barcode checks, printing and cropping work in Chrome
-      without a server. Pin the toolbar icon or press Alt + Shift + L on a label
-      page.
-    </p>
-    <a href="welcome.html">Quick start and privacy</a>
-    <h2>Amazon returns</h2>
-    <p>
-      Show a print button on Amazon.com return label pages. Chrome grants access
-      to www.amazon.com. The script only runs on return label pages and waits
-      for a click.
-    </p>
-    <button id="toggle">Enable Amazon button</button>
-    <h2>Connect to LabelForge</h2>
-    <p>
-      On your LabelForge 0.7.0 server, open Settings → Security, enable the
-      Companion API and generate a key for this device.
-    </p>
-    <form autocomplete="off">
-      <label for="address">Server address</label>
-      <input
-        id="address"
-        type="url"
-        required
-        placeholder="http://127.0.0.1:8174"
-      />
-      <label for="key">Device API key</label>
-      <input
-        id="key"
-        type="password"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Paste a new key here"
-      />
-      <p id="transportNote">
-        Use HTTPS when available. HTTP sends your key and any submitted label
-        unencrypted. Use it only on a trusted network.
-      </p>
-      <label
-        ><input id="remember" type="checkbox" /> Remember the key on this
-        computer</label
-      >
-      <p>
-        By default the connection lasts for this browser session. Remembering it
-        stores the key in this Chrome profile without browser sync.
-      </p>
-      <button type="button" id="test">Test connection</button>
-      <button class="primary">Connect</button>
-      <button type="button" id="remove">Disconnect</button>
-    </form>
-    <p role="status"></p>
-    <p>
-      Only confirmed labels and PDFs go to the selected server. No capture
-      history, analytics or cloud processing.
-    </p>
-  </main>
-  <script src="parse.js"></script>
-  <script src="settings.js"></script>
+    <nav aria-label="Companion">
+      <button data-view="home" aria-current="page">Print</button>
+      <button data-view="guide">Quick start</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+    <main>
+      <section id="home">
+        <h1>Print a 4 × 6 label</h1>
+        <p>
+          On an Amazon return label, click the toolbar icon to jump straight to
+          print preview.
+        </p>
+        <button id="capture" class="primary" disabled>
+          Select area on this page
+        </button>
+        <button id="start">Open a PDF or image</button>
+        <p id="hint">Open a regular webpage to select an area.</p>
+      </section>
+      <section id="guide" hidden>
+        <h1>Your first label</h1>
+        <ol>
+          <li>
+            <b>Pin LabelForge</b>
+            <p>
+              Use the puzzle piece in Chrome’s toolbar to pin the orange label
+              icon.
+            </p>
+          </li>
+          <li>
+            <b>Open the shipping label</b>
+            <p>
+              Click the icon or press Alt + Shift + L (Option on Mac). If no
+              label is found, choose a screen area or open a file.
+            </p>
+          </li>
+          <li>
+            <b>Check the preview and print</b>
+            <p>
+              Keep the entire barcode in view. Choose your printer, 4 × 6″
+              paper, 100% scale and no margins.
+            </p>
+          </li>
+        </ol>
+        <button data-view="home" class="primary">Get started</button>
+      </section>
+      <section id="settings" hidden>
+        <h1>Amazon returns</h1>
+        <p>
+          The toolbar works without extra access. For an on-page print button,
+          allow access to www.amazon.com and reload the return page.
+        </p>
+        <button id="toggle">Enable Amazon button</button>
+        <hr />
+        <h1>LabelForge server</h1>
+        <p id="serverInfo">
+          Optional. Print locally without an account or connect for server
+          processing.
+        </p>
+        <button id="configure" data-view="setup">Connect a server</button>
+      </section>
+      <section id="setup" hidden>
+        <h1>Connect to LabelForge</h1>
+        <p>
+          In LabelForge <b>Settings → Security</b>, enable the Companion API.
+          Copy a device key before opening this dropdown.
+        </p>
+        <form autocomplete="off">
+          <label for="address">Server address</label>
+          <input
+            id="address"
+            type="url"
+            required
+            spellcheck="false"
+            placeholder="http://127.0.0.1:8174"
+          />
+          <label for="key">Device API key</label>
+          <input
+            id="key"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste a new key here"
+          />
+          <label
+            ><input id="remember" type="checkbox" /> Remember the key on this
+            computer</label
+          >
+          <p>Otherwise Chrome forgets it when you quit.</p>
+          <p id="transportNote">
+            HTTP sends keys and labels unencrypted. Use only on trusted
+            networks.
+          </p>
+          <div class="row">
+            <button type="button" id="test">Test connection</button
+            ><button class="primary">Connect</button>
+          </div>
+          <button type="button" id="remove" hidden>Disconnect</button>
+        </form>
+      </section>
+      <p role="status"></p>
+    </main>
+    <footer>
+      <span id="privacyNote">No server needed. No label history.</span
+      ><a href="privacy.html" target="_blank" rel="noopener">Privacy</a>
+    </footer>
+    <script src="parse.js"></script>
+    <script src="settings.js"></script>
+  </body>
 </html>
