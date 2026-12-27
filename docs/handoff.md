@@ -6,7 +6,7 @@ Status on December 27, 2026. Start here before changing the project with a new m
 
 | Part | Version | Where it is |
 | --- | --- | --- |
-| LabelForge server and web app | 0.7.2 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
+| LabelForge server and web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
 | Companion extension | 0.8.4 | Source on `main`. ZIPs are built on demand and are not attached to releases |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
@@ -63,6 +63,10 @@ Follow the [release checks](../CONTRIBUTING.md#release-checks). Three details ar
 - Claude Code cloud sessions cannot create GitHub releases. Publish from the GitHub website or your own computer.
 - Publish before pushing anything else. `tools/release.py` only accepts the pin commit as the tip of `main`.
 
+## Commit history was rewritten
+
+On December 27, 2026 the author email was replaced throughout the history, so every commit ID changed. File contents did not. Start from a fresh clone. Never merge or push a clone made before then, because that would bring the old commits back. Update pins inside releases before 0.7.3 refer to the old commit IDs, so install only the current version.
+
 ## Not tested
 
 Automated tests use synthetic labels and Chromium. These still need a person:
@@ -74,6 +78,6 @@ Automated tests use synthetic labels and Chromium. These still need a person:
 
 ## Open items
 
-- **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `540f648` as v0.7.0 would repair it.
+- **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `06e3056` as v0.7.0 would repair it.
 - **Chrome Web Store.** The extension has not been submitted as part of this work. Work through the [publishing guide](extension/publishing.md) and the [security review](extension/review.md) first.
 - **Pillow advisory.** The dependency audit reports one reviewed advisory. See [SECURITY.md](../SECURITY.md).

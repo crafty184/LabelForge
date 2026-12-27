@@ -1,5 +1,12 @@
 # LabelForge changelog
 
+## 0.7.3
+
+- The Clear history button no longer touches the line above it.
+- The footer is evenly spaced and says in plain words where labels stay and whether they are saved.
+
+Run `labelforge update` on the machine hosting LabelForge, then reload the web app. Settings, device keys, learned layouts and history are unchanged. LabelForge Companion is still 0.8.4.
+
 ## 0.7.2
 
 - LabelForge Companion 0.8.4 can save a label to your history. A device key can add labels only while history is on. It still cannot view or delete them, or change settings.
