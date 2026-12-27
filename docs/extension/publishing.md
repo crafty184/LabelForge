@@ -11,7 +11,7 @@ python3 tools/package_companion.py
 These commands populate the ignored `extension/vendor/` directory, generate the bundled privacy and terms pages and build two ZIPs under `private-output/companion/`.
 
 - **Chrome Web Store** — upload only the ZIP ending in `-store.zip`. Network servers and remote PDF requests require HTTPS. Same-computer HTTP works at localhost and 127.0.0.1.
-- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Attach it to the latest GitHub release for manual installation.
+- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Publish it as a [Companion release](#publish-a-companion-release).
 
 The Chrome Web Store needs a public privacy policy URL. Use `https://github.com/crafty184/LabelForge/blob/main/docs/extension/privacy.md`, and `https://github.com/crafty184/LabelForge/blob/main/docs/terms.md` where terms are requested. No website is required.
 
@@ -20,6 +20,15 @@ The packager includes only named runtime files and the license, checks JavaScrip
 For automated tests, install the app's Python requirements and Playwright for Node with Chromium. Run `python3 tests/browser.py --companion`. The test uses synthetic labels, a disposable server and fresh profiles. It checks initial permissions before pre-granting the two test sites in a temporary copy. Set `STORE_SCREENSHOT` to an absolute PNG output path to also create a synthetic preview and a sibling `tile.png`.
 
 Before submission, load the extracted ZIP in Chrome. Check optional permission prompts, real Amazon image orientation, the toolbar screenshot fallback, server confirmation, clearing and one physical print. Test denial and revocation. Verify the public privacy page opens while signed out.
+
+## Publish a Companion release
+
+The extension and the server are released separately in this repository. Server tags look like `v0.7.3` and extension tags like `companion-v0.8.4`. Never attach the extension to a server release.
+
+1. Update the version in `extension/manifest.json`, add a matching heading at the top of `extension/CHANGELOG.md` and update the version and both download links in the [install guide](README.md). The packager stops if these differ.
+2. Build and test both ZIPs, then push to `main`.
+3. Create a GitHub release at that commit with the tag `companion-v` plus the version. Use the changelog entry as the notes and attach the ZIP without `-store`.
+4. Clear **Set as the latest release**, so that the server release stays the latest.
 
 ## Listing draft
 

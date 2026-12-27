@@ -9,7 +9,7 @@ Return labels often arrive on a full letter-size page, sideways, next to instruc
 
 ## Get started
 
-There are two ways to use LabelForge. Each works alone, and they work together.
+LabelForge is two separate programs. Use either one alone, or connect them to save labels from the extension to the web app. Each has its own version and updates.
 
 | | Chrome extension | Web app |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Open the address the installer shows. Drop in a PDF, check the preview and choos
 
 ## Help
 
-[Printer setup](docs/usage/printing.md) · [Adjust a crop](docs/usage/cropping.md) · [Troubleshooting](docs/troubleshooting.md) · [Manage LabelForge](docs/administration/management.md) · [Changelog](CHANGELOG.md)
+[Printer setup](docs/usage/printing.md) · [Adjust a crop](docs/usage/cropping.md) · [Troubleshooting](docs/troubleshooting.md) · [Manage LabelForge](docs/administration/management.md) · [Web app changelog](CHANGELOG.md) · [Extension changelog](extension/CHANGELOG.md)
 
 [Report a bug or suggest a change](https://github.com/crafty184/LabelForge/issues/new/choose). Never post a real label. For vulnerabilities, see [security reporting](SECURITY.md). To work on the code, see [contributing](CONTRIBUTING.md).
 

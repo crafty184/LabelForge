@@ -43,6 +43,13 @@ def build(store=False):
     version = manifest["version"]
     if manifest["manifest_version"] != 3 or not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("Check the companion manifest and version")
+    changes = (SRC / "CHANGELOG.md").read_text().split("\n## ")
+    guide = (ROOT / "docs/extension/README.md").read_text()
+    if changes[1].partition("\n")[0] != version or not (
+        f"/download/companion-v{version}/LabelForge-Companion-{version}.zip)" in guide
+        and f"/tag/companion-v{version})" in guide
+    ):
+        raise ValueError("Update the extension changelog and install guide links")
     if manifest.get("host_permissions"):
         raise ValueError("No permanent website permissions at install time")
     OUT.mkdir(parents=True, exist_ok=True)

@@ -40,7 +40,8 @@ This repository hosts its own installer. Submit LabelForge-specific changes here
 1. Update `VERSION` and add a matching heading at the top of `CHANGELOG.md`. Run the tests and `python3 tools/audit.py`. Commit and push the payload to main.
 2. Run `python3 tools/pin.py`. Review and verify the pinned downloads. Commit only the generated bootstrap and both update manifests as the next commit. Run `python3 tools/release.py` to check the pins and preview the notes.
 3. Push the pin commit. Verify the Test workflow, guest upgrade and both published feeds. Run `python3 tools/release.py --publish` from a clean main checkout using authenticated GitHub CLI. This creates a public release at the checked commit using the version and changelog. CI has read-only permissions and cannot publish.
-4. [Build the extension](docs/extension/publishing.md) and attach the self-hosted ZIP, the one without `-store`, to the new release. The install guide links to the latest release, so every release needs it, even if the extension has not changed.
+
+The extension is released separately. See [publish a Companion release](docs/extension/publishing.md#publish-a-companion-release).
 
 For README screenshots, point `TEST_SHOTS` at an empty temporary directory before running the browser test. For the extension, set `SETUP_SHOTS` the same way with `--companion`. Review `preview1100.png`, `about1100.png` and `amazon.png` before copying them to `preview.png`, `about.png` and `extension.png` under `docs/screenshots`. They contain synthetic labels only. Keep private documents and other screenshots out of Git.
 

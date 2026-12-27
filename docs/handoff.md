@@ -7,7 +7,7 @@ Status on December 27, 2026. Start here before changing the project with a new m
 | Part | Version | Where it is |
 | --- | --- | --- |
 | LabelForge server and web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
-| Companion extension | 0.8.4 | Source on `main`. Attach the self-hosted ZIP to every GitHub release, because the install guide links to the latest one |
+| Companion extension | 0.8.4 | Source on `main`. Released separately with `companion-v` tags. See [how to publish it](extension/publishing.md#publish-a-companion-release) |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
 
@@ -49,6 +49,7 @@ Based on the first real setup and Amazon print, which both worked.
 
 - Do not move setup back into the dropdown. The web app's key panel must also survive changing tabs and closing Settings. `tests/companion.cjs` covers both.
 - Local printing works without a server or account. Every transfer to a server needs confirmation.
+- Keep server and extension releases separate, with their own tags and changelogs. The server release stays marked as the latest.
 - The extension installs with no site access. Request one site at a time, from a click.
 - The store build allows plain HTTP only on the same computer. The self-hosted build also allows private LAN addresses. Test both ZIPs.
 - The PDF worker blocks opening files after startup on Linux. Load anything it imports lazily in `warm_up()`.

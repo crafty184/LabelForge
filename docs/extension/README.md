@@ -6,12 +6,12 @@ Open a PDF, capture a shipping label or right-click an image. Companion 0.8.4 ch
 
 Use desktop Chrome 140 or newer.
 
-1. Open the [latest release](https://github.com/crafty184/LabelForge/releases/latest). Under **Assets**, download the ZIP whose name starts with **LabelForge-Companion**. Don't use the source code downloads, which leave out the PDF and barcode readers.
+1. Download [LabelForge Companion 0.8.4](https://github.com/crafty184/LabelForge/releases/download/companion-v0.8.4/LabelForge-Companion-0.8.4.zip). It is also on the [release page](https://github.com/crafty184/LabelForge/releases/tag/companion-v0.8.4). Don't use the source code downloads there, which leave out the PDF and barcode readers.
 2. Extract it to a folder you'll keep. Chrome loads the extension from there each time.
 3. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`.
 4. Pin **LabelForge Companion** in Chrome’s Extensions menu. Click the icon on an ordinary page for **Print**, **Quick start** and **Settings**. On an Amazon return label, a recognized shipping label or a PDF URL, the icon opens preview directly. Use **Settings** in preview to reopen the dropdown without losing the label.
 
-To update, replace the files in that folder with the new version and choose the reload arrow for LabelForge Companion in `chrome://extensions`. To run it from source, [build it first](publishing.md).
+The extension is separate from the LabelForge server. It has its own version and [changelog](../../extension/CHANGELOG.md), and `labelforge update` does not change it. To update the extension, replace the files in that folder with the new version and choose the reload arrow for LabelForge Companion in `chrome://extensions`. To run it from source, [build it first](publishing.md).
 
 ## Print a label
 
