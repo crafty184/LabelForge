@@ -4,6 +4,7 @@
 
 - Labels surrounded by a single dashed or solid rectangle keep their original image pixels instead of being resampled.
 - The processing API honors the camera rotation tag on uploaded images.
+- A new API key stays in Settings → Security until you click Done, with Copy buttons for the key and server address. It no longer disappears after two minutes or when you leave the panel.
 - Repaired the manual installation guide.
 
 Run `labelforge update` on the machine hosting LabelForge, then reload the web app. Access settings, learned layouts and history are unchanged. LabelForge Companion is distributed separately.

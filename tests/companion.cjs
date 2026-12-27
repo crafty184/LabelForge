@@ -83,7 +83,7 @@ const fs = require("node:fs"),
       sw.url().replace("worker.js", manifest.action.default_popup),
     );
     const tabs = stock.pages().length;
-    for (const id of ["guide", "settings", "setup", "home"]) {
+    for (const id of ["guide", "settings", "home"]) {
       await popup
         .locator('[data-view="' + id + '"]:visible')
         .first()
@@ -98,8 +98,54 @@ const fs = require("node:fs"),
         ),
       );
     }
+    // Connecting opens a tab that survives switching away and is reused.
+    const base = popup.url();
+    const setupOpened = stock.waitForEvent("page");
+    await popup.click('[data-view="settings"]');
+    await popup.click("#configure");
+    const setup = await setupOpened;
+    await setup.locator("#setup").waitFor();
+    assert.equal(setup.url(), base + "#setup");
+    await setup.fill("#address", "192.168.1.5:8174");
+    await setup.fill("#key", "half typed");
+    const again = await stock.newPage();
+    await again.goto(base);
+    await again.click('[data-view="settings"]');
+    const count = stock.pages().length;
+    const closed = again.waitForEvent("close");
+    await again.click("#configure").catch(() => {});
+    await closed;
+    assert.equal(stock.pages().length, count - 1);
+    await setup.waitForFunction(
+      () => document.visibilityState === "visible",
+    );
+    assert.equal(await setup.inputValue("#address"), "192.168.1.5:8174");
+    assert.equal(await setup.inputValue("#key"), "half typed");
+    await setup.reload();
+    await setup.waitForFunction(
+      () => document.querySelector("#address").value === "192.168.1.5:8174",
+    );
+    assert.deepEqual(
+      await setup.evaluate(() =>
+        [
+          "localhost:8174",
+          "http://127.0.0.1:8174/#x",
+          "labels.example.org/",
+        ].map(typedOrigin),
+      ),
+      [
+        "http://localhost:8174",
+        "http://127.0.0.1:8174",
+        "https://labels.example.org",
+      ],
+    );
+    await setup.evaluate(() => chrome.storage.session.remove("draft"));
+    await setup.close();
+    console.log("Setup tab checks passed");
+    const home = await stock.newPage();
+    await home.goto(base);
     const opened = stock.waitForEvent("page");
-    await popup.click("#start");
+    await home.click("#start");
     const p = await opened;
     p.on("console", (m) => {
       if (m.type() === "error") console.error(m.text().slice(0, 130));
@@ -328,9 +374,7 @@ const fs = require("node:fs"),
     await linked.close();
     console.log("Linked PDF access checks passed");
     const settings = await ctx.newPage();
-    await settings.goto(base + "settings.html");
-    await settings.click('[data-view="settings"]');
-    await settings.click("#configure");
+    await settings.goto(base + "settings.html#setup");
     const app = await ctx.newPage();
     await app.goto(origin);
     await app.click("#settingsBtn");
@@ -340,6 +384,26 @@ const fs = require("node:fs"),
     await app.click("#newKey");
     await app.locator("#secretKey").waitFor();
     const key = await app.inputValue("#secretKey");
+    // The key must survive leaving the panel, closing Settings and reopening it.
+    await app.click("#tabAbout");
+    await app.click("#tabSecurity");
+    await app.keyboard.press("Escape");
+    await app.click("#settingsBtn");
+    await app.locator("#deviceList .row").waitFor();
+    assert.equal(await app.inputValue("#secretKey"), key);
+    assert.equal(await app.inputValue("#serverAddress"), origin);
+    assert(await app.locator("#newKey").isDisabled());
+    // Plain HTTP LAN addresses have no clipboard API.
+    await app.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", { value: undefined }),
+    );
+    await app.click("#copyKey");
+    await app.getByText("Copied", { exact: true }).waitFor();
+    await app.click("#deviceName");
+    await app.keyboard.press("ControlOrMeta+V");
+    assert.equal(await app.inputValue("#deviceName"), key);
+    if (process.env.SETUP_SHOTS)
+      await app.screenshot({ path: process.env.SETUP_SHOTS + "/web.png" });
     await app.click("#hideKey");
     assert.equal(await app.inputValue("#secretKey"), "");
     await settings.fill("#address", "http://example.com");
@@ -351,8 +415,10 @@ const fs = require("node:fs"),
       ),
       "https://demo.example.org:9443",
     );
-    await settings.fill("#address", origin);
+    await settings.fill("#address", origin.replace("http://", "") + "/");
     await settings.fill("#key", key);
+    if (process.env.SETUP_SHOTS)
+      await settings.screenshot({ path: process.env.SETUP_SHOTS + "/ext.png" });
     settings.on("dialog", (d) => d.accept());
     await settings.click("#test");
     await settings.getByText(/Test successful/).waitFor();

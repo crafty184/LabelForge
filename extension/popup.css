@@ -3,6 +3,16 @@ body {
   background: white;
   font-size: 13px;
 }
+/* Connecting uses a full tab, because Chrome closes the dropdown on any click away. */
+.tab body {
+  margin: 32px auto;
+  width: 440px;
+  max-width: 100%;
+  border: 1px solid #deded9;
+}
+.tab {
+  background: #f8f8f5;
+}
 header {
   height: 58px;
   padding: 0 18px;

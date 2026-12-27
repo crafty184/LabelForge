@@ -769,19 +769,42 @@ $("days").onchange = $("learning").onchange = async () => {
   refresh();
 };
 const tabs = Array.from(document.querySelectorAll('#options [role="tab"]'));
-let keyTimer;
+// A new key is shown once, so only Done, revoking it or leaving the page clears it.
+let shownKey = null;
 function hideKey() {
-  clearTimeout(keyTimer);
+  shownKey = null;
   $("secretKey").value = "";
   $("keyPanel").hidden = true;
+  $("newKey").disabled = false;
+}
+async function copy(input, control) {
+  const label = control.textContent;
+  input.select();
+  try {
+    // The clipboard API is missing on plain HTTP LAN addresses.
+    if (navigator.clipboard) await navigator.clipboard.writeText(input.value);
+    else if (!document.execCommand("copy")) throw Error();
+    control.textContent = "Copied";
+    setTimeout(() => (control.textContent = label), 1500);
+  } catch {
+    $("deviceMessage").textContent = "Press Ctrl+C or ⌘C to copy.";
+  }
 }
 async function devices(action = "list", fields = {}) {
-  hideKey();
   $("deviceMessage").textContent = "";
   try {
     const result = await api("devices", { action, ...fields });
-    if (!$("options").open || $("panelSecurity").hidden) return;
     const { enabled, devices: rows, token } = result;
+    if (token) {
+      $("deviceName").value = "";
+      $("serverAddress").value = location.origin;
+      $("secretKey").value = token;
+      $("keyPanel").hidden = false;
+      $("newKey").disabled = true;
+      shownKey = rows[0].id;
+    } else if (shownKey !== null && !rows.some((row) => row.id === shownKey))
+      hideKey();
+    if (!$("options").open || $("panelSecurity").hidden) return;
     $("apiToggle").disabled = false;
     $("apiToggle").textContent = enabled ? "Disable API" : "Enable API";
     $("apiToggle").onclick = () => {
@@ -801,13 +824,7 @@ async function devices(action = "list", fields = {}) {
         : "") +
       "Anyone with web app access can manage keys.";
     $("deviceList").replaceChildren();
-    if (token) {
-      $("deviceName").value = "";
-      $("secretKey").value = token;
-      $("keyPanel").hidden = false;
-      $("secretKey").select();
-      keyTimer = setTimeout(hideKey, 120000);
-    }
+    if (token) $("secretKey").select();
     const date = (t) => new Date(t * 1000).toLocaleString();
     for (const device of rows) {
       const row = el("div", "", "row");
@@ -837,10 +854,10 @@ async function devices(action = "list", fields = {}) {
 }
 on("newKey", () => devices("create", { name: $("deviceName").value }));
 on("hideKey", hideKey);
-$("options").addEventListener("close", hideKey);
+on("copyKey", () => copy($("secretKey"), $("copyKey")));
+on("copyAddress", () => copy($("serverAddress"), $("copyAddress")));
 window.addEventListener("pagehide", hideKey);
 function selectTab(active) {
-  hideKey();
   for (const tab of tabs) {
     const selected = tab === active;
     tab.setAttribute("aria-selected", String(selected));

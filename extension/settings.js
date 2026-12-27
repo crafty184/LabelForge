@@ -4,6 +4,17 @@ function say(text) {
   status.textContent = text;
   if (text) status.scrollIntoView({ block: "nearest" });
 }
+const setupTab = location.hash === "#setup";
+document.documentElement.classList.toggle("tab", setupTab);
+// Accept what people paste: no scheme, a trailing slash or a page path.
+function typedOrigin(value) {
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value))
+    value =
+      (/^(localhost|\d+(\.\d+){3})([:/]|$)/i.test(value)
+        ? "http://"
+        : "https://") + value;
+  return localOrigin(new URL(value).origin);
+}
 const amazon = { origins: ["https://www.amazon.com/*"] };
 
 if (!lanHTTP)
@@ -20,7 +31,8 @@ async function load() {
     : "Paste a new key here";
   $("remember").checked = !!(await chrome.storage.local.get("connection"))
     .connection;
-  $("address").value = server || "";
+  const { draft } = await chrome.storage.session.get("draft");
+  $("address").value = draft || server || "";
   $("remove").hidden = !server;
   $("mode").textContent = server ? "Connected" : "Local mode";
   $("privacyNote").textContent = server
@@ -61,17 +73,17 @@ $("toggle").onclick = async () => {
 
 async function forget() {
   await chrome.storage.local.remove(["server", "connection"]);
-  await chrome.storage.session.remove("connection");
+  await chrome.storage.session.remove(["connection", "draft"]);
 }
 async function connect(save) {
   const remember = $("remember").checked;
   let origin;
   try {
-    origin = localOrigin($("address").value.trim());
+    origin = typedOrigin($("address").value.trim());
   } catch {
     return say(
       lanHTTP
-        ? "Use an HTTPS address or http:// with localhost or a private IPv4 address, without a path."
+        ? "Use an HTTPS address or http:// with localhost or a private IPv4 address."
         : "Use an HTTPS server or HTTP on this computer (localhost or 127.0.0.1).",
     );
   }
@@ -140,6 +152,22 @@ async function runConnection(save) {
     $("remove").hidden = !server;
   }
 }
+$("address").oninput = () =>
+  chrome.storage.session.set({ draft: $("address").value });
+$("configure").onclick = async () => {
+  if (setupTab) return show("setup");
+  const url = chrome.runtime.getURL("settings.html#setup");
+  // Return to a setup tab that is already open instead of starting over.
+  const [open] = await chrome.runtime.getContexts({
+    contextTypes: ["TAB"],
+    documentUrls: [url],
+  });
+  if (open) {
+    await chrome.tabs.update(open.tabId, { active: true });
+    await chrome.windows.update(open.windowId, { focused: true });
+  } else await chrome.tabs.create({ url });
+  window.close();
+};
 $("test").onclick = () => runConnection(false);
 document.querySelector("form").onsubmit = (event) => {
   event.preventDefault();
@@ -169,7 +197,6 @@ function show(id) {
       button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
-  if (id !== "setup") $("key").value = "";
   window.scrollTo(0, 0);
 }
 for (const button of document.querySelectorAll("[data-view]"))
@@ -212,4 +239,5 @@ async function toolbar() {
     say("Reopen LabelForge on the page you want to capture.");
   };
 }
-toolbar();
+if (setupTab) show("setup");
+else toolbar();

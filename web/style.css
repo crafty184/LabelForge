@@ -576,9 +576,11 @@ input {
   min-width: 0;
   flex: 1;
 }
-#secretKey {
-  width: 100%;
+#keyPanel .row {
   margin-bottom: 10px;
+}
+#secretKey,
+#serverAddress {
   font-family: monospace;
 }
 #deviceList small {

@@ -66,19 +66,21 @@
           Optional. Print locally without an account or connect for server
           processing.
         </p>
-        <button id="configure" data-view="setup">Connect a server</button>
+        <button id="configure">Connect a server</button>
       </section>
       <section id="setup" hidden>
         <h1>Connect to LabelForge</h1>
         <p>
-          In LabelForge <b>Settings → Security</b>, enable the Companion API.
-          Copy a device key before opening this dropdown.
+          In LabelForge open <b>Settings → Security</b>, enable the API and
+          generate a key. Copy the address and key here. This tab stays open
+          while you switch between them.
         </p>
         <form autocomplete="off">
           <label for="address">Server address</label>
           <input
             id="address"
-            type="url"
+            inputmode="url"
+            autocomplete="off"
             required
             spellcheck="false"
             placeholder="http://127.0.0.1:8174"

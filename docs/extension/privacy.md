@@ -1,6 +1,6 @@
 # LabelForge Companion privacy policy
 
-December 27, 2026 · Companion 0.8.1
+December 27, 2026 · Companion 0.8.2
 
 LabelForge Companion prepares shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The extension has no developer-operated backend, analytics, advertising, telemetry or data sales.
 
@@ -22,9 +22,9 @@ Use a trusted server. The store build requires HTTPS for network servers. The se
 
 The extension keeps captures and the original document for resetting and page selection in memory. Clear the preview, replace the document or close the tab to release them. The idle timeout is five minutes, subject to browser suspension. Unclaimed handoffs expire after 30 seconds. The extension writes no label, tracking number, source URL or job history to persistent storage.
 
-By default the server address and key use session storage until Chrome restarts or the extension reloads. **Remember the key on this computer** stores them in the local Chrome profile until disconnected or uninstalled. This storage is not an encrypted password vault. Chrome remembers permission choices and optional script registration. The extension does not use sync storage.
+By default the server address, including one you have started typing, and key use session storage until Chrome restarts or the extension reloads. **Remember the key on this computer** stores them in the local Chrome profile until disconnected or uninstalled. This storage is not an encrypted password vault. Chrome remembers permission choices and optional script registration. The extension does not use sync storage.
 
-Disconnect in the toolbar dropdown under Settings → Manage connection to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.
+Disconnect under Settings → Manage connection in the toolbar dropdown to clear credentials. Disable the Amazon button separately. Revoke the device key in the server’s Security settings to remove its record, which contains a key digest, device name, creation time and last use time.
 
 **Download PDF** saves a file you control. Printing passes the label to Chrome and the selected print system. Browser history, operating system caches, print queues and printer retention are outside the extension’s control.
 

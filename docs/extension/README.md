@@ -1,6 +1,6 @@
 # LabelForge Companion for Chrome
 
-Open a PDF, capture a shipping label or right-click an image. Companion 0.8.1 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
+Open a PDF, capture a shipping label or right-click an image. Companion 0.8.2 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
 
 ## Install
 
@@ -24,9 +24,9 @@ Select **Print 4 × 6″**, your thermal printer, actual size and no margins. Tu
 
 Connect only if you want to use server-side detection. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The self-hosted ZIP also accepts private LAN HTTP.
 
-1. In the LabelForge 0.7.0 or newer web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. Copy the key now. It disappears when you close the panel or after two minutes. Only a digest is stored on the server.
-2. In the toolbar dropdown under **Settings → Connect a server**, enter the complete server address, including the scheme and port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
-3. Copy the key before opening the dropdown, since clicking outside closes it. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting.
+1. In the LabelForge 0.7.0 or newer web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. The server address and key stay on screen, each with a Copy button, until you click **Done** or close the page. The key cannot be shown again because only a digest is stored on the server.
+2. In the toolbar dropdown choose **Settings → Connect a server**. This opens a tab that stays open while you copy from LabelForge. Paste the server address, including the port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
+3. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting.
 4. To remove a device, **Disconnect** in the extension and **Revoke** its key on the server. Disconnect clears the local connection. Revoking prevents future use of a copied key. Disabling the server API revokes every key.
 
 ### Send a label

@@ -310,16 +310,25 @@
           </div>
           <div id="keyPanel" hidden>
             <p>
-              Copy this key to Companion settings now. It disappears in two
-              minutes or when you leave this panel.
+              Copy both into Companion under Settings → Connect a server. The key
+              stays here until you click Done or close this page. It cannot be
+              shown again.
             </p>
-            <input
-              id="secretKey"
-              readonly
-              aria-label="New API key"
-              autocomplete="off"
-              spellcheck="false"
-            />
+            <label for="serverAddress">Server address</label>
+            <div class="row">
+              <input id="serverAddress" readonly spellcheck="false" />
+              <button id="copyAddress">Copy address</button>
+            </div>
+            <label for="secretKey">API key</label>
+            <div class="row">
+              <input
+                id="secretKey"
+                readonly
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="copyKey">Copy key</button>
+            </div>
             <button id="hideKey">Done</button>
           </div>
           <div id="deviceList"></div>
