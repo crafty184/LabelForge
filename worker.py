@@ -366,6 +366,16 @@ def warm_up():
         page = doc.new_page()
         page.insert_text((20, 20), "Test")
         run(doc.tobytes(), {"limit": 1})
+    # Cropping and rendering load more on first use, for each accepted format.
+    for media in ("image/png", "image/jpeg"):
+        run_sample(media)
+
+
+def run_sample(media):
+    sample = io.BytesIO()
+    Image.new("RGB", (80, 120), "white").save(sample, media[6:].upper())
+    crop = {"limit": 1, "page": 0, "box": [0, 0, 1, 1], "angle": 90, "media": media}
+    return run(sample.getvalue(), crop)
 
 
 def restrict_linux():
@@ -444,6 +454,9 @@ def self_test():
         1200,
     ):
         raise RuntimeError("Worker failed label orientation")
+    for media in ("image/png", "image/jpeg"):
+        if not base64.b64decode(run_sample(media)["pdf"]).startswith(b"%PDF-"):
+            raise RuntimeError("Worker failed to render a crop")
     print("LabelForge self-test passed: barcode detection, rotation and output.")
 
 
