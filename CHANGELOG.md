@@ -1,5 +1,13 @@
 # LabelForge changelog
 
+## 0.7.1
+
+- Labels surrounded by a single dashed or solid rectangle keep their original image pixels instead of being resampled.
+- The processing API honors the camera rotation tag on uploaded images.
+- Repaired the manual installation guide.
+
+Run `labelforge update` on the machine hosting LabelForge, then reload the web app. Access settings, learned layouts and history are unchanged. LabelForge Companion is distributed separately.
+
 ## 0.7.0
 
 - Added an opt-in [processing API](docs/extension/api.md) for status, label detection and 4 × 6 PDF rendering. Existing web access settings still apply. No changes to the default network configuration.
