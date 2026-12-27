@@ -599,3 +599,6 @@ input {
 #legal a {
   color: inherit;
 }
+#purge {
+  margin-top: 16px;
+}
