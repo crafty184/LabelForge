@@ -1,8 +1,8 @@
 # LabelForge privacy policy
 
-December 27, 2026 · Companion 0.8.4 and LabelForge 0.7.2
+December 27, 2026 · LabelForge for Chrome 0.8.5 and LabelForge Server 0.7.3
 
-This policy covers the LabelForge Companion extension for Chrome and the LabelForge web app and server that you run yourself. Both prepare shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The maintainer operates no server for LabelForge and receives none of your labels, keys or usage data. There are no analytics, advertising, telemetry or data sales.
+This policy covers the LabelForge extension for Chrome and LabelForge Server, the web app that you run yourself. Both prepare shipping labels for printing. A document or screenshot may contain names, addresses, order details, barcodes and tracking numbers. The maintainer operates no server for LabelForge and receives none of your labels, keys or usage data. There are no analytics, advertising, telemetry or data sales.
 
 ## What stays in Chrome
 
@@ -14,9 +14,9 @@ You can open a local PDF or image. PDF rendering, crop detection, barcode readin
 
 **Load original PDF** asks before requesting a document from its website. If needed, Chrome first asks you to allow access to that site. The extension removes newly granted access after the request. The request includes the document URL and omits cookies and referrer information. The source website may log that request.
 
-**Test connection** and **Connect** send your device API key to the server you choose. **Find the label in this image** sends only the displayed label as a PNG after confirmation. **Search the whole PDF** requires separate confirmation and sends the full original file, including other pages and embedded metadata. **Save to LabelForge** sends the displayed label to that server when you click it. It first asks the server whether history is on, and sends no label if it is off. The device API key accompanies each of these requests. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
+**Test connection** and **Connect** send your device API key to the server you choose. **Find the label in this image** sends only the displayed label as a PNG after confirmation. **Search the whole PDF** requires separate confirmation and sends the full original file, including other pages and embedded metadata. **Save to LabelForge Server** sends the displayed label to that server when you click it. It first asks the server whether history is on, and sends no label if it is off. The device API key accompanies each of these requests. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
 
-Use a trusted server. The store build requires HTTPS for network servers. The self-hosted build also allows private LAN HTTP, which exposes the key and contents in transit. Both support local HTTP on this computer. Nothing is saved to history unless you click **Save to LabelForge**. The extension never changes learned layouts. The server may apply existing layout profiles. Its operator controls server software, logs and backups.
+Use a trusted server. The store build requires HTTPS for network servers. The self-hosted build also allows private LAN HTTP, which exposes the key and contents in transit. Both support local HTTP on this computer. Nothing is saved to history unless you click **Save to LabelForge Server**. The extension never changes learned layouts. The server may apply existing layout profiles. Its operator controls server software, logs and backups.
 
 ## Storage and your choices
 

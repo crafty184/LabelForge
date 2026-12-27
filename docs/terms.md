@@ -2,7 +2,7 @@
 
 December 27, 2026
 
-These terms cover the LabelForge web app and server, and the LabelForge Companion extension for Chrome. By using them, you agree to these terms. If you do not agree, do not use LabelForge.
+These terms cover the LabelForge extension for Chrome and LabelForge Server, the web app. By using them, you agree to these terms. If you do not agree, do not use LabelForge.
 
 ## What LabelForge does
 

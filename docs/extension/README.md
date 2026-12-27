@@ -1,17 +1,17 @@
-# LabelForge Companion for Chrome
+# LabelForge for Chrome
 
-Open a PDF, capture a shipping label or right-click an image. Companion 0.8.4 checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
+Open a PDF, capture a shipping label or right-click an image. LabelForge checks barcodes and prepares one 4 × 6″ label at a time on your computer. **No account or server is required.**
 
 ## Install
 
 Use desktop Chrome 140 or newer.
 
-1. Download [LabelForge Companion 0.8.4](https://github.com/crafty184/LabelForge/releases/download/companion-v0.8.4/LabelForge-Companion-0.8.4.zip). It is also on the [release page](https://github.com/crafty184/LabelForge/releases/tag/companion-v0.8.4). Don't use the source code downloads there, which leave out the PDF and barcode readers.
+1. Download [LabelForge for Chrome 0.8.5](https://github.com/crafty184/LabelForge/releases/download/extension-v0.8.5/LabelForge-Extension-0.8.5.zip). It is also on the [release page](https://github.com/crafty184/LabelForge/releases/tag/extension-v0.8.5). Don't use the source code downloads there, which leave out the PDF and barcode readers.
 2. Extract it to a folder you'll keep. Chrome loads the extension from there each time.
 3. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Pin **LabelForge Companion** in Chrome’s Extensions menu. Click the icon on an ordinary page for **Print**, **Quick start** and **Settings**. On an Amazon return label, a recognized shipping label or a PDF URL, the icon opens preview directly. Use **Settings** in preview to reopen the dropdown without losing the label.
+4. Pin **LabelForge** in Chrome’s Extensions menu. Click the icon on an ordinary page for **Print**, **Quick start** and **Settings**. On an Amazon return label, a recognized shipping label or a PDF URL, the icon opens preview directly. Use **Settings** in preview to reopen the dropdown without losing the label.
 
-The extension is separate from the LabelForge server. It has its own version and [changelog](../../extension/CHANGELOG.md), and `labelforge update` does not change it. To update the extension, replace the files in that folder with the new version and choose the reload arrow for LabelForge Companion in `chrome://extensions`. To run it from source, [build it first](publishing.md).
+The extension is separate from LabelForge Server, the web app. It has its own version and [changelog](../../extension/CHANGELOG.md), and `labelforge update` does not change it. To update the extension, replace the files in that folder with the new version and choose the reload arrow for LabelForge in `chrome://extensions`. To run it from source, [build it first](publishing.md).
 
 ## Print a label
 
@@ -35,14 +35,14 @@ Most people do not need this. Amazon labels, and any label you can outline yours
 
 ### Save a label
 
-**Save to LabelForge** appears in the preview once a server is connected. It adds the displayed label to **History** in the web app, where it is kept for the period you chose. If history is off, the extension tells you where to turn it on. This needs LabelForge 0.7.2 or newer. Everyone who can open the web app can see saved labels.
+**Save to LabelForge Server** appears in the preview once a server is connected. It adds the displayed label to **History** in the web app, where it is kept for the period you chose. If history is off, the extension tells you where to turn it on. This needs LabelForge 0.7.2 or newer. Everyone who can open the web app can see saved labels.
 
 ### Get help finding a label
 
 The preview offers these under **Label not cropped right?** when the extension has not already found the label. They stay hidden for a label it recognized.
 
 - **Find the label in this image** sends the displayed crop as a PNG after confirmation. Your server finds the label, crops it and turns it upright. If the result matches what you already have, the preview keeps its original pixels and says so. Otherwise the result replaces it. Local printing and cropping need no server.
-- **Search the whole PDF** sends every page and any embedded metadata. Use this only if you intend to share the full document with your server. The companion shows one detected label. Use the web app for batches.
+- **Search the whole PDF** sends every page and any embedded metadata. Use this only if you intend to share the full document with your server. The extension shows one detected label. Use the web app for batches.
 - A label that is not saved disappears when you choose **Clear preview** or close the tab. There is no timeout. Disable the Amazon button separately and reload open pages.
 
 [API reference](api.md) · [Privacy policy](privacy.md) · [Terms](../terms.md) · [Build and store submission](publishing.md) · [LabelForge](../../README.md)

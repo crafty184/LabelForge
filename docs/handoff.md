@@ -6,8 +6,8 @@ Status on December 27, 2026. Start here before changing the project with a new m
 
 | Part | Version | Where it is |
 | --- | --- | --- |
-| LabelForge server and web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
-| Companion extension | 0.8.4 | Source on `main`. Released separately with `companion-v` tags. See [how to publish it](extension/publishing.md#publish-a-companion-release) |
+| LabelForge Server, the web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
+| LabelForge for Chrome, the extension | 0.8.5 | Source on `main`. Released separately with `extension-v` tags. See [how to publish it](extension/publishing.md#publish-an-extension-release) |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
 
@@ -22,6 +22,11 @@ The two versions are independent. A server release does not ship the extension, 
 | `install.sh`, `install/`, `ct/` | Installers, guest updater and generated release pins |
 | `tools/` | Release pinning, extension packaging and dependency audit |
 | `tests/` | See [how to run them](../CONTRIBUTING.md#run-locally) |
+
+## What changed in extension 0.8.5
+
+- **Name.** LabelForge Companion became **LabelForge: 4 × 6 Label Printer** in the store and **LabelForge** in Chrome, because it works without a server. In the extension, the web app is always **LabelForge Server**. Source paths, the test flag and the database table keep the old name.
+- **Waiting for the next server release.** The API panel in `web/index.html` no longer says Companion. Servers on 0.7.3 or older still show the old name there.
 
 ## What changed in 0.7.2 and Companion 0.8.4
 

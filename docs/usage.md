@@ -32,6 +32,6 @@ The browser builds a new image-only PDF. The original document, links and metada
 
 The server processes each upload in a short-lived worker. Select **Clear** to remove the current batch from the browser. The app also clears it when leaving the page or after 15 minutes of inactivity.
 
-History is off by default. **Settings → General** lets you keep finished labels for 7, 30 or 90 days. Printing or downloading saves the label even if you cancel the print dialog. Labels saved from [LabelForge Companion](extension/README.md#save-a-label) appear here too. Everyone with access can read saved labels. Disabling history clears saved entries. **Clear** alone does not delete history, downloads or print jobs.
+History is off by default. **Settings → General** lets you keep finished labels for 7, 30 or 90 days. Printing or downloading saves the label even if you cancel the print dialog. Labels saved from [the Chrome extension](extension/README.md#save-a-label) appear here too. Everyone with access can read saved labels. Disabling history clears saved entries. **Clear** alone does not delete history, downloads or print jobs.
 
 [Backup and restore](administration/backup-restore.md) · [Security and privacy](../SECURITY.md) · [Privacy policy](extension/privacy.md) · [Terms](terms.md)

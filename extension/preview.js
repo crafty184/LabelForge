@@ -64,7 +64,9 @@ function controls() {
 function offerHelp() {
   $("keep").hidden = !server;
   $("keep").disabled = !!request || !original || !!selecting || saved;
-  $("keep").textContent = saved ? "Saved to LabelForge" : "Save to LabelForge";
+  $("keep").textContent = saved
+    ? "Saved to LabelForge Server"
+    : "Save to LabelForge Server";
   $("send").hidden = !!selecting;
   $("whole").hidden = !sourcePDF;
   $("send").disabled = $("whole").disabled = !!request;
@@ -225,7 +227,7 @@ $("keep").onclick = async () => {
     );
     if (history === undefined)
       return note(
-        "To save labels here, first update your LabelForge server to 0.7.2 or newer.",
+        "To save labels here, first update LabelForge Server to 0.7.2 or newer.",
       );
     if (!history) return historyOff(target);
     const label = JSON.stringify(await labelPixels(canvas));
@@ -240,11 +242,11 @@ $("keep").onclick = async () => {
     if (!result.saved) return historyOff(target);
     saved = true;
     note(
-      "Saved. Find it under History in LabelForge for " +
+      "Saved. Find it under History in LabelForge Server for " +
         result.days +
         " days.",
     );
-    fate("Saved to LabelForge. You can close this tab.");
+    fate("Saved to LabelForge Server. You can close this tab.");
   } catch (err) {
     if (!current.signal.aborted) note(err.message || "Could not save.");
   } finally {
@@ -260,7 +262,7 @@ function historyOff(target) {
   open.href = target;
   open.target = "_blank";
   open.rel = "noopener noreferrer";
-  open.textContent = "Open LabelForge";
+  open.textContent = "Open LabelForge Server";
   $("kept").replaceChildren(
     "To save labels, first turn on history on your server: Settings → General → Keep finished labels. Then try again. ",
     open,

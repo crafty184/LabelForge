@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "LabelForge Companion",
+  "name": "LabelForge: 4 × 6 Label Printer",
+  "short_name": "LabelForge",
   "description": "Find, crop and print 4 × 6 shipping labels from PDFs, images and screen selections. Barcode checks run locally.",
-  "version": "0.8.4",
+  "version": "0.8.5",
   "minimum_chrome_version": "140",
   "icons": {
     "16": "16.png",
@@ -11,7 +12,7 @@
     "128": "128.png"
   },
   "action": {
-    "default_title": "LabelForge Companion",
+    "default_title": "LabelForge",
     "default_popup": "settings.html"
   },
   "background": {

@@ -111,7 +111,7 @@ async function connect(save) {
     say("Connecting…");
     const status = await requestAPI(config, "status");
     if (status.app !== "LabelForge" || status.api !== 1)
-      throw Error("Unsupported LabelForge version.");
+      throw Error("Unsupported LabelForge Server version.");
     if (save) {
       await forget();
       await (remember ? chrome.storage.local : chrome.storage.session).set({
@@ -129,7 +129,7 @@ async function connect(save) {
     }
     say(
       (save ? "Connected to " : "Test successful · ") +
-        "LabelForge v" +
+        "LabelForge Server v" +
         status.version +
         (save
           ? remember

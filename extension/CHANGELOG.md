@@ -1,6 +1,12 @@
-# LabelForge Companion changelog
+# LabelForge for Chrome changelog
 
-Changes to the Chrome extension. The LabelForge server has its own versions and [changelog](../CHANGELOG.md).
+Changes to the Chrome extension. LabelForge Server, the web app, has its own versions and [changelog](../CHANGELOG.md).
+
+## 0.8.5
+
+- LabelForge Companion is now **LabelForge**, because it works on its own. The optional web app is called LabelForge Server in the extension, so **Save to LabelForge** is now **Save to LabelForge Server**.
+
+Nothing else changed. If you replace the files in the folder you already use, your settings stay.
 
 ## 0.8.4
 

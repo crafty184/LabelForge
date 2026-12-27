@@ -1,6 +1,6 @@
 # LabelForge processing API v1
 
-Available in server 0.7.0. Saving to history needs 0.7.2. The API starts disabled. In **Settings → Security**, enable the Companion API and generate a separate key for each device. Copy the key before closing the panel. Supply it in the `X-API-Key` header on every API request. Keep keys out of URLs, screenshots, source control and logs.
+Available in server 0.7.0. Saving to history needs 0.7.2. The API starts disabled. In **Settings → Security**, enable the API and generate a separate key for each device. Copy the key before closing the panel. Supply it in the `X-API-Key` header on every API request. Keep keys out of URLs, screenshots, source control and logs.
 
 ## Access and storage
 
@@ -35,4 +35,4 @@ For history, `png` is a base64 PNG and `stream` is the same image as base64 zlib
 
 Check the key and API toggle on 401, the access policy on 403, the size on 413 and the media type on 415. A 422 response indicates that the worker could not process the document. Retry a busy server (503) later.
 
-[Companion setup](README.md) · [Server access](../access.md)
+[Extension setup](README.md) · [Server access](../access.md)

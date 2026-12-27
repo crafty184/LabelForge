@@ -1,4 +1,4 @@
-# Companion build and Chrome Web Store listing
+# Extension build and Chrome Web Store listing
 
 The extension has an independent version in `extension/manifest.json`. The server release and installer feeds do not change. Use Node.js 22.13+ and Python 3.12 or newer from the project root.
 
@@ -11,7 +11,7 @@ python3 tools/package_companion.py
 These commands populate the ignored `extension/vendor/` directory, generate the bundled privacy and terms pages and build two ZIPs under `private-output/companion/`.
 
 - **Chrome Web Store** — upload only the ZIP ending in `-store.zip`. Network servers and remote PDF requests require HTTPS. Same-computer HTTP works at localhost and 127.0.0.1.
-- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Publish it as a [Companion release](#publish-a-companion-release).
+- **Self-hosted** — the ZIP without the suffix also supports a private HTTP server on the LAN. Publish it as a [separate release](#publish-an-extension-release).
 
 The Chrome Web Store needs a public privacy policy URL. Use `https://github.com/crafty184/LabelForge/blob/main/docs/extension/privacy.md`, and `https://github.com/crafty184/LabelForge/blob/main/docs/terms.md` where terms are requested. No website is required.
 
@@ -21,24 +21,48 @@ For automated tests, install the app's Python requirements and Playwright for No
 
 Before submission, load the extracted ZIP in Chrome. Check optional permission prompts, real Amazon image orientation, the toolbar screenshot fallback, server confirmation, clearing and one physical print. Test denial and revocation. Verify the public privacy page opens while signed out.
 
-## Publish a Companion release
+## Publish an extension release
 
-The extension and the server are released separately in this repository. Server tags look like `v0.7.3` and extension tags like `companion-v0.8.4`. Never attach the extension to a server release.
+The extension and the server are released separately in this repository. Server tags look like `v0.7.3` and extension tags like `extension-v0.8.5`. Versions up to 0.8.4 were called LabelForge Companion and used `companion-v` tags. File and folder names in the source still say companion. Never attach the extension to a server release.
 
 1. Update the version in `extension/manifest.json`, add a matching heading at the top of `extension/CHANGELOG.md` and update the version and both download links in the [install guide](README.md). The packager stops if these differ.
 2. Build and test both ZIPs, then push to `main`.
-3. Create a GitHub release at that commit with the tag `companion-v` plus the version. Use the changelog entry as the notes and attach the ZIP without `-store`.
+3. Create a GitHub release at that commit with the tag `extension-v` plus the version. Use the changelog entry as the notes and attach the ZIP without `-store`.
 4. Clear **Set as the latest release**, so that the server release stays the latest.
 
-## Listing draft
+## Listing text
 
-**LabelForge Companion**
+**LabelForge: 4 × 6 Label Printer**
 
-Prepare 4 × 6 shipping labels in Chrome. Capture an original mailing label on supported Amazon.com return pages or drag around a visible label on another site. Review the crop, rotate and print through Chrome or explicitly download a PDF.
+```text
+Print shipping labels at 4 × 6 inches without screenshots, scissors or wasted paper.
 
-Open multipage PDFs, review suggested label boundaries and check barcode readability locally without an account. Optionally connect your own LabelForge server using a device key. You approve each transfer. The extension keeps no label history.
+Return labels often arrive on a full letter-size page, sideways, next to instructions you don't need. LabelForge finds the label, turns it upright and gets it ready for your thermal printer.
 
-Independent project. No affiliation with Amazon or any carrier.
+It works on its own. There is no account to create and nothing else to install.
+
+WHAT YOU CAN DO
+• Open a PDF or image and let LabelForge find the label
+• Click the toolbar icon on an Amazon return label to open it directly
+• Select a label on any other web page
+• Right-click a label image or PDF link to open it
+• Crop, rotate and check the result before you print
+• See whether the barcodes in the image are readable
+• Print at 4 × 6 inches or download a PDF
+
+PRIVATE BY DESIGN
+Labels contain names and addresses, so LabelForge finds, crops and checks them on your own computer. There are no ads, no tracking and no LabelForge cloud. Labels are not saved, and disappear when you close the tab.
+
+OPTIONAL: CONNECT YOUR OWN SERVER
+If you run LabelForge Server, the free web app, you can connect it to save labels to your history or get help with labels that are hard to find. Most people don't need this. Nothing is sent to your server unless you choose it.
+
+GOOD TO KNOW
+• Always check the preview before printing. The barcode check looks at the image and can't confirm that a shipment is valid.
+• LabelForge prints labels you already have. It doesn't sell postage or create shipments.
+• Automatic Amazon detection works on Amazon.com.
+
+LabelForge is open source. It is an independent project with no affiliation with Amazon or any other retailer or carrier.
+```
 
 ## Dashboard notes
 

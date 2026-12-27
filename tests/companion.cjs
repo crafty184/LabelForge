@@ -409,7 +409,7 @@ const fs = require("node:fs"),
     await settings.click("#test");
     await settings.getByText(/Test successful/).waitFor();
     await settings.click("form button.primary");
-    await settings.getByText(/Connected to LabelForge v/).waitFor();
+    await settings.getByText(/Connected to LabelForge Server v/).waitFor();
     assert.equal(await settings.inputValue("#key"), "");
     // Finishing setup points at the toolbar icon.
     await settings.getByText(/click this icon up/).waitFor();
@@ -572,7 +572,7 @@ const fs = require("node:fs"),
     await view.click("#keep");
     await view.getByText(/first turn on history on your server/).waitFor();
     assert.equal(
-      await view.getByText("Open LabelForge").getAttribute("href"),
+      await view.getByText("Open LabelForge Server").getAttribute("href"),
       origin,
     );
     if (process.env.SETUP_SHOTS)
@@ -586,12 +586,12 @@ const fs = require("node:fs"),
       }),
     );
     await view.click("#keep");
-    await view.getByText(/update your LabelForge server to 0.7.2/).waitFor();
+    await view.getByText(/update LabelForge Server to 0.7.2/).waitFor();
     await ctx.unroute(origin + "/api/v1/status");
     await setDays(30);
     await view.click("#keep");
     await view.getByText(/Find it under History.*30 days/).waitFor();
-    await view.getByText(/Saved to LabelForge. You can close/).waitFor();
+    await view.getByText(/Saved to LabelForge Server. You can close/).waitFor();
     assert(await view.isDisabled("#keep"));
     if (process.env.SETUP_SHOTS)
       await view.screenshot({ path: process.env.SETUP_SHOTS + "/saved.png" });

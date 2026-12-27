@@ -32,7 +32,7 @@ async function requestAPI({ server, key }, path, body, signal) {
   if (localOrigin(server) !== server || !/^lf_[A-Za-z0-9_-]{43}$/.test(key))
     throw Error("Check the address and API key.");
   if (!(await chrome.permissions.contains(access(server))))
-    throw Error("Allow this host in Companion settings.");
+    throw Error("Allow this host in LabelForge settings.");
   const timeout = new AbortController();
   const cancel = () => timeout.abort();
   signal?.throwIfAborted();
@@ -59,14 +59,14 @@ async function requestAPI({ server, key }, path, body, signal) {
       throw Error("Too large. Choose a file up to 20 MiB.");
     if (response.status === 409) return await response.json();
     if (response.status === 507)
-      throw Error("Your LabelForge history is full. Clear older labels there.");
+      throw Error("Your LabelForge Server history is full. Clear older labels there.");
     if (response.status === 503 || response.status === 429)
       throw Error(
         "Server busy. Wait for the other label to finish and try again.",
       );
     if (response.status === 404 || response.status === 405)
       throw Error(
-        "API not found. Check the server address and upgrade LabelForge to 0.7.0 or newer.",
+        "API not found. Check the server address and update LabelForge Server to 0.7.0 or newer.",
       );
     if (!response.ok)
       throw Error(
@@ -78,11 +78,11 @@ async function requestAPI({ server, key }, path, body, signal) {
   } catch (err) {
     if (timeout.signal.aborted)
       throw Error(
-        "Request timed out. Check that LabelForge is running and reachable.",
+        "Request timed out. Check that LabelForge Server is running and reachable.",
       );
     if (err instanceof TypeError || err instanceof SyntaxError)
       throw Error(
-        "Could not reach LabelForge. Check the address, certificate and network access.",
+        "Could not reach LabelForge Server. Check the address, certificate and network access.",
       );
     throw err;
   } finally {
@@ -98,7 +98,7 @@ async function parseInApp(server, blob, signal) {
     throw Error("Connection changed. Reopen Settings.");
   const { labels } = await requestAPI(config, "parse", blob, signal);
   if (!Array.isArray(labels))
-    throw Error("Unexpected response from LabelForge.");
+    throw Error("Unexpected response from LabelForge Server.");
   if (labels.length !== 1) return { count: labels.length };
   if (
     typeof labels[0]?.png !== "string" ||

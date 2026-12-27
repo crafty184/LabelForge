@@ -9,7 +9,7 @@ Return labels often arrive on a full letter-size page, sideways, next to instruc
 
 ## Get started
 
-LabelForge is two separate programs. Use either one alone, or connect them to save labels from the extension to the web app. Each has its own version and updates.
+LabelForge is two separate programs: a Chrome extension, and a web app that the extension calls LabelForge Server. Use either one alone, or connect them to save labels from the extension to the web app. Each has its own version and updates.
 
 | | Chrome extension | Web app |
 | --- | --- | --- |
