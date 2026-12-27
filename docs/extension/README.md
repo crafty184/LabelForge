@@ -1,6 +1,6 @@
 # LabelForge Companion for Chrome
 
-Turn a visible label into a 4 × 6″ print without downloading a shipping document. The Chrome extension runs independently of the web app. **LabelForge 0.6.0** is optional for image printing and required for PDF parsing.
+Turn a visible label into a 4 × 6″ print without downloading a shipping document. The Chrome extension runs independently of the web app. **LabelForge 0.7.0 or later** is optional for image printing and required for PDF parsing.
 
 ## Install from source
 
@@ -18,11 +18,16 @@ Turn a visible label into a 4 × 6″ print without downloading a shipping docum
 
 ## Optional server parsing
 
-In Options enter your own local HTTP origin, for example `http://127.0.0.1:8174` for a server on this computer. For a separate server, use its private IPv4 address and port. Click **Save address and allow**. Sign in to the web app separately if needed. Use a trusted network because HTTP is unencrypted.
+1. In the LabelForge web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. Copy the key now. It disappears when you close the panel or after two minutes. Only a digest is stored on the server.
+2. In Companion **Options**, enter the complete server address, including the scheme and port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
+3. Paste the key, choose **Test connection** and grant Chrome access to the server if prompted. Check the reported server version and select **Connect**. The connection lasts for this browser session by default. To reuse it after restarting Chrome, explicitly select **Remember the key on this computer** before connecting.
+4. To remove a device, **Disconnect** in the extension and **Revoke** its key on the server. Disconnect clears the local connection. Revoking prevents future use of a copied key. Disabling the server API revokes every key.
 
-- For an image, **Parse with LabelForge** sends the displayed crop as a fresh single-page PDF after confirmation. The result replaces the preview. Local printing and cropping need no server.
+### Send a label
+
+- For an image, **Parse with LabelForge** sends the displayed crop as a PNG after confirmation. The result replaces the preview. Local printing and cropping need no server.
 - For PDFs, choose **Load original PDF** on supported direct .pdf tabs or **Choose PDF or image** for a local file. The original download uses no cookies and can fail on sign-in pages. Select the visible label instead if needed.
-- Confirm only if you intend to send the entire selected PDF, including unrelated pages. The limit is 20 MiB and 50 pages. A temporary background tab opens your configured app and closes after parsing. The extension shows one detected shipping label. Use the web app for batches or manual PDF selection.
-- **Clear preview**, close the tab or let it time out after five minutes of inactivity. Disconnect in Options to forget the server address and revoke its permission. Disable the Amazon button separately and reload open pages.
+- Confirm only if you intend to send the entire selected PDF, including unrelated pages. The limit is 20 MiB and 50 pages. The extension contacts the server directly without a web session. The extension shows one detected shipping label. Use the web app for batches or manual PDF selection.
+- **Clear preview**, close the tab or let it time out after five minutes of inactivity. Disable the Amazon button separately and reload open pages.
 
-[Privacy policy](privacy.md) · [Build and store submission](publishing.md) · [LabelForge](../../README.md)
+[API reference](api.md) · [Privacy policy](privacy.md) · [Build and store submission](publishing.md) · [LabelForge](../../README.md)

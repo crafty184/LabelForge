@@ -219,9 +219,11 @@ $("original").onclick = async () => {
 };
 $("settings").onclick = () => chrome.runtime.openOptionsPage();
 async function destination() {
-  ({ server } = await chrome.storage.local.get("server"));
+  server = (await connection())?.server;
   $("destination").textContent = server
-    ? "Send to " + server + " · unencrypted HTTP"
+    ? "Send to " +
+      server +
+      (server.startsWith("http:") ? " · unencrypted HTTP" : " · HTTPS")
     : "Set up your local server in Settings";
 }
 chrome.storage.onChanged.addListener(destination);
@@ -233,7 +235,9 @@ $("send").onclick = async () => {
         (sourcePDF ? "the entire PDF" : "only the displayed label") +
         " to " +
         server +
-        " for parsing over unencrypted HTTP?",
+        (server.startsWith("http:")
+          ? " for parsing over unencrypted HTTP?"
+          : " for parsing over HTTPS?"),
     )
   )
     return;
@@ -243,7 +247,8 @@ $("send").onclick = async () => {
   try {
     const result = await parseInApp(
       server,
-      sourcePDF || (await makePDF(canvas)),
+      sourcePDF ||
+        (await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))),
       current.signal,
     );
     if (current.signal.aborted) return;
@@ -260,11 +265,9 @@ $("send").onclick = async () => {
     });
     if (!result.ready)
       say("Review the crop and rotation carefully before printing.");
-  } catch {
+  } catch (err) {
     if (!current.signal.aborted)
-      say(
-        "Could not parse. Check the server address, sign-in, permissions and file size.",
-      );
+      say(err.message || "Could not parse this label.");
   } finally {
     if (request === current) {
       const message = $("notice").textContent;

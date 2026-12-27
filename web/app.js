@@ -769,7 +769,78 @@ $("days").onchange = $("learning").onchange = async () => {
   refresh();
 };
 const tabs = Array.from(document.querySelectorAll('#options [role="tab"]'));
+let keyTimer;
+function hideKey() {
+  clearTimeout(keyTimer);
+  $("secretKey").value = "";
+  $("keyPanel").hidden = true;
+}
+async function devices(action = "list", fields = {}) {
+  hideKey();
+  $("deviceMessage").textContent = "";
+  try {
+    const result = await api("devices", { action, ...fields });
+    if (!$("options").open || $("panelSecurity").hidden) return;
+    const { enabled, devices: rows, token } = result;
+    $("apiToggle").disabled = false;
+    $("apiToggle").textContent = enabled ? "Disable API" : "Enable API";
+    $("apiToggle").onclick = () => {
+      if (
+        !enabled ||
+        confirm("Disable the API and permanently revoke all device keys?")
+      )
+        return devices(enabled ? "disable" : "enable");
+    };
+    $("deviceTools").hidden = !enabled;
+    $("apiInfo").textContent =
+      (enabled
+        ? "Processing only. Each device needs its own key. "
+        : "Off. Standalone printing still works. ") +
+      (location.protocol === "http:"
+        ? "HTTP exposes keys and labels on the network. Use a trusted network only. "
+        : "") +
+      "Anyone with web app access can manage keys.";
+    $("deviceList").replaceChildren();
+    if (token) {
+      $("deviceName").value = "";
+      $("secretKey").value = token;
+      $("keyPanel").hidden = false;
+      $("secretKey").select();
+      keyTimer = setTimeout(hideKey, 120000);
+    }
+    const date = (t) => new Date(t * 1000).toLocaleString();
+    for (const device of rows) {
+      const row = el("div", "", "row");
+      const info = el("div");
+      info.append(
+        el("strong", device.name),
+        el(
+          "small",
+          "Created " +
+            date(device.created) +
+            " · Last used " +
+            (device.last ? date(device.last) : "never"),
+        ),
+      );
+      row.append(
+        info,
+        button("Revoke", () => {
+          if (confirm("Revoke access for " + device.name + "?"))
+            return devices("revoke", { id: device.id });
+        }),
+      );
+      $("deviceList").append(row);
+    }
+  } catch (err) {
+    $("deviceMessage").textContent = err.message;
+  }
+}
+on("newKey", () => devices("create", { name: $("deviceName").value }));
+on("hideKey", hideKey);
+$("options").addEventListener("close", hideKey);
+window.addEventListener("pagehide", hideKey);
 function selectTab(active) {
+  hideKey();
   for (const tab of tabs) {
     const selected = tab === active;
     tab.setAttribute("aria-selected", String(selected));
@@ -777,6 +848,7 @@ function selectTab(active) {
     $(tab.getAttribute("aria-controls")).hidden = !selected;
   }
   active.focus();
+  if (active.id === "tabSecurity") devices();
 }
 tabs.forEach((tab, i) => {
   tab.onclick = () => selectTab(tab);
@@ -801,6 +873,7 @@ $("showHint").onchange = (event) => {
 on("settingsBtn", () => {
   refresh();
   $("options").showModal();
+  if (!$("panelSecurity").hidden) devices();
 });
 on("historyBtn", () => {
   refresh();

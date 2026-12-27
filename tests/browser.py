@@ -87,7 +87,7 @@ with tempfile.TemporaryDirectory() as folder:
             (server.STATE / "label.png").write_bytes(data["image"])
         with server.db() as db:
             db.execute("UPDATE prefs SET days=30, learning=1")
-            before = list(db.iterdump())
+            before = [row for row in db.iterdump() if "sqlite_sequence" not in row]
     try:
         subprocess.run(
             [
@@ -103,7 +103,10 @@ with tempfile.TemporaryDirectory() as folder:
         )
         if companion:
             with server.db() as db:
-                assert list(db.iterdump()) == before
+                assert [
+                    row for row in db.iterdump() if "sqlite_sequence" not in row
+                ] == before
+                assert not list(server.STATE.glob("*.label"))
             for output in ["output.pdf", "print.pdf"]:
                 with pdf.open(server.STATE / output) as doc:
                     assert len(doc) == 1 and doc[0].rect == pdf.Rect(0, 0, 288, 432)

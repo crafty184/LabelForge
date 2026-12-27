@@ -18,13 +18,12 @@
       for a click.
     </p>
     <button id="toggle">Enable Amazon button</button>
-    <h2>Parse with LabelForge</h2>
+    <h2>Connect to LabelForge</h2>
     <p>
-      For PDF parsing and barcode checks, enter a trusted local server. Only the
-      selected image or chosen PDF goes to this address when you click Parse.
-      HTTP traffic is unencrypted.
+      On your LabelForge 0.7.0 server, open Settings → Security, enable the
+      Companion API and generate a key for this device.
     </p>
-    <form>
+    <form autocomplete="off">
       <label for="address">Server address</label>
       <input
         id="address"
@@ -32,15 +31,36 @@
         required
         placeholder="http://127.0.0.1:8174"
       />
-      <button class="primary">Save address and allow</button>
+      <label for="key">Device API key</label>
+      <input
+        id="key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Paste a new key here"
+      />
+      <p>
+        Use HTTPS when available. HTTP sends your key and any submitted label
+        unencrypted. Use it only on a trusted network.
+      </p>
+      <label
+        ><input id="remember" type="checkbox" /> Remember the key on this
+        computer</label
+      >
+      <p>
+        By default the connection lasts for this browser session. Remembering it
+        stores the key in this Chrome profile without browser sync.
+      </p>
+      <button type="button" id="test">Test connection</button>
+      <button class="primary">Connect</button>
       <button type="button" id="remove">Disconnect</button>
     </form>
     <p role="status"></p>
     <p>
-      Only the server address and permissions you choose are remembered.
-      Captures are never added to LabelForge history. No analytics or cloud
-      processing.
+      Only confirmed labels and PDFs go to the selected server. No capture
+      history, analytics or cloud processing.
     </p>
   </main>
+  <script src="parse.js"></script>
   <script src="settings.js"></script>
 </html>

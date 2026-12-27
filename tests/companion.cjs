@@ -28,8 +28,10 @@ const fs = require("node:fs"),
     const sw =
       stock.serviceWorkers()[0] || (await stock.waitForEvent("serviceworker"));
     assert.deepEqual(
-      await sw.evaluate(() => chrome.storage.local.get(null)),
-      {},
+      await sw.evaluate(async () =>
+        Object.keys(await chrome.storage.local.get(null)),
+      ),
+      [],
     );
     assert.deepEqual(
       await sw.evaluate(
@@ -42,8 +44,10 @@ const fs = require("node:fs"),
     await p.setInputFiles("#file", path.join(tmp, "label.png"));
     await p.locator("body.ready").waitFor();
     assert.deepEqual(
-      await sw.evaluate(() => chrome.storage.local.get(null)),
-      {},
+      await sw.evaluate(async () =>
+        Object.keys(await chrome.storage.local.get(null)),
+      ),
+      [],
     );
     if (process.env.STORE_SCREENSHOT) {
       await p.setViewportSize({ width: 440, height: 280 });
@@ -76,12 +80,59 @@ const fs = require("node:fs"),
     const base = worker.url().replace("worker.js", "");
     const settings = await ctx.newPage();
     await settings.goto(base + "settings.html");
-    await settings.fill("#address", "https://example.com");
+    const app = await ctx.newPage();
+    await app.goto(origin);
+    await app.click("#settingsBtn");
+    await app.click("#tabSecurity");
+    await app.getByText("Enable API", { exact: true }).click();
+    await app.fill("#deviceName", "Synthetic test browser");
+    await app.click("#newKey");
+    await app.locator("#secretKey").waitFor();
+    const key = await app.inputValue("#secretKey");
+    await app.click("#hideKey");
+    assert.equal(await app.inputValue("#secretKey"), "");
+    await settings.fill("#address", "http://example.com");
     await settings.click("form button.primary");
-    await settings.getByText(/Use http/).waitFor();
+    await settings.getByText(/Use an HTTPS/).waitFor();
+    assert.equal(
+      await settings.evaluate(() =>
+        localOrigin("https://demo.example.org:9443"),
+      ),
+      "https://demo.example.org:9443",
+    );
     await settings.fill("#address", origin);
+    await settings.fill("#key", key);
+    settings.on("dialog", (d) => d.accept());
+    await settings.click("#test");
+    await settings.getByText(/Test successful/).waitFor();
     await settings.click("form button.primary");
-    await settings.getByText(/Saved/).waitFor();
+    await settings.getByText(/Connected to LabelForge v/).waitFor();
+    assert.equal(await settings.inputValue("#key"), "");
+    assert.deepEqual(
+      await worker.evaluate(async () =>
+        Object.keys(await chrome.storage.local.get(null)),
+      ),
+      [],
+    );
+    await settings.check("#remember");
+    await settings.click("form button.primary");
+    await settings.getByText(/Saved on this computer/).waitFor();
+    assert.deepEqual(
+      await worker.evaluate(async () =>
+        Object.keys(await chrome.storage.session.get(null)),
+      ),
+      [],
+    );
+    await settings.uncheck("#remember");
+    await settings.click("form button.primary");
+    await settings.getByText(/Session only/).waitFor();
+    assert.deepEqual(
+      await worker.evaluate(async () =>
+        Object.keys(await chrome.storage.local.get(null)),
+      ),
+      [],
+    );
+    console.log("Device registration and connection passed");
     await settings.click("#toggle");
     await settings.getByText("Disable Amazon button").waitFor();
     const png = fs.readFileSync(path.join(tmp, "label.png")).toString("base64");
@@ -169,13 +220,46 @@ const fs = require("node:fs"),
     await view.reload();
     await view.getByText(/Capture a label from/).waitFor();
     assert.deepEqual(
-      await worker.evaluate(() => chrome.storage.local.get(null)),
-      { server: origin },
+      await worker.evaluate(async () =>
+        Object.keys(await chrome.storage.local.get(null)),
+      ),
+      [],
     );
+    assert(
+      await worker.evaluate(
+        async () =>
+          !!(await chrome.storage.session.get("connection")).connection,
+      ),
+    );
+    app.on("dialog", (d) => d.accept());
+    await app.getByText("Revoke", { exact: true }).click();
+    await app.locator("#deviceList .row").waitFor({ state: "detached" });
+    await settings.click("#test");
+    await settings.getByText(/Check the device key/).waitFor();
+    await settings.click("#remove");
+    await settings.getByText(/Disconnected/).waitFor();
+    assert.deepEqual(
+      await worker.evaluate(async () =>
+        Object.keys(await chrome.storage.session.get(null)),
+      ),
+      [],
+    );
+    await app.click("#apiToggle");
+    await app.getByText("Enable API", { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     console.log(
       "PDF, print sizing, screenshot selection and privacy checks passed",
     );
+  } catch (err) {
+    for (const page of ctx.pages()) {
+      const msg = await page
+        .locator("[role=status]")
+        .first()
+        .textContent({ timeout: 300 })
+        .catch(() => "");
+      if (msg) console.error(msg.replace(/lf_[A-Za-z0-9_-]+/g, "[redacted]"));
+    }
+    throw err;
   } finally {
     await ctx.close();
   }

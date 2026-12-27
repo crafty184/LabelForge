@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
   "name": "LabelForge Companion",
-  "description": "Turn a return label or selected screen area into a 4 × 6 print. Optionally open labels and PDFs in your own LabelForge app.",
-  "version": "0.7.0",
+  "description": "Turn a return label or selected screen area into a 4 × 6 print. Optionally parse labels and PDFs with your own LabelForge app.",
+  "version": "0.7.1",
   "minimum_chrome_version": "116",
   "icons": { "16": "16.png", "32": "32.png", "48": "48.png", "128": "128.png" },
   "action": { "default_title": "Capture with LabelForge" },
   "background": { "service_worker": "worker.js" },
   "options_page": "settings.html",
   "permissions": ["activeTab", "scripting", "storage"],
-  "optional_host_permissions": ["http://*/*", "https://www.amazon.com/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+L" },

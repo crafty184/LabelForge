@@ -291,6 +291,41 @@
           </p>
         </details>
       </section>
+      <section id="devices">
+        <div class="row">
+          <h3>Companion API</h3>
+          <button id="apiToggle" disabled>Enable API</button>
+        </div>
+        <p id="apiInfo"></p>
+        <div id="deviceTools" hidden>
+          <label for="deviceName">Device name</label>
+          <div class="row">
+            <input
+              id="deviceName"
+              maxlength="64"
+              placeholder="My laptop"
+              autocomplete="off"
+            />
+            <button id="newKey">Generate API key</button>
+          </div>
+          <div id="keyPanel" hidden>
+            <p>
+              Copy this key to Companion settings now. It disappears in two
+              minutes or when you leave this panel.
+            </p>
+            <input
+              id="secretKey"
+              readonly
+              aria-label="New API key"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="hideKey">Done</button>
+          </div>
+          <div id="deviceList"></div>
+        </div>
+        <p id="deviceMessage" role="status"></p>
+      </section>
     </section>
     <section
       role="tabpanel"

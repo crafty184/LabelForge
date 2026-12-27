@@ -556,3 +556,36 @@ input {
 #signin [hidden] {
   display: none;
 }
+#devices,
+#deviceList .row {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+#devices .row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#devices input {
+  color: inherit;
+  background: transparent;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+  flex: 1;
+}
+#secretKey {
+  width: 100%;
+  margin-bottom: 10px;
+  font-family: monospace;
+}
+#deviceList small {
+  display: block;
+  color: var(--dim);
+}
+#deviceList .row div {
+  flex: 1;
+  min-width: 0;
+}

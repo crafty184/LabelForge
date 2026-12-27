@@ -1,5 +1,6 @@
 """LabelForge local service. No job storage. Each PDF gets a fresh process."""
 
+import base64
 import hashlib
 import hmac
 import ipaddress
@@ -92,6 +93,7 @@ update_lock = threading.Lock()
 METADATA_ROUTES = {
     "/updates",
     "/settings",
+    "/devices",
     "/learn",
     "/forget",
     "/prefs",
@@ -120,6 +122,11 @@ def initialize():
         c.executescript("""
           CREATE TABLE IF NOT EXISTS prefs(days INTEGER, learning INTEGER);
           INSERT INTO prefs SELECT 0,1 WHERE NOT EXISTS(SELECT 1 FROM prefs);
+          CREATE TABLE IF NOT EXISTS companion(enabled INTEGER NOT NULL);
+          INSERT INTO companion SELECT 0 WHERE NOT EXISTS(SELECT 1 FROM companion);
+          CREATE TABLE IF NOT EXISTS devices(
+              id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL,
+              digest BLOB UNIQUE NOT NULL, created INTEGER NOT NULL, last_used INTEGER);
           CREATE TABLE IF NOT EXISTS profiles(sig TEXT PRIMARY KEY, data TEXT);
         """)
     purge()
@@ -144,9 +151,130 @@ def profiles(c):
     return {k: json.loads(v) for k, v in c.execute("select * from profiles")}
 
 
+def device_settings(c, data):
+    """Called only after the usual web UI origin and session checks."""
+    action = data.get("action", "list")
+    token = None
+    if action == "enable":
+        c.execute("update companion set enabled=1")
+    elif action == "disable":
+        c.execute("update companion set enabled=0")
+        c.execute("delete from devices")
+    elif action == "revoke":
+        if type(data.get("id")) is not int:
+            raise ValueError()
+        c.execute("delete from devices where id=?", (data["id"],))
+    elif action == "create":
+        name = data["name"].strip()
+        if not c.execute("select enabled from companion").fetchone()[0]:
+            raise ValueError()
+        if (
+            not name.isprintable()
+            or not 1 <= len(name) <= 64
+            or c.execute("select count(*) from devices").fetchone()[0] >= 32
+        ):
+            return {
+                "error": "Use a device name of 1–64 characters and at most 32 keys."
+            }
+        token = "lf_" + secrets.token_urlsafe(32)
+        c.execute(
+            "insert into devices(name,digest,created) values(?,?,?)",
+            (name, hashlib.sha256(token.encode()).digest(), int(time.time())),
+        )
+    elif action != "list":
+        raise ValueError()
+    devices = [
+        {"id": i, "name": n, "created": t, "last": last}
+        for i, n, t, last in c.execute(
+            "select id,name,created,last_used from devices order by id desc"
+        )
+    ]
+    return {
+        "enabled": bool(c.execute("select enabled from companion").fetchone()[0]),
+        "devices": devices,
+        "token": token,
+    }
+
+
+def companion(e, reply):
+    # Host, client network and trusted-proxy checks have already run.
+    key = e.get("HTTP_X_API_KEY", "")
+    if e.get("QUERY_STRING") or not re.fullmatch(r"lf_[A-Za-z0-9_-]{43}", key):
+        return reply(b"{}", "401 Unauthorized")
+    digest = hashlib.sha256(key.encode()).digest()
+    with closing(db()) as c, c:
+        if not c.execute(
+            "update devices set last_used=? where digest=? and (select enabled from companion)=1",
+            (int(time.time()), digest),
+        ).rowcount:
+            return reply(b"{}", "401 Unauthorized")
+    path = e["PATH_INFO"]
+    if path == "/api/v1/status":
+        if e["REQUEST_METHOD"] != "GET":
+            return reply(b"{}", "405 Method Not Allowed")
+        return reply(
+            json.dumps({"app": "LabelForge", "api": 1, "version": VERSION}).encode()
+        )
+    if path not in ("/api/v1/parse", "/api/v1/render"):
+        return reply(b"{}", "404 Not Found")
+    if e["REQUEST_METHOD"] != "POST":
+        return reply(b"{}", "405 Method Not Allowed")
+    size = int(e.get("CONTENT_LENGTH") or 0)
+    if not 0 < size <= 20 << 20:
+        return reply(b"{}", "413 Payload Too Large")
+    media = e.get("CONTENT_TYPE", "").partition(";")[0].lower()
+    if media not in ("application/pdf", "image/jpeg", "image/png"):
+        return reply(b"{}", "415 Unsupported Media Type")
+    opts = {"limit": 50}
+    if path.endswith("/render"):
+        raw = e.get("HTTP_X_OPTIONS", "{}")
+        if len(raw) > 512:
+            return reply(b"{}", "400 Bad Request")
+        choice = json.loads(raw)
+        if not isinstance(choice, dict) or set(choice) - {"page", "box", "angle"}:
+            raise ValueError()
+        opts.update(
+            page=choice.get("page", 0),
+            box=choice.get("box", [0, 0, 1, 1]),
+            angle=choice.get("angle", 0),
+        )
+        box = opts["box"]
+        if (
+            type(opts["page"]) is not int
+            or not 0 <= opts["page"] < opts["limit"]
+            or type(opts["angle"]) is not int
+            or opts["angle"] not in (0, 90, 180, 270)
+            or not isinstance(box, list)
+            or len(box) != 4
+            or any(type(n) not in (int, float) for n in box)
+            or not (0 <= box[0] < box[2] <= 1 and 0 <= box[1] < box[3] <= 1)
+        ):
+            raise ValueError()
+    result = process(e["wsgi.input"].read(size), opts, media=media)
+    if "error" in result:
+        status = (
+            "503 Service Unavailable"
+            if result["error"].startswith("Processor busy")
+            else "422 Unprocessable Entity"
+        )
+        return reply(json.dumps({"error": result["error"]}).encode(), status)
+    if "pdf" in result:
+        return reply(
+            base64.b64decode(result["pdf"], validate=True), mime="application/pdf"
+        )
+    labels = [
+        dict(page=i, **{k: item[k] for k in ("png", "w", "h", "ready", "box", "angle")})
+        for i, page in enumerate(result["pages"])
+        for item in page["labels"]
+    ]
+    return reply(json.dumps({"labels": labels}).encode())
+
+
 def settings(op, data):
     with closing(db()) as c, c:
         days, learning = c.execute("select * from prefs").fetchone()
+        if op == "devices":
+            return device_settings(c, data)
         if op == "prefs":
             if type(data["days"]) is not int or type(data["learning"]) is not bool:
                 raise ValueError()
@@ -255,7 +383,7 @@ def settings(op, data):
         return dict(days=days, learning=learning, profiles=profiles(c), history=history)
 
 
-def process(body, opts, probe=False):
+def process(body, opts, probe=False, media=None):
     if not gate.acquire(timeout=3):
         return {"error": "Processor busy. Try again shortly."}
     try:
@@ -276,6 +404,8 @@ def process(body, opts, probe=False):
                 if not probe and c.execute("select learning from prefs").fetchone()[0]
                 else {}
             )
+        if media:
+            opts["media"] = media
         result = subprocess.run(
             [sys.executable, "-I", str(ROOT / "worker.py")],
             input=json.dumps(opts).encode() + b"\n" + body,
@@ -350,6 +480,10 @@ def app(e, start):
             ipaddress.ip_address(e["REMOTE_ADDR"]) not in NETWORK
             or e.get("HTTP_HOST") != ORIGIN.split("//")[1]
         ):
+            return reply(b"{}", "403 Forbidden")
+        if path.startswith("/api/v1/"):
+            return companion(e, reply)
+        if "HTTP_X_API_KEY" in e:
             return reply(b"{}", "403 Forbidden")
         if method == "POST" and (
             e.get("HTTP_ORIGIN") != origin or e.get("HTTP_X_LABELFORGE") != "1"

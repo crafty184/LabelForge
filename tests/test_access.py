@@ -79,6 +79,29 @@ class AccessTests(unittest.TestCase):
         self.assertEqual("Max-Age=" in cookie, remember)
         self.headers["HTTP_COOKIE"] = cookie.split(";")[0]
 
+    def test_companion_tls_and_web_session(self):
+        self.request("/devices", 401, {"action": "enable"})
+        self.login()
+        self.request(
+            "/devices",
+            403,
+            {"action": "enable"},
+            HTTP_ORIGIN="https://other.example.org",
+        )
+        self.request("/devices", 200, {"action": "enable"})
+        data = json.loads(
+            self.request("/devices", 200, {"action": "create", "name": "test"})
+        )
+        self.headers.pop("HTTP_COOKIE")
+        headers = {
+            "HTTP_X_API_KEY": data["token"],
+            "HTTP_ORIGIN": "chrome-extension://example",
+            "REQUEST_METHOD": "GET",
+        }
+        self.request("/api/v1/status", 200, **headers)
+        self.request("/api/v1/status", 403, HTTP_X_LF_HTTPS="no", **headers)
+        self.request("/api/v1/status", 403, HTTP_X_LF_CLIENT="203.0.113.1", **headers)
+
     @patch("server.subprocess.run")
     def test_update_check(self, run):
         self.login()

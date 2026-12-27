@@ -12,6 +12,10 @@ Default Install, User Defaults and App Defaults in Proxmox all allow the connect
 
 LAN access uses unencrypted HTTP without a login. Anyone allowed to connect can change preferences and read retained labels. Use a trusted network and never expose the service to the public internet.
 
+## Companion API
+
+The [processing API](extension/api.md) is disabled by default. Anyone with web app access can manage keys. Restrict the web interface before enabling the API on a shared network. A key authenticates requests without encrypting traffic.
+
 ## Advanced access on Debian
 
 The rest of this guide applies to Debian, including Proxmox guests. Run commands as root on the Debian system. [Manage allowed addresses and sessions](#access-and-recovery) or [use an existing HTTPS proxy](#existing-https-proxy). For standalone Debian, the advanced HTTP policy uses the address and network already in `/etc/labelforge.conf`. A loopback-only configuration needs a LAN bind address before remote devices can connect.

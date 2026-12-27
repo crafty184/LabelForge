@@ -1,3 +1,5 @@
+// Persistent credentials, when explicitly requested, are extension-page only.
+chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
 // Runs in the tab's isolated world, never in the page's JavaScript environment.
 function readLabel(amazon) {
   const candidates = [...document.images].filter((img) => {

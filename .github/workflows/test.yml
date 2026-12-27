@@ -39,6 +39,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.62.1
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROME_CHANNEL=chrome python tests/browser.py
 
+      - name: Companion API, storage and print output
+        run: |
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install chromium --no-shell
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" python tests/browser.py --companion
+          python tools/package_companion.py
+
   debian:
     runs-on: ubuntu-24.04
     container: debian:13-slim

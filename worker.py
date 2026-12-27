@@ -273,7 +273,35 @@ def analyze(page, manual, profiles):
     return result
 
 
+def image_document(data, media):
+    # Keep all image decoding in the same restricted worker as PDF parsing.
+    with Image.open(
+        io.BytesIO(data), formats=["PNG" if media == "image/png" else "JPEG"]
+    ) as img:
+        w, h = img.size
+        if w * h > 16_000_000 or min(w, h) < 40 or getattr(img, "n_frames", 1) != 1:
+            raise ValueError()
+        rgba = img.convert("RGBA")
+        rgb = Image.new("RGB", (w, h), "white")
+        rgb.paste(rgba, mask=rgba.getchannel("A"))
+        return one_page(rgb, landscape=w > h)
+
+
+def one_page(img, landscape=False):
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    with pdf.open() as doc:
+        page = doc.new_page(
+            width=432 if landscape else 288, height=288 if landscape else 432
+        )
+        page.insert_image(page.rect, stream=buf.getvalue(), keep_proportion=True)
+        return doc.tobytes()
+
+
 def run(data, opts):
+    if opts.get("media") in ("image/png", "image/jpeg"):
+        data = image_document(data, opts["media"])
+
     if b"%PDF-" not in data[:1024]:
         return {"error": "Select a valid PDF."}
     with pdf.open(stream=data, filetype="pdf") as doc:
@@ -295,7 +323,11 @@ def run(data, opts):
                 "error": "Active content or forms unsupported. Use a flattened PDF."
             }
         if "box" in opts:
-            return analyze(doc[opts["page"]], opts, {})
+            result = analyze(doc[opts["page"]], opts, {})
+            if opts.get("media"):
+                with Image.open(io.BytesIO(base64.b64decode(result["png"]))) as img:
+                    return {"pdf": encode(one_page(img))}
+            return result
         pages = []
         size = 0
         for page in doc:

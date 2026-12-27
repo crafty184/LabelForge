@@ -18,7 +18,7 @@ Before submission, load the extracted ZIP in Chrome. Check optional permission p
 
 Prepare 4 × 6 shipping labels in Chrome. Capture an original mailing label on supported Amazon.com return pages or drag around a visible label on another site. Review the crop, rotate and print through Chrome or explicitly download a PDF.
 
-Printing images works locally without an account. For PDF extraction and barcode checks, connect your own LabelForge 0.6.0 server on this computer or a trusted private network. You approve each transfer. The extension keeps no label history.
+Printing images works locally without an account. For PDF extraction and barcode checks, connect your own LabelForge 0.7.0 server using a device key. You approve each transfer. The extension keeps no label history.
 
 Independent project. No affiliation with Amazon or any carrier.
 
@@ -26,12 +26,12 @@ Independent project. No affiliation with Amazon or any carrier.
 
 - **Single purpose** — prepare shipping labels for 4 × 6 printing.
 - **activeTab** gives temporary access to the invoked tab for label detection and visible-area capture.
-- **scripting** reads the original image, provides the optional return-page button and calls the configured app's same-origin parser.
-- **storage** keeps only an explicitly saved local server address.
-- **Optional site access** covers www.amazon.com for the return-page button. The optional HTTP pattern supports user-selected private server addresses. Only the entered local origin is requested. No host permissions are required on installation.
-- **Remote code** — all extension code ships in the ZIP. The self-hosted app runs in a regular background tab. The extension accepts parsed image data.
-- **Privacy** — disclose website content and identifying information in labels, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer to a user-operated server.
+- **scripting** reads the original image, provides the optional return-page button.
+- **storage** keeps the selected server and API key in session storage by default, with explicit opt-in local persistence and no Chrome sync.
+- **Optional site access** covers www.amazon.com for the return-page button. The optional HTTP and HTTPS patterns support user-selected servers. The extension requests access for the chosen server and supports plain HTTP only on loopback or private IPv4 addresses. No host permissions are required on installation.
+- **Remote code** — all extension code ships in the ZIP. Direct API requests return data only.
+- **Privacy** — disclose website content and identifying information in labels and API authentication information, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer to a user-operated server.
 - **Assets** — use `extension/128.png`, the synthetic 1280 × 800 preview and the 440 × 280 promotional tile.
 - **Reviewer instructions** — use the toolbar on a page with a visible sample label, select an area, rotate and open the print dialog. No sign-in or server is needed for that flow. For server testing, follow the [installation guide](../getting-started.md) and [connection instructions](README.md). Never provide private server details.
 
-Review Google's [store images](https://developer.chrome.com/docs/webstore/images) and [privacy disclosures](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before publishing.
+Review HTTP transport against the current user data policy before submission. Do not assume that the exception for user-specified servers applies. Review Google's [store images](https://developer.chrome.com/docs/webstore/images) and [privacy disclosures](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy) before publishing.

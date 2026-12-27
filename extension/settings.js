@@ -2,11 +2,18 @@ const $ = (id) => document.getElementById(id);
 const say = (text) =>
   (document.querySelector("[role=status]").textContent = text);
 const amazon = { origins: ["https://www.amazon.com/*"] };
-const access = (origin) => ({ origins: [origin + "/*"] });
+
 let enabled = false,
   server;
 async function load() {
-  ({ server } = await chrome.storage.local.get("server"));
+  const config = await connection();
+  server = config?.server;
+  $("key").value = "";
+  $("key").placeholder = server
+    ? "Connected · paste a key to replace"
+    : "Paste a new key here";
+  $("remember").checked = !!(await chrome.storage.local.get("connection"))
+    .connection;
   $("address").value = server || "";
   $("remove").disabled = !server;
   enabled =
@@ -35,42 +42,100 @@ $("toggle").onclick = async () => {
   await load();
   say("Reload any open Amazon return pages for the change to take effect.");
 };
-function localOrigin(value) {
-  const url = new URL(value);
-  if (
-    url.protocol !== "http:" ||
-    url.href !== url.origin + "/" ||
-    !/^(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(
-      url.hostname,
-    )
-  )
-    throw Error();
-  return url.origin;
+
+async function forget() {
+  await chrome.storage.local.remove(["server", "connection"]);
+  await chrome.storage.session.remove("connection");
 }
-document.querySelector("form").onsubmit = async (event) => {
-  event.preventDefault();
+async function connect(save) {
+  const remember = $("remember").checked;
   let origin;
   try {
-    origin = localOrigin($("address").value);
+    origin = localOrigin($("address").value.trim());
   } catch {
     return say(
-      "Use http://localhost or a private IPv4 address with the port and no path.",
+      "Use an HTTPS address or http:// with localhost or a private IPv4 address, without a path.",
     );
   }
-  if (!(await chrome.permissions.request(access(origin))))
-    return say("Access declined.");
-  if (server && server !== origin)
-    await chrome.permissions.remove(access(server));
-  await chrome.storage.local.set({ server: origin });
-  await load();
-  say("Saved. Return to your preview to open a label.");
+  const entered = $("key").value.trim();
+  if (!entered && server !== origin)
+    return say("Enter a new key for this server.");
+  if (
+    origin.startsWith("http:") &&
+    !confirm(
+      "Send your API key to " +
+        origin +
+        " over unencrypted HTTP? Continue only on a trusted network.",
+    )
+  )
+    return;
+  const granted = await chrome.permissions.request(access(origin));
+  if (!granted) return say("Access declined.");
+  const previous = await connection();
+  const key = entered || (previous?.server === origin && previous.key);
+  const config = { server: origin, key };
+  let keep = origin === previous?.server;
+  try {
+    say("Connecting…");
+    const status = await requestAPI(config, "status");
+    if (status.app !== "LabelForge" || status.api !== 1)
+      throw Error("Unsupported LabelForge version.");
+    if (save) {
+      await forget();
+      await (remember ? chrome.storage.local : chrome.storage.session).set({
+        connection: config,
+      });
+      keep = true;
+      if (
+        previous &&
+        previous.server !== origin &&
+        new URL(previous.server).hostname !== new URL(origin).hostname
+      )
+        await chrome.permissions.remove(access(previous.server));
+      await load();
+    }
+    say(
+      (save ? "Connected to " : "Test successful · ") +
+        "LabelForge v" +
+        status.version +
+        (save
+          ? remember
+            ? " · Saved on this computer"
+            : " · Session only"
+          : " · Click Connect to use this server."),
+    );
+  } catch (err) {
+    say(err.message);
+  } finally {
+    if (!keep) await chrome.permissions.remove(access(origin)).catch(() => {});
+  }
+}
+async function runConnection(save) {
+  const controls = document.querySelectorAll("button,input");
+  controls.forEach((input) => (input.disabled = true));
+  try {
+    await connect(save);
+  } finally {
+    controls.forEach((input) => (input.disabled = false));
+    $("remove").disabled = !server;
+  }
+}
+$("test").onclick = () => runConnection(false);
+document.querySelector("form").onsubmit = (event) => {
+  event.preventDefault();
+  return runConnection(true);
 };
 $("remove").onclick = async () => {
-  await chrome.permissions.remove(access(server));
-  await chrome.storage.local.remove("server");
+  const old = server;
+  await forget();
+  const removed =
+    !old || (await chrome.permissions.remove(access(old)).catch(() => false));
   await load();
-  say("Server disconnected.");
+  say(
+    "Disconnected. Revoke the key on the server if you no longer use it." +
+      (removed ? "" : " Review remaining site permissions in Chrome."),
+  );
 };
 window.onunhandledrejection = () =>
-  say("Could not change permissions. Check Chrome extension settings.");
+  say("Check Chrome permissions and try again.");
 load();

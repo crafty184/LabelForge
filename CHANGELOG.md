@@ -1,5 +1,11 @@
 # LabelForge changelog
 
+## 0.7.0
+
+- Added an opt-in [processing API](docs/extension/api.md) for status, label detection and 4 × 6 PDF rendering. Existing web access settings still apply. No changes to the default network configuration.
+- Manage device keys in Settings → Security. Each key grants processing access only. Disabling the API revokes all keys.
+- Companion 0.7.1 connects directly to the API over HTTPS or local HTTP, with a connection test and session-only credentials by default. Standalone image printing needs no server.
+
 ## 0.6.0
 
 - One installer detects macOS, Debian 13 amd64 and Proxmox VE. The original Proxmox command and Community Scripts Core workflow remain available.

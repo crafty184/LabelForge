@@ -216,3 +216,14 @@ hr {
     display: none;
   }
 }
+
+#remember {
+  width: auto;
+  margin: 0 6px 0 0;
+}
+.settings form button {
+  margin: 4px 0;
+}
+.settings [role="status"] {
+  font-weight: 650;
+}
