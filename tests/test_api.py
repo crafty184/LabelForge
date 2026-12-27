@@ -8,7 +8,7 @@ import unittest
 import zlib
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pymupdf
 from PIL import Image
@@ -58,6 +58,28 @@ class Companion(unittest.TestCase):
 
     def status(self, code=200, **extra):
         return self.call("/api/v1/status", code, method="GET", **extra)
+
+    def test_resource_limits(self):
+        self.register()
+        with patch.object(server.json, "loads") as parse:
+            for body in (b"[" + b"{}," * 9999 + b"{}]", b"[" * 9999):
+                self.call("/api/v1/history", 400, body, media="application/json")
+            parse.assert_not_called()
+
+        def connection(address):
+            return Mock(), (address, 5000)
+
+        listener = Mock(accept=Mock(side_effect=lambda: connection("10.0.0.1")))
+        listener.active_channels = {
+            n: Mock(addr=("10.0.0.1", n)) for n in range(server.MAX_CLIENT_CONNECTIONS)
+        }
+        raw = listener.accept
+        server.limit_clients(listener)
+        self.assertIsNone(listener.accept())
+        raw.side_effect = lambda: connection("10.0.0.2")
+        self.assertEqual(listener.accept()[1][0], "10.0.0.2")
+        raw.side_effect = lambda: None
+        self.assertIsNone(listener.accept())
 
     def test_lifecycle(self):
         self.status(401)

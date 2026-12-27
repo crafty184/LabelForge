@@ -166,6 +166,8 @@ def install():
                 "--isolated",
                 "install",
                 "--disable-pip-version-check",
+                "--require-hashes",
+                "--no-deps",
                 "--only-binary=:all:",
                 "-r",
                 str(release / "requirements.txt"),

@@ -382,7 +382,14 @@ def restrict_linux():
         fork vfork clone clone3 ptrace process_vm_readv process_vm_writev
         pidfd_getfd io_uring_setup open_by_handle_at kill tkill tgkill unlink
         unlinkat rename renameat renameat2 link linkat symlink symlinkat truncate
-        chmod fchmodat mkdir mkdirat rmdir mount bpf""".split()
+        chmod fchmod fchmodat mkdir mkdirat rmdir mount bpf mknod mknodat chown
+        fchown lchown fchownat utime utimes utimensat futimesat setxattr
+        lsetxattr fsetxattr removexattr lremovexattr fremovexattr memfd_create
+        userfaultfd unshare setns chroot pivot_root umount2 move_mount fsopen
+        fsmount open_tree mount_setattr add_key request_key keyctl
+        perf_event_open rt_sigqueueinfo rt_tgsigqueueinfo pidfd_open
+        pidfd_send_signal io_setup shmget msgget semget setrlimit
+        name_to_handle_at inotify_init inotify_init1 fanotify_init""".split()
     for name in denied:
         number = lib.seccomp_syscall_resolve_name(name.encode())
         if number >= 0 and lib.seccomp_rule_add(ctx, 0x50000 | errno.EPERM, number, 0):
@@ -390,6 +397,25 @@ def restrict_linux():
     if lib.seccomp_load(ctx):
         raise RuntimeError("Cannot restrict worker")
     lib.seccomp_release(ctx)
+
+
+def restrict_mac():
+    """Deny files, network, programs and services, which Linux does with seccomp."""
+    import ctypes as c
+
+    warm_up()
+    lib = c.CDLL("/usr/lib/libSystem.B.dylib")
+    lib.sandbox_init.argtypes = [c.c_char_p, c.c_uint64, c.POINTER(c.c_char_p)]
+    error = c.c_char_p()
+    if lib.sandbox_init(b"(version 1)(deny default)", 0, c.byref(error)):
+        raise RuntimeError("Cannot restrict worker")
+
+
+def restrict():
+    if sys.platform == "linux":
+        restrict_linux()
+    elif sys.platform == "darwin":
+        restrict_mac()
 
 
 def self_test():
@@ -422,13 +448,10 @@ def self_test():
 
 
 if __name__ == "__main__":
-    if sys.platform == "linux":
-        restrict_linux()
+    restrict()
     if "--check" in sys.argv:
         if sys.platform != "linux":
-            warm_up()
-
-            # Exercise the Linux lazy-import boundary on development machines.
+            # Report a file opened after warm-up, which the sandbox would refuse.
             def deny_open(event, args):
                 if event == "open":
                     raise PermissionError("File opened after worker warm-up")

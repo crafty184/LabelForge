@@ -31,6 +31,7 @@ export PATH="$HOME/.local/bin:$PATH"
 - Run `~/.local/bin/labelforge configure` to change the port or opt into the detected private LAN. HTTP access is shared with the entire chosen subnet without a login. Decline LAN access to return to local-only mode. VPN connections may obscure your usual network. Verify the address before confirming.
 - Run `~/.local/bin/labelforge update` to install a newer release. If your Python installation changes, retain the interpreter used to create the environment until you have a working replacement.
 - Data and logs live under `~/Library/Application Support/LabelForge`. The user LaunchAgent is `~/Library/LaunchAgents/com.github.crafty184.labelforge.plist`.
-- macOS uses a separate worker process with time limits. Linux-only seccomp and address-space restrictions do not apply. Use trusted PDFs.
+- PDFs are read in a separate process with a time limit. It cannot open files, use the network or start programs. The memory limit used on Linux does not apply.
+- Intel Macs use PyMuPDF 1.28.2, the last version that supports them. It does not get later security fixes, so open only PDFs you trust.
 
 [All commands](../administration/management.md) · [Backup and restore](../administration/backup-restore.md) · [Troubleshooting](../troubleshooting.md)

@@ -18,7 +18,7 @@ import zlib
 from contextlib import closing
 from pathlib import Path
 
-from waitress import serve
+from waitress import create_server
 
 import access
 from install import update
@@ -105,6 +105,7 @@ METADATA_ROUTES = {
 MAX_HISTORY_BYTES = 200 << 20
 MAX_HISTORY_ENTRIES = 500
 MAX_PROFILES = 512
+MAX_CLIENT_CONNECTIONS = 10
 assets = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "text/javascript"),
@@ -206,8 +207,15 @@ def history_days():
         return c.execute("select days from prefs").fetchone()[0]
 
 
+def flat(body):
+    """Refuse bodies that would expand into millions of objects when parsed."""
+    return sum(body.count(mark) for mark in (b"{", b"[", b",")) <= 4096
+
+
 def save_label(body):
     """Add one label for a device key, which can never read or delete history."""
+    if not flat(body):
+        raise ValueError()
     data = json.loads(body)
     if (
         not isinstance(data, dict)
@@ -651,6 +659,8 @@ def app(e, start):
             finally:
                 update_lock.release()
         else:
+            if not flat(body):
+                raise ValueError()
             with lock:
                 data = json.loads(body)
                 if not isinstance(data, dict):
@@ -679,10 +689,27 @@ def app(e, start):
         return reply(b'{"error":"Unable to process request."}', "400 Bad Request")
 
 
+def limit_clients(server, most=MAX_CLIENT_CONNECTIONS):
+    """Stop one device from holding every connection. A proxy has one address."""
+    accept = server.accept
+
+    def guarded():
+        pair = accept()
+        if pair and most <= sum(
+            channel.addr[0] == pair[1][0]
+            for channel in list(server.active_channels.values())
+        ):
+            pair[0].close()
+            return None
+        return pair
+
+    server.accept = guarded
+
+
 if __name__ == "__main__":
     initialize()
     threading.Thread(target=maintenance, daemon=True).start()
-    serve(
+    server = create_server(
         app,
         host=HOST,
         port=PORT,
@@ -691,5 +718,9 @@ if __name__ == "__main__":
         max_request_body_size=(20 << 20) + 1,
         inbuf_overflow=22 << 20,
         outbuf_overflow=64 << 20,
-        channel_timeout=75,
+        channel_timeout=30,
+        cleanup_interval=10,
     )
+    if not (POLICY and POLICY.tls):
+        limit_clients(server)
+    server.run()

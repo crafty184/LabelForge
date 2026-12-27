@@ -8,7 +8,7 @@ Use Python 3.12 or 3.13. On Linux install libseccomp2 first. Run these commands 
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
+.venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
 .venv/bin/python server.py
 ```
 

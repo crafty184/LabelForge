@@ -88,7 +88,7 @@ install -m 755 install/update.py install/accessctl.py "$release/install/"
 install -m 644 install/check.py "$base/health.py"
 echo '[LabelForge] Building isolated Python environment'
 python3 -m venv "$release/venv"
-"$release/venv/bin/python" -m pip --disable-pip-version-check install --only-binary=:all: -r "$release/requirements.txt"
+"$release/venv/bin/python" -m pip --disable-pip-version-check install --require-hashes --no-deps --only-binary=:all: -r "$release/requirements.txt"
 echo '[LabelForge] Testing restricted worker'
 runuser -u labelforge -- "$release/venv/bin/python" -I "$release/worker.py" --check
 old=''

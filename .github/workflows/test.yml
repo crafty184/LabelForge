@@ -1,7 +1,7 @@
 name: Test
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
   workflow_dispatch:
 
@@ -21,8 +21,7 @@ jobs:
           python-version: '3.13'
       - name: Install pinned dependencies
         run: |
-          python -m pip install --only-binary=:all: -r requirements.txt
-          python -m pip check
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
           python tools/audit.py
       - name: Verify app and isolated Core installer
         run: |
@@ -49,6 +48,32 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" python tests/browser.py --companion
           unzip -q private-output/companion/*-store.zip -d "$RUNNER_TEMP/store"
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" TEST_EXTENSION="$RUNNER_TEMP/store" python tests/browser.py --companion
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Worker sandbox and server
+        run: |
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
+          python -I worker.py --check
+          python -m unittest tests.test_sandbox tests.test_api tests.test_access -v
+      - name: Install, check and remove the Mac service
+        run: |
+          python -I install/mac.py install
+          ~/.local/bin/labelforge status
+          ~/.local/bin/labelforge restart
+          echo REMOVE | ~/.local/bin/labelforge uninstall
 
   debian:
     runs-on: ubuntu-24.04

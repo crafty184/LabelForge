@@ -6,7 +6,7 @@ Status on December 27, 2026. Start here before changing the project with a new m
 
 | Part | Version | Where it is |
 | --- | --- | --- |
-| LabelForge Server, the web app | 0.7.3 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
+| LabelForge Server, the web app | 0.7.4 | On `main`, pinned in both update feeds. Installed copies can update. [Releases](https://github.com/crafty184/LabelForge/releases) are published by hand |
 | LabelForge for Chrome, the extension | 0.8.5 | Source on `main`. Released separately with `extension-v` tags. See [how to publish it](extension/publishing.md#publish-an-extension-release) |
 
 The two versions are independent. A server release does not ship the extension, and an extension build does not need a server release.
@@ -23,10 +23,19 @@ The two versions are independent. A server release does not ship the extension, 
 | `tools/` | Release pinning, extension packaging and dependency audit |
 | `tests/` | See [how to run them](../CONTRIBUTING.md#run-locally) |
 
+## What changed in 0.7.4
+
+From a [security review](../SECURITY.md#security-review).
+
+- **PyMuPDF 2.3** fixes CVE-2026-3308. It is installed with `--no-deps`, because it lists numpy, onnxruntime and other packages LabelForge never imports. Intel Macs stay on 1.28.2.
+- **`requirements.txt` is generated** by `tools/lock.py` and includes hashes. Change `PINS` there, not the file.
+- **Mac sandbox.** `restrict_mac` in `worker.py` denies everything after warm-up. `tests/test_sandbox.py` checks both platforms, and the `mac` CI job installs the real service.
+- **Limits.** `limit_clients` caps connections per address, except behind a proxy. `flat` refuses JSON that would expand in memory.
+
 ## What changed in extension 0.8.5
 
 - **Name.** LabelForge Companion became **LabelForge: 4 × 6 Label Printer** in the store and **LabelForge** in Chrome, because it works without a server. In the extension, the web app is always **LabelForge Server**. Source paths, the test flag and the database table keep the old name.
-- **Waiting for the next server release.** The API panel in `web/index.html` no longer says Companion. Servers on 0.7.3 or older still show the old name there.
+- **API panel.** `web/index.html` stopped saying Companion in 0.7.4. Older servers still show it.
 
 ## What changed in 0.7.2 and Companion 0.8.4
 
@@ -80,7 +89,7 @@ Automated tests use synthetic labels and Chromium. These still need a person:
 - Chrome's real permission prompt for **Load original PDF**. The tests simulate the answer. Connecting a server has been confirmed by hand.
 - Live Walmart, Target and eBay pages. Amazon has been confirmed by hand.
 - One physical 4 × 6″ print.
-- An upgrade on a real Proxmox guest and on a Mac.
+- An upgrade on a real Proxmox guest and on a personal Mac. CI installs and removes the service on hosted Macs.
 
 ## Open items
 

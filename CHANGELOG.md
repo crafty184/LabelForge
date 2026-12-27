@@ -1,5 +1,19 @@
 # LabelForge changelog
 
+## 0.7.4
+
+**Security update.** Install this version before opening more PDFs in the web app.
+
+- Replaced the PDF reader. The old one contained [CVE-2026-3308](https://github.com/advisories/GHSA-6jrq-hjxp-2x5r), which a malicious PDF could use to run code.
+- On a Mac, the process that reads PDFs can no longer open files, use the network or start programs. Linux already had these limits, which are now stricter.
+- The installer checks the fingerprint of every Python package it downloads.
+- One device can no longer use up every connection to the server, or most of its memory.
+- **Settings → Security** calls the API panel **Chrome extension API**.
+
+Intel Macs get an older PDF reader that includes the fix above but not later ones, because newer versions no longer support them.
+
+Run `labelforge update` on the machine hosting LabelForge, then reload the web app. Settings, device keys, learned layouts and history are unchanged. The Chrome extension uses a different PDF reader and does not need an update.
+
 ## 0.7.3
 
 - The Clear history button no longer touches the line above it.
