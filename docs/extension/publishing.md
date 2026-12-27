@@ -38,7 +38,7 @@ Independent project. No affiliation with Amazon or any carrier.
 - **scripting** reads the original image and provides the optional return-page button.
 - **contextMenus** adds actions on images and direct PDF links.
 - **storage** keeps the selected server and API key in session storage by default, with explicit opt-in local persistence and no Chrome sync.
-- **Optional site access** covers www.amazon.com for the return-page button. The optional HTTP and HTTPS patterns support user-selected servers. The extension requests access for the chosen server and supports plain HTTP only on loopback in the store ZIP. No host permissions are required on installation.
+- **Optional site access** covers www.amazon.com for the return-page button. The optional HTTP and HTTPS patterns support user-selected servers and temporary access to a site when the user loads an original PDF. The extension requests access for the chosen server and supports plain HTTP only on loopback in the store ZIP. No host permissions are required on installation.
 - **Remote code** — all extension code ships in the ZIP. Direct API requests return data only.
 - **Privacy** — disclose website content and identifying information in labels and API authentication information, and review other applicable dashboard categories for user-selected documents. Use the [privacy policy](privacy.md) after it is publicly accessible. Describe the optional transfer to a user-operated server.
 - **Assets** — use `extension/128.png`, the synthetic 1280 × 800 preview and the 440 × 280 promotional tile.

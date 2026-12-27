@@ -14,9 +14,7 @@ python3 -m venv .venv
 
 Open [LabelForge on this computer](http://127.0.0.1:8174). Use this exact address because the app checks the host and origin.
 
-## Manual installation
-
-For a normal installation, use the [platform guides](getting-started.md). This page covers development and installing a reviewed source archive. on a trusted LAN
+## Install on a trusted LAN
 
 HTTP uses IP restrictions without a login. All permitted users can change settings and retrieve enabled history. Limit access at your firewall. Keep public port forwarding off. Plain HTTP exposes data to network observers. Prefer HTTPS on shared networks.
 

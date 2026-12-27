@@ -95,6 +95,18 @@ with tempfile.TemporaryDirectory() as folder:
             fixture = Image.new("L", (1200, 1800), 255)
             fixture.paste(barcode_image, ((1200 - barcode_image.width) // 2, 650))
             fixture.save(server.STATE / (carrier + ".png"))
+        # Retail USPS labels prefix the tracking number with 420 + ZIP.
+        routed = zxingcpp.create_barcode(
+            "(420)00000(92)" + "0" * 20, zxingcpp.BarcodeFormat.Code128, gs1=True
+        )
+        pixels = zxingcpp.write_barcode_to_image(routed, scale=3)
+        height, width = memoryview(pixels).shape
+        fixture = Image.new("L", (1200, 1800), 255)
+        fixture.paste(
+            Image.frombytes("L", (width, height), bytes(pixels)),
+            ((1200 - width) // 2, 650),
+        )
+        fixture.save(server.STATE / "USPS-routed.png")
         with server.db() as db:
             db.execute("UPDATE prefs SET days=30, learning=1")
             before = [row for row in db.iterdump() if "sqlite_sequence" not in row]

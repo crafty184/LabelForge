@@ -12,7 +12,7 @@ You can open a local PDF or image. PDF rendering, crop detection, barcode readin
 
 ## What leaves Chrome
 
-**Load original PDF** asks before requesting a document from its website. The request includes the document URL and omits cookies and referrer information. The source website may log that request.
+**Load original PDF** asks before requesting a document from its website. If needed, Chrome first asks you to allow access to that site. The extension removes newly granted access after the request. The request includes the document URL and omits cookies and referrer information. The source website may log that request.
 
 **Test connection** and **Connect** send your device API key to the server you choose. **Parse with LabelForge** sends only the displayed label as a PNG after confirmation. **Parse entire PDF on server** requires separate confirmation and sends the full original file, including other pages and embedded metadata. The device API key accompanies both operations. No original website URL, website cookies or filename is attached separately. Redirects are rejected.
 

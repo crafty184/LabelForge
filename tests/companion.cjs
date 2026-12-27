@@ -2,7 +2,8 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"),
-  path = require("node:path");
+  path = require("node:path"),
+  http = require("node:http");
 (async () => {
   const origin = process.env.TEST_URL,
     sheet = process.env.TEST_SHEET;
@@ -14,6 +15,37 @@ const fs = require("node:fs"),
     ext,
     { recursive: true },
   );
+  // A retailer that serves PDFs without any cross-origin headers.
+  let pdfRequests = 0;
+  const shop = http.createServer((request, response) => {
+    pdfRequests++;
+    response.writeHead(200, { "Content-Type": "application/pdf" });
+    response.end(fs.readFileSync(sheet));
+  });
+  await new Promise((resolve) => shop.listen(0, "127.0.0.1", resolve));
+  const shopOrigin = "http://127.0.0.1:" + shop.address().port;
+  async function openLink(ctx, sw) {
+    const next = ctx.waitForEvent("page");
+    await sw.evaluate(
+      (link) => openPreview({ link }),
+      shopOrigin + "/label.pdf",
+    );
+    const page = await next;
+    page.on("dialog", (d) => d.accept());
+    await page.locator("#original").waitFor();
+    // Chrome's own prompt cannot be driven here. Record what is asked for.
+    await page.evaluate(() => {
+      window.asked = [];
+      window.removed = [];
+      const { permissions } = chrome;
+      permissions.request = async (p) => {
+        asked.push(...p.origins);
+        return window.allow;
+      };
+      permissions.remove = async (p) => removed.push(...p.origins);
+    });
+    return page;
+  }
   const launch = (folder) =>
     chromium.launchPersistentContext("", {
       channel: "chromium",
@@ -160,15 +192,17 @@ const fs = require("node:fs"),
     const localDownload = p.waitForEvent("download");
     await p.click("#save");
     await (await localDownload).saveAs(path.join(tmp, "offline.pdf"));
-    for (const carrier of ["UPS", "USPS", "DHL", "FedEx"]) {
-      await p.setInputFiles("#file", path.join(tmp, carrier + ".png"));
+    for (const name of ["UPS", "USPS", "USPS-routed", "DHL", "FedEx"]) {
+      const carrier = name.split("-")[0];
+      await p.click("#clear");
+      await p.setInputFiles("#file", path.join(tmp, name + ".png"));
       await p
         .locator("#scan")
         .filter({ hasText: carrier + " likely" })
         .waitFor();
       assert(!/\d{8}/.test(await p.locator("#scan").innerText()));
     }
-    console.log("Four synthetic carrier checks passed");
+    console.log("Synthetic carrier checks passed");
     assert.deepEqual(network, []);
     console.log("Standalone PDF detection passed without network traffic");
     const source = fs.readFileSync(path.join(ext, "worker.js"), "utf8");
@@ -204,6 +238,18 @@ const fs = require("node:fs"),
       await preview.close();
     }
     console.log("Synthetic retailer and selected image checks passed");
+    const linked = await openLink(stock, sw);
+    await linked.click("#original");
+    await linked.getByText(/Access declined/).waitFor();
+    assert.equal(pdfRequests, 0);
+    await linked.evaluate(() => (window.allow = true));
+    await linked.click("#original");
+    await linked.getByText(/Could not load this PDF/).waitFor();
+    assert.deepEqual(await linked.evaluate(() => [asked, removed]), [
+      [shopOrigin + "/*", shopOrigin + "/*"],
+      [shopOrigin + "/*"],
+    ]);
+    await linked.close();
     for (const width of [375, 1280]) {
       await p.setViewportSize({ width, height: 800 });
       await p.goto(
@@ -261,7 +307,11 @@ const fs = require("node:fs"),
     manifest = JSON.parse(fs.readFileSync(file));
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.host_permissions, undefined);
-  manifest.host_permissions = [origin + "/*", "https://www.amazon.com/*"];
+  manifest.host_permissions = [
+    origin + "/*",
+    shopOrigin + "/*",
+    "https://www.amazon.com/*",
+  ];
   fs.writeFileSync(file, JSON.stringify(manifest));
   const ctx = await launch(ext);
   try {
@@ -271,6 +321,12 @@ const fs = require("node:fs"),
     const worker =
       ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
     const base = worker.url().replace("worker.js", "");
+    const linked = await openLink(ctx, worker);
+    await linked.click("#original");
+    await linked.getByText(/PDF · Page 1 of 2/i).waitFor();
+    assert.deepEqual(await linked.evaluate(() => [asked, removed]), [[], []]);
+    await linked.close();
+    console.log("Linked PDF access checks passed");
     const settings = await ctx.newPage();
     await settings.goto(base + "settings.html");
     await settings.click('[data-view="settings"]');
@@ -494,7 +550,8 @@ const fs = require("node:fs"),
   } finally {
     await ctx.close();
   }
+  shop.close();
 })().catch((e) => {
   console.error(e);
-  process.exitCode = 1;
+  process.exit(1);
 });

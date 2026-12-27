@@ -9,7 +9,13 @@ ZXingWASM.prepareZXingModule({
 function hint(value) {
   const code = value.toUpperCase().replace(/\s/g, "");
   if (/^1Z[A-Z0-9]{16}$/.test(code)) return "UPS";
-  if (/^(?:9[1-5]\d{18,24}|[A-Z]{2}\d{9}US)$/.test(code)) return "USPS";
+  // GS1 text can carry a 420 + ZIP routing prefix, with (92) or <GS> separators.
+  const digits = code.replace(/<GS>|[()\x1d]/g, "");
+  if (
+    /^(?:420(?:\d{5}|\d{9}))?9[1-5]\d{18,24}$/.test(digits) ||
+    /^[A-Z]{2}\d{9}US$/.test(code)
+  )
+    return "USPS";
   if (/^(?:96\d{32}|\[\)>.*FEDEX)/.test(code)) return "FedEx";
   if (/^(?:JJD\d{15,20}|JD\d{18})$/.test(code)) return "DHL";
   return "";

@@ -128,3 +128,18 @@ class Companion(unittest.TestCase):
             Image.new("RGB", (800, 1200), "white").save(buf, fmt)
             self.call("/api/v1/render", body=buf.getvalue(), media="image/" + fmt)
         self.assertFalse(list(server.STATE.glob("*.label")))
+
+    def test_camera_rotation(self):
+        self.register()
+        upright = Image.new("RGB", (800, 1200), "white")
+        upright.paste("black", (0, 0, 800, 300))
+        exif = Image.Exif()
+        exif[274] = 6
+        buf = io.BytesIO()
+        upright.rotate(90, expand=True).save(buf, "JPEG", exif=exif)
+        data = self.call("/api/v1/render", body=buf.getvalue(), media="image/jpeg")
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            pix = doc[0].get_pixmap()
+            self.assertEqual((pix.width, pix.height), (288, 432))
+            self.assertLess(pix.pixel(144, 30)[0], 40)
+            self.assertGreater(pix.pixel(144, 400)[0], 215)

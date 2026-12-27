@@ -16,7 +16,7 @@ resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 
 import pymupdf as pdf
 import zxingcpp
-from PIL import Image
+from PIL import Image, ImageOps
 
 Image.MAX_IMAGE_PIXELS = 25_000_000
 pdf.TOOLS.mupdf_display_errors(False)
@@ -69,6 +69,15 @@ def borders(page):
             edges = [v for v in vertical if abs(v.y0 - t.y0) + abs(v.y1 - b.y1) < 8]
             if all(any(abs(v.x0 - x) < 4 for v in edges) for x in (t.x0, t.x1)):
                 yield pdf.Rect(t.x0 + 2, t.y1, t.x1 - 2, b.y0) & page.rect
+
+
+def surrounds(d, r):
+    """An unfilled rectangle drawn around an image leaves its pixels untouched."""
+    if d["type"] != "s" or len(d["items"]) != 1 or d["items"][0][0] != "re":
+        return False
+    edge = (d.get("width") or 0) / 2
+    x0, y0, x1, y1 = d["rect"]
+    return pdf.Rect(x0 + edge, y0 + edge, x1 - edge, y1 - edge).contains(r)
 
 
 def normalized(r, page):
@@ -142,7 +151,10 @@ def analyze(page, manual, profiles):
             and item["transform"][0] > 0
             and item["transform"][3] > 0
             and not any(page.get_text("words", clip=r))
-            and not any(d["rect"].intersects(r) for d in page.get_drawings())
+            and not any(
+                d["rect"].intersects(r) and not surrounds(d, r)
+                for d in page.get_drawings()
+            )
             and sum(pdf.Rect(i["bbox"]).intersects(r) for i in images) == 1
         )
         candidates.append((r, item["xref"] if direct else None, border))
@@ -281,6 +293,14 @@ def image_document(data, media):
         w, h = img.size
         if w * h > 16_000_000 or min(w, h) < 40 or getattr(img, "n_frames", 1) != 1:
             raise ValueError()
+        try:
+            # Match browsers, which honor the camera rotation tag.
+            img = ImageOps.exif_transpose(img)
+        except MemoryError:
+            raise
+        except Exception:
+            pass  # Ignore damaged metadata. The pixels are still usable.
+        w, h = img.size
         rgba = img.convert("RGBA")
         rgb = Image.new("RGB", (w, h), "white")
         rgb.paste(rgba, mask=rgba.getchannel("A"))

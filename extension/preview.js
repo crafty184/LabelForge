@@ -210,6 +210,7 @@ async function choose(file) {
 $("file").onchange = () => choose($("file").files[0]);
 $("original").onclick = async () => {
   const version = generation;
+  let temporary;
   try {
     const target = new URL(pdfURL);
     if (
@@ -224,6 +225,17 @@ $("original").onclick = async () => {
       target.password
     )
       throw Error();
+    // Chrome blocks cross-site reads without a grant. Ask while the click is
+    // still active and give back any access that was not already held.
+    const site = access(target.origin);
+    if (!(await chrome.permissions.contains(site))) {
+      if (!(await chrome.permissions.request(site)))
+        return say(
+          "Access declined. Choose a local copy or drag around the label.",
+        );
+      temporary = site;
+    }
+    if (version !== generation) return;
     if (
       !confirm(
         "Request this PDF from " +
@@ -264,6 +276,9 @@ $("original").onclick = async () => {
     say(
       "Could not load this PDF. Choose a local copy or drag around the label.",
     );
+  } finally {
+    if (temporary)
+      await chrome.permissions.remove(temporary).catch(() => false);
   }
 };
 function openSettings() {

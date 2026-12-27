@@ -72,6 +72,19 @@ class TestApp(unittest.TestCase):
                 )
                 self.assertFalse(list(server.STATE.glob("*.label")))
 
+    def test_dashed_rectangle_keeps_original_pixels(self):
+        # A stroke around the image is harmless. One across it must be rendered.
+        for rect, lossless in [
+            ((32, 111, 580, 479), True),
+            ((40, 119, 572, 471), False),
+        ]:
+            with self.subTest(rect=rect), pdf.open(stream=sheet()) as doc:
+                doc[0].draw_rect(pdf.Rect(rect), dashes="[5 4] 0")
+                page = server.process(doc.tobytes(), dict(limit=5))["pages"][0]
+                label = page["labels"][0]
+                self.assertTrue(label["ready"])
+                self.assertEqual((label["w"], label["h"]) == (800, 1200), lossless)
+
     def test_single_dashed_rectangle_and_insert(self):
         doc = pdf.open()
         for heading in ("Return Authorization Slip", "Return Mailing Label"):
