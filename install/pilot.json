@@ -1,8 +1,8 @@
 {
-  "ref": "dd774f1c4243f3fa23ffd0b08aebf8792e22888a6a7b53c9c22f4fbeaa9cefba",
-  "version": "0.7.0",
+  "ref": "cc168107dc89d1167fd055bc0059f691002d462502c37828a1ebfc76dcde5009",
+  "version": "0.7.1",
   "files": {
-    "VERSION": "967d9afb101346667166f2e76e81910bc190488d7d41d50ca0072e9d92f00e32",
+    "VERSION": "902311c7bb38fa1658ff403def6158ee7378fe9d6e2e284fa1c38735c31bd30b",
     "access.py": "346919c2e9357f543532fa0d1d59d66830572b0b8fcf4d98a145cde11b90da2e",
     "install/accessctl.py": "ea8f4a88377aa14d1b245852fa09772bc471d46793c3aa7c92db3b8d633678df",
     "install/check.py": "3ef9a486a688b5de3be951772066fc5d55f74c75f52f0c52828501fa99fff35d",
@@ -18,11 +18,11 @@
     "json/labelforge.json": "484dc0cf22765da58a5438423e022f3799c543c98c094f554dcd85a4d47674f0",
     "requirements.txt": "d4206be2a0635e7f21e32a44755a8969556bdf9fce4bd67988ecbf3447932040",
     "server.py": "e4471b0ac78a7e08e9810d951ecf6e2e0000818bec6fd2c64e7d1c8bf3af6f94",
-    "web/app.js": "5d9a8f00931281fb646a127ba7b4d2165c0861f59bbd64d372a23cfa9dd65066",
-    "web/index.html": "33eff31a20df48252bfd1d2183adbe3b3bc0898b85493d4b99b801b11a7c6f7e",
+    "web/app.js": "fd6ca92415fef87fe149fa34ec681d15d23c5d37f80abae5a5e92c00187adc26",
+    "web/index.html": "23086e682c147e71cfffc39e20ec6f4e499a1f60cf5827b1a42e0f86b1327e8c",
     "web/login.html": "17d26d444dc8d3ebd6d8dcaf2285ad46c48405248b8ebe6651a86d25b058fc2e",
     "web/login.js": "fa131b719a30c33a0b953cc9d7faa5d7e85d73e5ee37c322f54ce1d5c754eef5",
-    "web/style.css": "2003c4a48fc9cf8338fc1626bc4a2577773dc5314f187164547d1462ead377f6",
-    "worker.py": "1a6ab1ba56ef842768a6fcd927412e13881622b0e0a55896d4c5465b56f228b5"
+    "web/style.css": "9abb2882b92a04d89c70624cd6745032e3b5f06f19eccefff6012c2a9f3da3fe",
+    "worker.py": "206213990011798c082dca47dcd1978067f79d76e246e5b049ef1bf4e8f86dd2"
   }
 }
