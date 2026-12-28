@@ -16,7 +16,7 @@ LabelForge is two separate programs: a Chrome extension, and a web app that the 
 | **Best for** | Printing a label from the page you're on | Return PDFs, several labels at once and saved labels |
 | **Runs on** | Desktop Chrome on Windows, Mac or Linux | A Mac, a Debian 13 machine or a Proxmox server |
 | **Used from** | The same browser | Any browser that can reach it, including on Windows |
-| **Setup** | [Add the extension](docs/extension/README.md#install) | [Install the web app](#install-the-web-app) |
+| **Setup** | [Add to Chrome](https://chromewebstore.google.com/detail/labelforge-4-%C3%97-6-label-pr/gaofpfkkegaidpbnhkeanihedhhipijh) | [Install the web app](#install-the-web-app) |
 
 **Not sure?** Start with the extension. It needs no account or server.
 
@@ -37,7 +37,7 @@ LabelForge doesn't sell postage or create shipments.
 
 Open a page with a shipping label and click the LabelForge icon. It opens Amazon return labels directly. On other sites, select the label on screen or open the PDF.
 
-[Install and use the extension](docs/extension/README.md)
+**[Add to Chrome](https://chromewebstore.google.com/detail/labelforge-4-%C3%97-6-label-pr/gaofpfkkegaidpbnhkeanihedhhipijh)** · [How to use the extension](docs/extension/README.md)
 
 ## Install the web app
 

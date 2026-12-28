@@ -1,6 +1,6 @@
 # Extension security and privacy review
 
-Last updated December 27, 2026 for extension version 0.8.5. This is a maintainer review with automated scans and synthetic tests. Independent human review and Chrome Web Store acceptance remain outstanding.
+Last updated December 27, 2026 for extension version 0.8.5. This is a maintainer review with automated scans and synthetic tests. The Chrome Web Store has accepted the extension. Independent human review remains outstanding.
 
 ## Decisions
 

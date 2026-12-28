@@ -95,5 +95,5 @@ Automated tests use synthetic labels and Chromium. These still need a person:
 
 - **v0.7.0 has no tag or release.** Copies still running it have a broken **Source code** link until they update. Tagging `06e3056` as v0.7.0 would repair it.
 - **Repository cleanup.** The optional `companion-site/` website was removed. The policy and terms are read on GitHub and bundled with the extension.
-- **Chrome Web Store.** The extension has not been submitted as part of this work. Work through the [publishing guide](extension/publishing.md) and the [security review](extension/review.md) first.
+- **Chrome Web Store.** [Approved and listed](https://chromewebstore.google.com/detail/labelforge-4-%C3%97-6-label-pr/gaofpfkkegaidpbnhkeanihedhhipijh). Upload each new version's `-store.zip` there as well as publishing the GitHub release. See the [publishing guide](extension/publishing.md).
 - **Pillow advisory.** The dependency audit reports one reviewed advisory. See [SECURITY.md](../SECURITY.md).

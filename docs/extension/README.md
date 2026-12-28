@@ -6,12 +6,20 @@ Open a PDF, capture a shipping label or right-click an image. LabelForge checks 
 
 Use desktop Chrome 140 or newer.
 
+1. Open [LabelForge in the Chrome Web Store](https://chromewebstore.google.com/detail/labelforge-4-%C3%97-6-label-pr/gaofpfkkegaidpbnhkeanihedhhipijh) and choose **Add to Chrome**.
+2. Pin **LabelForge** in Chrome’s Extensions menu. Click the icon on an ordinary page for **Print**, **Quick start** and **Settings**. On an Amazon return label, a recognized shipping label or a PDF URL, the icon opens preview directly. Use **Settings** in preview to reopen the dropdown without losing the label.
+
+Chrome keeps it up to date. The extension is separate from LabelForge Server, the web app. It has its own version and [changelog](../../extension/CHANGELOG.md), and `labelforge update` does not change it.
+
+### Connecting to a server over plain HTTP
+
+The store version connects to a LabelForge server over HTTPS, or over HTTP on the same computer. If your server's address starts with `http://` and it runs on another machine, such as a default Proxmox install, use the ZIP instead. Remove the store version first so you don't have two copies.
+
 1. Download [LabelForge for Chrome 0.8.5](https://github.com/crafty184/LabelForge/releases/download/extension-v0.8.5/LabelForge-Extension-0.8.5.zip). It is also on the [release page](https://github.com/crafty184/LabelForge/releases/tag/extension-v0.8.5). Don't use the source code downloads there, which leave out the PDF and barcode readers.
 2. Extract it to a folder you'll keep. Chrome loads the extension from there each time.
 3. Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the extracted folder containing `manifest.json`.
-4. Pin **LabelForge** in Chrome’s Extensions menu. Click the icon on an ordinary page for **Print**, **Quick start** and **Settings**. On an Amazon return label, a recognized shipping label or a PDF URL, the icon opens preview directly. Use **Settings** in preview to reopen the dropdown without losing the label.
 
-The extension is separate from LabelForge Server, the web app. It has its own version and [changelog](../../extension/CHANGELOG.md), and `labelforge update` does not change it. To update the extension, replace the files in that folder with the new version and choose the reload arrow for LabelForge in `chrome://extensions`. To run it from source, [build it first](publishing.md).
+The ZIP does not update itself. To update it, replace the files in that folder with the new version and choose the reload arrow for LabelForge in `chrome://extensions`. To run it from source, [build it first](publishing.md).
 
 ## Print a label
 
@@ -26,7 +34,7 @@ Select **Print 4 × 6″**, your thermal printer, actual size and no margins. Tu
 
 ## Optional server parsing
 
-Most people do not need this. Amazon labels, and any label you can outline yourself, print without a server. Connect one to save labels to your LabelForge history, or for help with labels the extension cannot find or crop. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The self-hosted ZIP also accepts private LAN HTTP.
+Most people do not need this. Amazon labels, and any label you can outline yourself, print without a server. Connect one to save labels to your LabelForge history, or for help with labels the extension cannot find or crop. The Chrome Web Store build accepts HTTPS and same-computer HTTP. The [ZIP](#connecting-to-a-server-over-plain-http) also accepts private LAN HTTP.
 
 1. In the LabelForge 0.7.0 or newer web app open **Settings → Security**. Click **Enable API**, enter a device name and click **Generate API key**. The server address and key stay on screen, each with a Copy button, until you click **Done** or close the page. The key cannot be shown again because only a digest is stored on the server.
 2. In the toolbar dropdown choose **Settings → Connect a server**. This opens a tab that stays open while you copy from LabelForge. Paste the server address, including the port. Use `http://127.0.0.1:8174` on the same computer, a private IPv4 address on a trusted network, or your existing HTTPS address. Use an address that the server allows. HTTP sends the key and document unencrypted. For HTTPS see [server access](../access.md).
